@@ -34,6 +34,7 @@ KEY = {"wolf": (255, 0, 255), "wyvern": (255, 0, 255), "slime": (0, 255, 255), "
        "pluto": (0, 255, 255), "dogs": (0, 255, 255)}
 SIZE = 2048
 GREEN = (0, 255, 0)
+TIGHT = "--tight" in sys.argv  # magenta key: only near-equal red and blue is the template (burgundy pieces, pw_tag 12-01)
 
 
 def frame_list(pet, frames):
@@ -84,19 +85,20 @@ def keyed(rgb, pet):
     sat = (mx - mn) / (mx + 1e-6)
     grn = (g > r + .2) & (g > b + .2)
     if KEY[pet] == (255, 0, 255):
-        tpl = (r > g + .1) & (b > g + .1) & (np.abs(r - b) < .32) & (sat > .3)
+        tpl = (r > g + .1) & (b > g + .1) & (np.abs(r - b) < (.12 if TIGHT else .32)) & (sat > .3)  # --tight: burgundy/maroon pieces (red well above blue) stay
     else:
         # cyan and teal keep green close to blue; navy (blue well above green) is a piece colour, never the template
         tpl = (g > r + .1) & (b > r + .1) & (np.abs(g - b) < .3) & (b - g < .12) & (sat > .3)
         tpl |= (g > r + .06) & (b > r + .12) & (b - g < .12) & (mx < .45)  # the cyan template in shadow (dark teal)
         # deeper shadow (slate teal, greener than navy and duller): only where it joins the template itself
-        slate = (g > r + .015) & (b > r + .09) & (b < r + .2) & (mx < .45) & (sat < .5)
+        slate = (g > r + .015) & (b > r + .09) & (b < r + .2) & (mx < .45) & (sat < .5) & (b - g < .08)  # navy pieces have blue well above green
         lab, n = ndi.label(slate | tpl)
         if n:
             tpl |= np.isin(lab, np.unique(lab[tpl])) & slate
     dark = mx < .3
     # dark outline pixels squeezed between key colour and green belong to the template, not the piece
-    edge = dark & ndi.binary_dilation(tpl, iterations=6) & ndi.binary_dilation(grn, iterations=6)
+    navy = (b > r + .08) & (b > g + .04)  # a navy piece (bowler, pompom) is dark too, but blue above green; the outline is teal-black
+    edge = dark & ~navy & ndi.binary_dilation(tpl, iterations=6) & ndi.binary_dilation(grn, iterations=6)
     # a white sticker border the painter sometimes draws round the figure: near-white, colourless, between key and green
     cand = (mx > .78) & (sat < .2) & ndi.binary_dilation(tpl, iterations=34) & ndi.binary_dilation(grn, iterations=34)
     lab, n = ndi.label(cand)
@@ -232,7 +234,7 @@ def check(pid, out):
             elif kind == "aura":
                 pick = mine[:2]
             elif kind == "head" and len(mine) > 1 and fit.get("head"):
-                pick = [mine[fit["headCells"].index(fit["head"][f])]]
+                pick = [mine[min(fit["headCells"].index(fit["head"][f]), len(mine) - 1)]]  # clamp to the last cell, as pzPlace
             else:
                 pick = mine[:1]
             hide = (kind == "head" and f in fit.get("headHide", [])) or (kind != "aura" and not anc.get(akind))
@@ -264,6 +266,9 @@ def check(pid, out):
             can.alpha_composite(fr, (80, 80))
             for rot, x, y in layers:
                 can.alpha_composite(rot, (int(round(x)), int(round(y))))
+            ov = os.path.join(APP, "pgx_%s_%d_over.webp" % (p, f))
+            if os.path.exists(ov) and layers and kind != "aura":  # a body part that wraps in front of the clothes (pzSprite <frame>_over)
+                can.alpha_composite(Image.open(ov).convert("RGBA"), (80, 80))
             ImageDraw.Draw(can).text((4, 4), "%s %d%s" % (p, f, " (hidden)" if hide else ""), fill=(20, 20, 30))
             tiles.append(can)
     cols = 6

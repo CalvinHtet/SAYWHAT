@@ -44,7 +44,11 @@ var PET2=[
  ["pv_horncaps","wyvern","head","Brass Horn Caps","Brass sheaths over both horns, each with a small amber gem and a ring of rivets at the base."],
  ["pw_ranger","wolf","head","Little Ranger Hat","A small cream felt ranger hat with a pinched crown tilted between the ears, a silver band, an amber pin."],
  ["pv_toque","wyvern","head","Tiny Chef Toque","A small white pleated chef's toque between the horns, an amber band, a brass pin."],
- ["ps_bunnyears","slime","head","Bunny Ear Band","A gold headband between the ears with two tall cream bunny ears, gold inner lining."]
+ ["ps_bunnyears","slime","head","Bunny Ear Band","A gold headband between the ears with two tall cream bunny ears, gold inner lining."],
+ ["ps_partyhat","slime","head","Party Hat","A small cream and gold striped cone party hat tilted between the ears, a fluffy navy pompom on top."],
+ ["pw_earcuffs","wolf","head","Bell Ear Cuffs","A silver cuff round the base of each ear, each with a tiny silver bell and an amber bead."],
+ ["ps_bells","slime","base","Jingle Bell Belt","A navy cord round the base hung with small silver jingle bells, a gold bead between each."],
+ ["ps_tassels","slime","base","Tassel Band","A cream band round the base with a row of small gold tassels."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});

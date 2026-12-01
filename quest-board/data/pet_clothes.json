@@ -533,6 +533,78 @@
    }
   ]
  },
+ "ps_bells": {
+  "kind": "base",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 227,
+    "h": 88,
+    "pivot": [
+     113.6,
+     47.1
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 213,
+    "h": 96,
+    "pivot": [
+     106.3,
+     90.4
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 185,
+    "h": 77,
+    "pivot": [
+     59.9,
+     86.1
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 228,
+    "h": 76,
+    "pivot": [
+     100.1,
+     38.3
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 113,
+    "h": 68,
+    "pivot": [
+     116.7,
+     44.0
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "slime",
+    "frame": 10,
+    "w": 221,
+    "h": 74,
+    "pivot": [
+     136.1,
+     32.3
+    ]
+   }
+  ]
+ },
  "ps_bow": {
   "kind": "head",
   "pet": "slime",
@@ -557,6 +629,34 @@
     "pivot": [
      37.6,
      38.6
+    ]
+   }
+  ]
+ },
+ "ps_bowler": {
+  "kind": "head",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 104,
+    "h": 82,
+    "pivot": [
+     32.5,
+     54.4
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 3,
+    "w": 130,
+    "h": 73,
+    "pivot": [
+     50.0,
+     52.4
     ]
    }
   ]
@@ -1089,6 +1189,34 @@
    }
   ]
  },
+ "ps_partyhat": {
+  "kind": "head",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 169,
+    "h": 155,
+    "pivot": [
+     86.9,
+     90.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 3,
+    "w": 137,
+    "h": 177,
+    "pivot": [
+     80.5,
+     99.9
+    ]
+   }
+  ]
+ },
  "ps_pearls": {
   "kind": "base",
   "pet": "slime",
@@ -1573,6 +1701,78 @@
    }
   ]
  },
+ "ps_tassels": {
+  "kind": "base",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 212,
+    "h": 81,
+    "pivot": [
+     112.6,
+     31.4
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 214,
+    "h": 87,
+    "pivot": [
+     110.4,
+     78.7
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 178,
+    "h": 78,
+    "pivot": [
+     61.4,
+     76.9
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 276,
+    "h": 83,
+    "pivot": [
+     135.1,
+     30.7
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 188,
+    "h": 104,
+    "pivot": [
+     117.7,
+     68.3
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "slime",
+    "frame": 10,
+    "w": 268,
+    "h": 81,
+    "pivot": [
+     171.1,
+     24.7
+    ]
+   }
+  ]
+ },
  "ps_teacup": {
   "kind": "head",
   "pet": "slime",
@@ -1967,6 +2167,23 @@
    }
   ]
  },
+ "pv_buckle": {
+  "kind": "neck",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 106,
+    "h": 49,
+    "pivot": [
+     41.4,
+     6.8
+    ]
+   }
+  ]
+ },
  "pv_coins": {
   "kind": "neck",
   "pet": "wyvern",
@@ -2204,6 +2421,23 @@
    }
   ]
  },
+ "pv_key": {
+  "kind": "neck",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 81,
+    "h": 120,
+    "pivot": [
+     35.1,
+     -3.7
+    ]
+   }
+  ]
+ },
  "pv_lanterns": {
   "kind": "aura",
   "pet": "wyvern",
@@ -2328,6 +2562,23 @@
     "pivot": [
      102.3,
      112.6
+    ]
+   }
+  ]
+ },
+ "pv_propeller": {
+  "kind": "head",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 110,
+    "h": 97,
+    "pivot": [
+     34.8,
+     70.4
     ]
    }
   ]
@@ -2827,6 +3078,56 @@
    }
   ]
  },
+ "pw_earcuffs": {
+  "kind": "head",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 155,
+    "h": 73,
+    "pivot": [
+     82.3,
+     22.4
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 7,
+    "w": 165,
+    "h": 163,
+    "pivot": [
+     85.6,
+     22.3
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 9,
+    "w": 213,
+    "h": 88,
+    "pivot": [
+     106.0,
+     -11.2
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 10,
+    "w": 184,
+    "h": 93,
+    "pivot": [
+     75.4,
+     -11.6
+    ]
+   }
+  ]
+ },
  "pw_earmuffs": {
   "kind": "head",
   "pet": "wolf",
@@ -3259,6 +3560,23 @@
     "pivot": [
      117.4,
      77.5
+    ]
+   }
+  ]
+ },
+ "pw_tag": {
+  "kind": "neck",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 116,
+    "h": 78,
+    "pivot": [
+     85.8,
+     38.6
     ]
    }
   ]

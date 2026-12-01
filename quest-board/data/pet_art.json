@@ -24,8 +24,8 @@
     "body": ["stand","stand","stand","stand","sit","sleep","trip","sit","sit","sit","sit"],
     "cells": ["stand","trip","sit","sleep"],
     "headHide": [5],
-    "head": ["up","up","up","up","up","up","up","cry","cry","cry","cry"],
-    "headCells": ["up","cry"]
+    "head": ["up","up","up","up","up","up","up","cry","cry","flat","flat10"],
+    "headCells": ["up","cry","flat","flat10"]
    },
    "anchors": [
     {"head": [213,78,0], "neck": [218,198,12], "body": [150,212,0], "aura": [160,178]},

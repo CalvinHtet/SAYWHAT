@@ -40,6 +40,8 @@ function pzDrop(line){var P=pzOrder(line),n=P.length,C=pzCl();if(!n)return [];va
   [(2*s)%n,(2*s+1)%n].forEach(function(i){var id=C[P[i]]?P[i]:C[P[(i+Math.floor(n/2))%n]]?P[(i+Math.floor(n/2))%n]:null;if(id&&out.indexOf(id)<0)out.push(id)});return out}
 /* ---- compositing a pet with its clothes (ROOMS's tools/pet_wear.py is the reference) ---- */
 var PZIMG={},PZSPR={},PZWAIT={};
+/* is this picture in the build (its hash is listed)? Only then is it asked for, so a frame without an overlay costs no request */
+function pzHasArt(n){try{var D=QBLoft&&QBLoft.data,ah=D&&D.arthash;return !!(ah&&ah[n+".webp"])}catch(e){return false}}
 function pzImg(n){if(PZIMG[n])return PZIMG[n];return PZIMG[n]=new Promise(function(ok){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=pzArt(n)})}
 function pzFrameInfo(who,f){var D=pzData();if(!D)return null;
   if(PETS[who]){var P=D.pets[who];if(!P)return null;return {img:"pgx_"+who+"_"+f,W:P.w,H:P.h,cx:P.cx,a:P.anchors&&P.anchors[f],fit:P.fit,dog:false}}
@@ -63,7 +65,7 @@ function pzSprite(who,f,worn,cb){worn=worn||pzWorn(who);var key=pzKey(who,f,worn
   var fi=pzFrameInfo(who,f);if(!fi)return null;
   if(!PZWAIT[key]){PZWAIT[key]=1;var L=[];
     ["aura","body","neck","head"].forEach(function(s){var id=worn[s];if(!id||!pzCl()[id])return;if(s==="aura"){var b=pzPlace(id,who,f,fi,true),fr=pzPlace(id,who,f,fi,false);if(b){b.back=1;L.unshift(b)}if(fr)L.push(fr)}else{var p=pzPlace(id,who,f,fi,false);if(p)L.push(p)}});
-    Promise.all([pzImg(fi.img)].concat(L.map(function(p){return pzImg(p.src)}))).then(function(ims){var base=ims[0];if(!base)return;
+    Promise.all([pzImg(fi.img),L.length&&pzHasArt(fi.img+"_over")?pzImg(fi.img+"_over"):Promise.resolve(null)].concat(L.map(function(p){return pzImg(p.src)}))).then(function(ims){var base=ims[0],over=ims[1];ims=[ims[0]].concat(ims.slice(2));if(!base)return;
       var x0=0,y0=0,x1=fi.W,y1=fi.H;/* the frame plus each piece's own turned corners */L.forEach(function(p){var r=p.deg*Math.PI/180,co=Math.cos(r),si=Math.sin(r);[[0,0],[p.c.w,0],[p.c.w,p.c.h],[0,p.c.h]].forEach(function(q){var dx=q[0]-p.pv[0],dy=q[1]-p.pv[1],X=p.x+dx*co-dy*si,Y=p.y+dx*si+dy*co;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)})});
       /* the mass centre in the middle and the ground line at the bottom, so the Loft can place it as it places a dog */
       var half=Math.ceil(Math.max(fi.cx-x0,x1-fi.cx)),top=Math.ceil(-y0),bot=Math.ceil(Math.max(0,y1-fi.H)),cw=half*2,ch=top+fi.H+bot;
@@ -72,6 +74,9 @@ function pzSprite(who,f,worn,cb){worn=worn||pzWorn(who);var key=pzKey(who,f,worn
       L.forEach(function(p,i){if(p.back)drawP(p,ims[i+1])});
       g.drawImage(base,ox,oy,fi.W,fi.H);
       L.forEach(function(p,i){if(!p.back)drawP(p,ims[i+1])});
+      /* QA 12-01 (rule 20): where part of the pet wraps in front of a piece (the slime's tail round its base on frame 4), ROOMS cuts
+         just that part as <frame>_over; it is drawn again on top of the clothes. Frames without one draw as before. */
+      if(over)g.drawImage(over,ox,oy,fi.W,fi.H);
       var u;try{u=cv.toDataURL("image/png")}catch(e){u=null}if(!u)return;
       PZSPR[key]={u:u,w:cw,h:ch,ax:half,ay:top+fi.H};if(cb)cb(PZSPR[key]);pzRefresh(key)})}
   var S0=window.LFSPR&&LFSPR[fi.img];return {u:pzArt(fi.img),w:fi.W,h:fi.H,ax:fi.cx,ay:fi.H,plain:1,s0:S0}}
