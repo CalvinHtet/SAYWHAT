@@ -120,8 +120,10 @@ function v210Tick(){var room=document.querySelector(".v210room");if(!room||!room
     else{var cyc=["idle","idle","wave","idle","laugh","idle","stretch"],c2=cyc[Math.floor(((a.t0||0)/1000+a.k.length)%cyc.length)];clip=QBLoft.clips&&QBLoft.clips[c2]?c2:"idle";f=QBLoft.clipFrame(clip,now)}
     /* a seated person holds one frame and a talker every 4th: a steady request is drawn at once, a frame that changes every tick never catches up (QBLoft renders the newest request first) */
     if(clip==="sit"||clip==="back")f=0;else if(clip==="chat")f-=f%4;else f-=f%2;var u=QBLoft.frameOrNear(a.ch,clip,f);
-    /* depth: smaller at the back */
-    var sp=a.mode==='do'&&a.si!=null?V210SP[a.si]:null,fl=sp&&sp.fy?sp.fy:a.y,hgt=H*Math.max(.12,.0068*(fl-35)),G=QBLoft.geometry(hgt),px=a.x/100*W,py=a.y/100*H,img=a.el.firstChild;
+    /* depth: smaller at the back. Cal 12-01: "They looked weird when they were walking towards the sofa. They look tiny": the old scale ran from
+       12% of the room's height at the back wall to about 40% at the front, far steeper than the painting's perspective; now 20% at the sofa to
+       36% at the front */
+    var sp=a.mode==='do'&&a.si!=null?V210SP[a.si]:null,fl=sp&&sp.fy?sp.fy:a.y,hgt=H*Math.min(.36,Math.max(.2,.2+.0045*(fl-55))),G=QBLoft.geometry(hgt),px=a.x/100*W,py=a.y/100*H,img=a.el.firstChild;
     if(u&&img.getAttribute("src")!==u)img.setAttribute("src",u);
     img.style.width=G.w.toFixed(1)+"px";img.style.height=G.h.toFixed(1)+"px";img.style.left=G.x.toFixed(1)+"px";img.style.top=G.y.toFixed(1)+"px";
     var sit=/^(bar|couch|read|cards)$/.test(a.act||"")&&a.mode==="do";
