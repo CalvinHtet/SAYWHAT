@@ -72,6 +72,10 @@ def fit_ellipse(a):
     s = np.sqrt(1 - ((xs - cx) / rx) ** 2)
     (cy, ry), *_ = np.linalg.lstsq(np.stack([np.ones_like(s), s], 1), ys, rcond=None)
     band = 0.04 * rx
+    if ry <= 0.1 * rx:   # crossed or odd rings fit badly: fall back to the painted box
+        rows = np.flatnonzero(a.any(1))
+        cy, ry = (rows.min() + rows.max()) / 2, (rows.max() - rows.min()) / 2
+        return cx, cy, rx - band, ry - band
     return cx, cy - band, rx - band, ry - band
 
 

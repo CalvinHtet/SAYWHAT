@@ -23,7 +23,7 @@ function v285Name(p){if(!p)return "";if(p.m==="pc")return "Player card";if(p.m==
   try{var a=AREAS.filter(function(x){return x[0]===p.v})[0];if(a)return a[1]}catch(e){}return ""}
 function v285Prev(){return V285ST.length>=2?V285ST[V285ST.length-2]:null}
 function v285Label(){try{var pv=v285Prev(),nm=v285Name(pv);if(!nm)return;
-    [].forEach.call(document.querySelectorAll(".zx-back,.shub-back"),function(b){var tight=b.closest(".v268top,.v265top,.p2top");var t=tight?"Return":"Return to "+nm;if(b.textContent!==t)b.textContent=t})}catch(e){}}
+    [].forEach.call(document.querySelectorAll(".zx-back,.shub-back"),function(b){var tight=b.closest(".v268top,.v265top,.p2top,.v300top");var t=tight?"Return":"Return to "+nm;if(b.textContent!==t)b.textContent=t})}catch(e){}}
 var v285Lab=v262Labels;v262Labels=function(){var r=v285Lab.apply(this,arguments);v285Label();return r};
 function v285Go(p){try{closeModals()}catch(e){}
   if(p.v==="shop"){view="shop";SHUB=p.h;if(p.h==="home"){}else{shopTab=p.t;if(p.f)QSFLOOR=p.f;window._qsSeen=1}}else view=p.v;

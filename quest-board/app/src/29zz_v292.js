@@ -10,7 +10,7 @@
   ps_fireflies:["Rising Lights","Small ivory and gold lights drifting up around it."],
   ps_sparkle:["Sparkle Ring","A ring of tiny four-point stars in ivory and champagne twinkling round it."],
   ps_petals:["Ember Petals","Ivory, gold and copper fire petals swirling round it."],
-  /* v2.28: the rest of ROOMS's redo (QA PASS); pv_feathers and pw_aurora are being repainted (Cal) and keep their old look and name */
+  /* v2.28: the rest of ROOMS's redo (QA PASS); pv_feathers and pw_aurora were repainted after Cal's no (below) */
   ps_goldfish:["Honey Orbs","Glowing amber orbs of light drifting round it."],
   ps_planets:["Little Nebula","Three tiny spiral galaxies of star dust circling it."],
   pw_cloud:["Frost Gale","Three gusts of frost wind swirling round it."],
@@ -27,6 +27,9 @@
   pv_lanterns:["Will-o'-Wisps","Three fire wisps with curling tails circling it."],
   pv_planes:["Forge Sparks","Fire sparks rising round it like a forge."],
   pv_scrolls:["Fire Swirl","A ring of dragonfire swirling round its belly."],
-  pv_stars:["Gold Twinkle","Ten gold four-point stars twinkling round it."]};
+  pv_stars:["Gold Twinkle","Ten gold four-point stars twinkling round it."],
+  /* v2.29: Cal's replacements for the two he rejected (ROOMS, at QA) */
+  pv_feathers:["Gyro Rings","Two slim rings of molten gold light spin crossways round it."],
+  pw_aurora:["Frost Gyro","Two slim rings of frost light spin crossways round it."]};
   Object.keys(N).forEach(function(id){PCNAME[id]=N[id];try{(PET2||[]).forEach(function(r){if(r&&r[0]===id){r[3]=N[id][0];r[4]=N[id][1]}})}catch(e){}})}catch(e){}})();
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV292={names:function(){var o={};Object.keys(PCNAME).filter(function(i){return /^(ps|pw|pv)_/.test(i)}).forEach(function(i){o[i]=PCNAME[i]});return o}};
