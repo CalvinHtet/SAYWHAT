@@ -51,8 +51,11 @@ function v288Looks(){return 2+v288Count("look")}
 function v288Coin(){return v288Count("coin")}
 function v288Rr(){return v288Count("rr")}
 /* the Frost Charm, a class perk that held an extra freeze, and the Phoenix Ash Vial: 10 tasks sooner each */
-function v288Every(){var k=0;try{if(hasSpecial("freeze"))k++}catch(e){}try{if(S.owned&&S.owned.bf_freeze)k++}catch(e){}try{if(typeof r2Sum==="function"&&r2Sum("freeze"))k++}catch(e){}
-  return Math.max(20,V288EVERY-10*k)}
+/* Cal 12-01: "They should make freezes recharge 10 tasks sooner. Additional streak freeze items and relic adds 5 more. for a maximum of 15.
+   There should only be 2 streak freeze items or mechanics": the Frost Charm and the Phoenix Ash Vial; the first one you have cuts 10 tasks,
+   the second 5 more (50 -> 40 -> 35). The class specials that used to hold an extra freeze raise the streak bonus cap instead (below). */
+function v288Every(){var k=0;try{if(S.owned&&S.owned.bf_freeze)k++}catch(e){}try{if(typeof r2Sum==="function"&&r2Sum("freeze"))k++}catch(e){}
+  return V288EVERY-(k>=1?10:0)-(k>=2?5:0)}
 function v288Fz(){return Math.max(0,Math.floor(+S.freezes||0))}
 function v288Left(){var o=S.v288fz||{};if(o.at==null)return 0;return Math.max(0,v288Every()-((+S.total||0)-o.at))}
 /* the old ways of getting a freeze all ask maxFreeze() for room first: to them the slots are always full */
@@ -110,10 +113,10 @@ try{TOURS.forEach(function(t){if(t.id!=="freeze"||!t.steps||!t.steps[0])return;v
 try{FVISITS.forEach(function(v){if(v.freeze){v.coin=(v.coin||0)+300;delete v.freeze}})}catch(e){}
 try{var v288V92=v92Html;v92Html=function(){var h=v288V92.apply(this,arguments);try{h=h.replace("<em>+ streak freeze</em>","<em>+ "+v92Coins(2).toLocaleString("en-US")+" coins</em>")}catch(e){}return h}}catch(e){}
 var V288FZTXT="Streak freezes recharge 10 tasks sooner";
-try{Object.keys(SPECS).forEach(function(k){var s=SPECS[k];[s.perk].concat((s.awaken||[]).map(function(f){return f.perk})).forEach(function(p){if(p&&p.special==="freeze")p.text=V288FZTXT})})}catch(e){}
-try{SHOP.forEach(function(r){if(r[0]==="bf_freeze")r[5]=V288FZTXT+"."})}catch(e){}
+try{Object.keys(SPECS).forEach(function(k){var s=SPECS[k];[s.perk].concat((s.awaken||[]).map(function(f){return f.perk})).forEach(function(p){if(p&&p.special==="freeze"){p.special="streakcap";p.text="Streak bonus cap +5%"}})})}catch(e){}
+try{SHOP.forEach(function(r){if(r[0]==="bf_freeze")r[5]=V288FZTXT+" (15 with the Phoenix Ash Vial)."})}catch(e){}
 var v288Thumb=thumb;thumb=function(it){if(it&&it[0]==="bf_freeze")return '<div class="thumb"><b class="mono" style="font-size:18px;padding:0;color:var(--accent)">-10 tasks</b></div>';return v288Thumb.apply(this,arguments)};
-try{var v288R2=r2BuffTxt;r2BuffTxt=function(){var s=v288R2.apply(this,arguments);return typeof s==="string"?s.replace(/a free streak freeze every month/i,function(m){return m.charAt(0)==="A"?"Streak freezes recharge 10 tasks sooner":"streak freezes recharge 10 tasks sooner"}):s}}catch(e){}
+try{var v288R2=r2BuffTxt;r2BuffTxt=function(){var s=v288R2.apply(this,arguments);return typeof s==="string"?s.replace(/a free streak freeze every month/i,function(m){return m.charAt(0)==="A"?"Streak freezes recharge 10 tasks sooner (15 with the Frost Charm)":"streak freezes recharge 10 tasks sooner (15 with the Frost Charm)"}):s}}catch(e){}
 /* ---- saved look slots ---- */
 var v288LkSave=v242Save;v242Save=function(){var sl=v288Looks();V242MAX=sl;if(v242List().length>=sl){pop("All "+sl+" look slots are full. Delete a look to save a new one.");return}return v288LkSave.apply(this,arguments)};
 var v288LkHtml=v242Html;v242Html=function(){var sl=v288Looks();V242MAX=sl;var h=v288LkHtml.apply(this,arguments);

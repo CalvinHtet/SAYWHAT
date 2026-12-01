@@ -9,6 +9,24 @@
   ps_ribbons:["Light Ribbons","Two gold ribbons of light flowing round it."],
   ps_fireflies:["Rising Lights","Small ivory and gold lights drifting up around it."],
   ps_sparkle:["Sparkle Ring","A ring of tiny four-point stars in ivory and champagne twinkling round it."],
-  ps_petals:["Ember Petals","Ivory, gold and copper fire petals swirling round it."]};
+  ps_petals:["Ember Petals","Ivory, gold and copper fire petals swirling round it."],
+  /* v2.28: the rest of ROOMS's redo (QA PASS); pv_feathers and pw_aurora are being repainted (Cal) and keep their old look and name */
+  ps_goldfish:["Honey Orbs","Glowing amber orbs of light drifting round it."],
+  ps_planets:["Little Nebula","Three tiny spiral galaxies of star dust circling it."],
+  pw_cloud:["Frost Gale","Three gusts of frost wind swirling round it."],
+  pw_icefly:["Ice Spirit Flames","White and silver frost flames flickering round it."],
+  pw_pawtrail:["Glowing Paw Trail","Frost-light paw prints glowing on the ground behind it."],
+  pw_pinecones:["Frost Spikes","A ring of ice spikes rising from the ground round it."],
+  pw_snowballs:["Frost Lightning","Arcs of frost lightning crackling round it."],
+  pw_snowflakes:["Frost Twinkle","Frost-star sparkles twinkling round it."],
+  pw_wisps:["Moonlight Glow","A silver crescent moon glowing behind its head."],
+  pv_bolts:["Storm Crackle","Branching fire-lightning arcs crackling round it."],
+  pv_embers:["Ember Spiral","Orange and gold embers spiralling round it."],
+  pv_gears:["Molten Ring","A ring of lava glowing at its feet."],
+  pv_gems:["Amber Shards","Glowing amber crystal shards floating round it."],
+  pv_lanterns:["Will-o'-Wisps","Three fire wisps with curling tails circling it."],
+  pv_planes:["Forge Sparks","Fire sparks rising round it like a forge."],
+  pv_scrolls:["Fire Swirl","A ring of dragonfire swirling round its belly."],
+  pv_stars:["Gold Twinkle","Ten gold four-point stars twinkling round it."]};
   Object.keys(N).forEach(function(id){PCNAME[id]=N[id];try{(PET2||[]).forEach(function(r){if(r&&r[0]===id){r[3]=N[id][0];r[4]=N[id][1]}})}catch(e){}})}catch(e){}})();
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV292={names:function(){var o={};["ps_comet","ps_flames","ps_candies","ps_ribbons","ps_fireflies","ps_sparkle","ps_petals"].forEach(function(i){o[i]=PCNAME[i]});return o}};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV292={names:function(){var o={};Object.keys(PCNAME).filter(function(i){return /^(ps|pw|pv)_/.test(i)}).forEach(function(i){o[i]=PCNAME[i]});return o}};

@@ -8,6 +8,9 @@
      greyed with what is missing when short) and Exit (closes it, nothing previewed).
    - The Interface screen (banners, effects) gets the Shop's top row too (29zz_v265.js). */
 try{V265PAGES.iface=1}catch(e){}
+/* Cal 12-02: "The preview banner splash screen does not play the banner's looping animation": the loop player (29zz_v213.js) and the drawn
+   layer (29zz_v177.js) only dress the cards in V77SEL; the preview window's card and the Closet's player card (29zz_v280.js) join the list. */
+try{V77SEL+=",#layer .v270m .pcard,.qshop .v280pc .pcard"}catch(e){}
 var V270OWN=0;
 var v270Shop=pcShop;pcShop=function(){var h=v270Shop.apply(this,arguments);
   try{var o=pcSt(),own=PCBG.filter(function(b){return pcHas(b[0])&&(b[0]==="studio"||o.own[b[0]])});

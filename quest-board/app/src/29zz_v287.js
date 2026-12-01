@@ -32,7 +32,7 @@ var v287Card=qsCard;qsCard=function(it){var h=v287Card.apply(this,arguments);if(
   return h.replace(/(<(button|span)[^>]*class="qs-btn)/,line+"$1")};
 /* the top: the wordmark and the one line */
 function v287Paint(){try{var q=document.querySelector(".qshop.v201v");if(q){q.classList.add("v287");
-    var t=q.querySelector(".v265title,.shub-title");if(t&&!t.classList.contains("v287wm")){t.classList.add("v287wm");t.textContent="The Vault";
+    var t=q.querySelector(".v265title,.shub-title");if(t&&!t.classList.contains("v287wm")){t.classList.add("v287wm");var vl=typeof v267Art==="function"?v267Art("vault_logo"):null;/* ROOMS's wordmark (QA PASS 8a943635), Cal's option A */if(vl){t.innerHTML='<img class="v287logo" src="'+vl+'" alt="The Vault">';t.classList.add("v287img")}else t.textContent="The Vault";
       var w=document.createElement("div");w.className="v287hd";t.parentNode.insertBefore(w,t);w.appendChild(t);w.insertAdjacentHTML("beforeend",'<small class="v287sub">Random items across different brands</small>')}
     [].forEach.call(q.querySelectorAll(".qs-lead"),function(e){e.remove()})}}catch(e){}
   try{var tile=document.querySelector('[data-shub="vault"] small');if(tile&&tile.textContent!=="Random items across different brands")tile.textContent="Random items across different brands"}catch(e){}}
@@ -43,5 +43,5 @@ htabCss("qb-v287-css",".qs-card .v287pr{display:flex;align-items:center;justify-
   +"background:linear-gradient(180deg,#f7f3ea 0%,#c9cfd8 45%,#7d8794 55%,#e6e9ee 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}"
   +".qshop.v287 .qs-mirror{background:transparent!important;border:0!important;box-shadow:none!important}"
 
-  +".qshop.v287 .v287hd{display:flex;flex-direction:column;align-items:center;min-width:0}.qshop.v287 .v287hd h1{margin:0}.qshop.v287 .v287sub{display:block;text-align:center;font-size:12px;opacity:.8;margin-top:4px;letter-spacing:.02em}");
+  +".qshop.v287 .v287hd{display:flex;flex-direction:column;align-items:center;min-width:0}.qshop.v287 .v287hd h1{margin:0}.qshop.v287 .v287wm.v287img{background:none!important;filter:none!important;line-height:0;transform:none!important}.qshop.v287 .v287logo{height:64px!important;width:auto!important;max-width:60vw!important;display:block;margin:0 auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}.qshop.v287 .v287sub{display:block;text-align:center;font-size:12px;opacity:.8;margin-top:4px;letter-spacing:.02em}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV287={apply:v287Apply,keep:function(){return v201Vault().keep},list:function(){return v201Vault().list}};

@@ -19,7 +19,7 @@ window.addEventListener("click",function(e){try{var m=e.target.closest&&e.target
 function v285Name(p){if(!p)return "";if(p.m==="pc")return "Player card";if(p.m==="sig")return "Sigil";
   if(p.v==="board")return "Board";
   if(p.v==="shop"){if(p.h==="home")return "Shop";if(p.h==="closet")return "Closet";if(p.h==="stylist")return "Stylist";if(p.h==="pets")return "Pet Store";if(p.h==="vault")return "Vault";
-    if(p.t==="interface")return "Interface";return "Street Shop"}
+    if(p.t==="interface")return "Interface";return "Outlet Mall"}
   try{var a=AREAS.filter(function(x){return x[0]===p.v})[0];if(a)return a[1]}catch(e){}return ""}
 function v285Prev(){return V285ST.length>=2?V285ST[V285ST.length-2]:null}
 function v285Label(){try{var pv=v285Prev(),nm=v285Name(pv);if(!nm)return;

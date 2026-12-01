@@ -35,6 +35,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pet_wear as pw  # noqa: E402
 
 PARTS = os.path.join(pw.ROOT, "data", "pet_aura_parts.json")
+BACK_ONLY = "--back" in sys.argv
+if BACK_ONLY:
+    sys.argv.remove("--back")
+NO_LEVEL = "--nolevel" in sys.argv   # a piece whose tilt is the design (a crescent moon), not a ring to straighten
+if NO_LEVEL:
+    sys.argv.remove("--nolevel")
 GAP = 10
 
 
@@ -93,7 +99,7 @@ def ring(sheet, pid, y0, y1, rx_t, dx, dy, tongue=0):
     ang = np.degrees(np.arctan2(*np.linalg.eigh(cov)[1][:, -1][::-1]))
     if ang > 90: ang -= 180
     if ang < -90: ang += 180
-    if abs(ang) > 1.5:
+    if abs(ang) > 1.5 and not NO_LEVEL:
         im0 = Image.fromarray(piece).rotate(ang, resample=Image.BICUBIC, expand=True)
         piece = np.asarray(im0.crop(im0.getbbox()))
         print("levelled by", round(ang, 1), "deg")
@@ -103,8 +109,11 @@ def ring(sheet, pid, y0, y1, rx_t, dx, dy, tongue=0):
     arr = np.asarray(im).copy()
     mid = int(round(cy * k))
     back, front = arr.copy(), arr.copy()
-    back[mid + 1:, :, 3] = 0   # one row of overlap: no seam where the halves meet
-    front[:mid, :, 3] = 0
+    if BACK_ONLY:   # a piece that always sits behind the pet (a moon behind the head): all of it in the back cell
+        front[..., 3] = 0
+    else:
+        back[mid + 1:, :, 3] = 0   # one row of overlap: no seam where the halves meet
+        front[:mid, :, 3] = 0
     if tongue:  # front arc: keep only `tongue` px above the band's lower edge, so its flames never reach the pet's eyes
         fa_ = front[..., 3] > 60
         for x in np.flatnonzero(fa_.any(0)):
@@ -216,6 +225,68 @@ def clean_cells(pid, solid=40):
     print(pid, "cleaned", int((~keep[1:]).sum()), "stray bits")
 
 
+def fade_bases(pid, frac=0.4, keep=0.7):
+    """rays that rise from nowhere (aurora): each element keeps its top `keep` of its height and the lower `frac` of
+    what is left fades to clear, so torn or ragged bases never show"""
+    p = os.path.join(pw.ROOT, "data", "pet_clothes.json")
+    d = json.load(open(p))
+    cs = d[pid]["cells"]
+    paths = [os.path.join(pw.APP, "ppc_%s_%d.webp" % (pid, c["cell"])) for c in cs]
+    arrs = [np.asarray(Image.open(q).convert("RGBA")).astype(float) for q in paths]
+    union = np.zeros(arrs[0].shape[:2], bool)
+    for a in arrs:
+        union |= a[..., 3] > 0
+    lab, n = ndi.label(ndi.binary_dilation(union, iterations=2))
+    H = union.shape[0]
+    f = np.ones(union.shape)
+    for j, sl in enumerate(ndi.find_objects(lab)):
+        y0, y1 = sl[0].start, sl[0].stop
+        cut = y0 + keep * (y1 - y0)
+        fade0 = cut - frac * (cut - y0)
+        ys = np.arange(H)[:, None] * np.ones((1, union.shape[1]))
+        w = np.clip((cut - ys) / max(cut - fade0, 1), 0, 1)
+        m = lab == j + 1
+        f[m] = w[m]
+    for a, q in zip(arrs, paths):
+        a[..., 3] *= f
+        Image.fromarray(a.astype(np.uint8)).save(q, lossless=True)
+    print(pid, "bases faded", n)
+
+
+def thin_cells(pid, n_keep):
+    """keep only the n biggest elements of the still cells (an aura painted too busy)"""
+    p = os.path.join(pw.ROOT, "data", "pet_clothes.json")
+    d = json.load(open(p))
+    cs = d[pid]["cells"]
+    paths = [os.path.join(pw.APP, "ppc_%s_%d.webp" % (pid, c["cell"])) for c in cs]
+    arrs = [np.asarray(Image.open(q).convert("RGBA")).copy() for q in paths]
+    union = np.zeros(arrs[0].shape[:2], bool)
+    for a in arrs:
+        union |= a[..., 3] > 60
+    lab, n = ndi.label(ndi.binary_dilation(union, iterations=2))
+    sz = ndi.sum(union, lab, range(1, n + 1))
+    keep = np.zeros(n + 1, bool)
+    keep[1 + np.argsort(sz)[::-1][:n_keep]] = True
+    gone = ~keep[lab]
+    for a, q in zip(arrs, paths):
+        a[gone] = 0
+        Image.fromarray(a).save(q, lossless=True)
+    print(pid, "kept", min(n_keep, n), "of", n)
+
+
+def back_only(pid):
+    """move everything into the back cell (a piece that always stays behind the pet: wings, a moon)"""
+    p = os.path.join(pw.ROOT, "data", "pet_clothes.json")
+    d = json.load(open(p))
+    cs = d[pid]["cells"]
+    qs = [os.path.join(pw.APP, "ppc_%s_%d.webp" % (pid, c["cell"])) for c in cs]
+    b = Image.open(qs[0]).convert("RGBA")
+    b.alpha_composite(Image.open(qs[1]).convert("RGBA"))
+    b.save(qs[0], lossless=True)
+    Image.new("RGBA", b.size, (0, 0, 0, 0)).save(qs[1], lossless=True)
+    print(pid, "all in the back cell")
+
+
 def pack(parts):
     W = sum(p[1].width for p in parts) + GAP * (len(parts) + 1)
     H = max(p[1].height for p in parts) + 2 * GAP
@@ -307,6 +378,12 @@ if __name__ == "__main__":
         row = sys.argv[4] if mode == "ring" and len(sys.argv) > 4 else None
         es = float(sys.argv[5]) if len(sys.argv) > 5 else 1.0
         build(sys.argv[2], mode, row, es, gl)
+    elif sys.argv[1] == "fadebase":
+        fade_bases(sys.argv[2], *[float(v) for v in sys.argv[3:5]])
+    elif sys.argv[1] == "backonly":
+        back_only(sys.argv[2])
+    elif sys.argv[1] == "thin":
+        thin_cells(sys.argv[2], int(sys.argv[3]))
     elif sys.argv[1] == "clean":
         clean_cells(sys.argv[2])
     elif sys.argv[1] == "pad":

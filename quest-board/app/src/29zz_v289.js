@@ -137,3 +137,10 @@ htabCss("qb-v289-css",".v289bar{display:flex;flex-direction:column;gap:8px;paddi
   +".v289hurt{margin:0;font-size:12.5px;color:#ff8a8a;font-weight:700}.v289up{margin:0;font-size:12px;color:#7be39b}"
   +".v289foot{position:sticky;bottom:-18px;margin:0 -14px -18px;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 30px 0 0 var(--surface);border-top:1px solid var(--line);border-radius:0 0 10px 10px;display:flex}.v289foot .btn{flex:1}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV289={plan:v289Plan,sendAll:function(){return v289SendAll()},claimAll:v289ClaimAll,coordinator:v289Co,order:v289Ord,state:v289St,ask:v289SendAsk,ready:v289Ready};
+/* Cal 12-01 (via APPROVALS): "i want the send all button to send every available ally on a crawl based on the best possible scenario for
+   best results. If someone comes back early, we can claim their reward and click send all again to send them if they have available runs
+   left." Once the team has its Coordinator, crawls are no longer one (two with the Scout Map) at a time: every ally can be out at once,
+   each still at most 2 crawls a day. */
+var V289CAP=null;/* tests only (__qbV289.cap): the old limit, to test the planner under it */
+var v289Slots=dngSlots;dngSlots=function(){var n=v289Slots.apply(this,arguments);if(V289CAP===true)return n;if(V289CAP!=null)return V289CAP;try{if(v289Co())return Math.max(n,v210Team().length)}catch(e){}return n};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV289.cap=function(n){V289CAP=n==null?null:n===true?true:+n;return dngSlots()};

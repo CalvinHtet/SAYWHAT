@@ -14,7 +14,7 @@
      round shadow. */
 var V265PAGES={street:1,vault:1,stylist:1};
 var v265Shop=shopHtml;shopHtml=function(){var h=v265Shop.apply(this,arguments);
-  try{if(typeof SHUB==="undefined"||!V265PAGES[SHUB])return h;var d=document.createElement("div");d.innerHTML=h;var q=d.querySelector(".qshop");if(!q)return h;q.classList.add("v265");
+  try{if(typeof SHUB==="undefined")return h;/* Cal 12-02: "The UI change for the shop only works the first time. When navigating to a new brand, it reverts": tapping a brand tab sets SHUB to "in" (29zz_v149.js), which is no page name; the page is then what shubOf() says */var hub=V265PAGES[SHUB]?SHUB:(SHUB==="in"&&typeof shubOf==="function"?shubOf():"");if(!V265PAGES[hub])return h;var d=document.createElement("div");d.innerHTML=h;var q=d.querySelector(".qshop");if(!q)return h;q.classList.add("v265");
     var hd=q.querySelector("header.qs-top"),back=q.querySelector(".shub-bar .shub-back"),bh=hd&&hd.querySelector("h1"),cd=hd&&hd.querySelector(".qs-cd"),coin=hd&&hd.querySelector(".qs-coin");
     /* the middle: a brand's logo, else the page's own name (the Stylist's header said "The Shop"; the Vault had only its back bar) */
     var bt=q.querySelector(".shub-bar .shub-title"),title=bt?bt.textContent.trim():"";if(bh&&!bh.classList.contains("qs-bh")){bh=null}
