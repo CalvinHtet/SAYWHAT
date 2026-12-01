@@ -50,7 +50,7 @@ function v299Brands(){try{var q=document.querySelector(".qshop.v265");if(!q)retu
       var n=document.createElement("button");n.type="button";n.className="v299b"+(on?" on":"");n.setAttribute("data-act","stab");n.setAttribute("data-v",id);n.setAttribute("aria-label",nm);n.setAttribute("aria-pressed",on?"true":"false");n.title=nm;
       n.innerHTML='<img src="'+brandLogoSrc(id)+'" alt="" onerror="this.parentNode.classList.add(\'v299nl\');this.remove()"><span>'+esc(nm)+'</span>';
       var bang=b.querySelector(".qs-flnew");if(bang)n.appendChild(bang.cloneNode(true));col.appendChild(n)});
-    var old=side.querySelector(".v299brands");if(old)old.remove();side.appendChild(col);nav.remove();q.classList.add("v299")}catch(e){}}
+    var old=side.querySelector(".v299brands");if(old)old.remove();side.appendChild(col);/* LEAD sweep (v132): keep other tabs in that row (the GM Next drop) */bs.forEach(function(b){b.remove()});if(!nav.querySelector("button"))nav.remove();q.classList.add("v299")}catch(e){}}
 var v299Render=render;render=function(){var r=v299Render.apply(this,arguments);v299Brands();v299Icons();return r};
 htabCss("qb-v299-css",
   /* you, bigger */

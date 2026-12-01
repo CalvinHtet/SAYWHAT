@@ -3854,5 +3854,25 @@
  },
  "y_jellybag": {
   "slot": "arms"
+ },
+ "hh_halo": {
+  "slot": "hat",
+  "noClip": true
+ },
+ "hh_horns": {
+  "slot": "hat",
+  "noClip": true
+ },
+ "hh_angelwing": {
+  "slot": "neck"
+ },
+ "hh_devilwing": {
+  "slot": "neck"
+ },
+ "hh_splitwing": {
+  "slot": "neck"
+ },
+ "hh_cape": {
+  "slot": "neck"
  }
 }

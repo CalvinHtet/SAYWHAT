@@ -5,7 +5,7 @@
    crawls, so every player gets the same five lines. */
 var V228LETTER={id:"patch210",from:"Cal",d:"",subj:"Update 2.10",coins:700,body:'<ul class="wl">'
   +'<li>Even more new clothes across the brands.</li>'
-  +'<li>A few older pieces left the Shop. You keep anything you own.</li>'
+  +'<li>A few older pieces left the Shop, and you keep anything you own.</li>'
   +'<li>Scarves and stoles now sit over your sleeves.</li>'
   +'<li>The weekly picks stay the same all week.</li>'
   +'<li>Fixes to how some tops and hats look.</li>'
