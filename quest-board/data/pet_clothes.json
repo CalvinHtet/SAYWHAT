@@ -822,6 +822,34 @@
    }
   ]
  },
+ "ps_candies": {
+  "kind": "aura",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 480,
+    "h": 300,
+    "pivot": [
+     246.6,
+     175.3
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 0,
+    "w": 480,
+    "h": 300,
+    "pivot": [
+     246.6,
+     175.3
+    ]
+   }
+  ]
+ },
  "ps_cape": {
   "kind": "body",
   "pet": "slime",
@@ -1261,6 +1289,95 @@
    }
   ]
  },
+ "ps_goldfish": {
+  "kind": "aura",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 552,
+    "h": 496,
+    "pivot": [
+     290.2,
+     304.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 0,
+    "w": 552,
+    "h": 496,
+    "pivot": [
+     290.2,
+     304.7
+    ]
+   }
+  ]
+ },
+ "ps_jetpack": {
+  "kind": "body",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 229,
+    "h": 248,
+    "pivot": [
+     131.9,
+     131.1
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 160,
+    "h": 269,
+    "pivot": [
+     135.8,
+     137.2
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 200,
+    "h": 257,
+    "pivot": [
+     93.4,
+     88.2
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 197,
+    "h": 168,
+    "pivot": [
+     117.9,
+     119.1
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 187,
+    "h": 132,
+    "pivot": [
+     56.2,
+     131.6
+    ]
+   }
+  ]
+ },
  "ps_pack": {
   "kind": "body",
   "pet": "slime",
@@ -1563,6 +1680,34 @@
     "pivot": [
      162.9,
      12.4
+    ]
+   }
+  ]
+ },
+ "ps_ribbons": {
+  "kind": "aura",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 526,
+    "h": 390,
+    "pivot": [
+     274.6,
+     254.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 0,
+    "w": 526,
+    "h": 390,
+    "pivot": [
+     274.6,
+     254.7
     ]
    }
   ]
@@ -2535,6 +2680,51 @@
    }
   ]
  },
+ "pv_gemcollar": {
+  "kind": "neck",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 79,
+    "h": 60,
+    "pivot": [
+     34.9,
+     -2.1
+    ]
+   }
+  ]
+ },
+ "pv_gems": {
+  "kind": "aura",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 566,
+    "h": 561,
+    "pivot": [
+     288.0,
+     311.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 566,
+    "h": 561,
+    "pivot": [
+     288.0,
+     311.7
+    ]
+   }
+  ]
+ },
  "pv_goggles": {
   "kind": "head",
   "pet": "wyvern",
@@ -2865,6 +3055,34 @@
    }
   ]
  },
+ "pv_planes": {
+  "kind": "aura",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 643,
+    "h": 376,
+    "pivot": [
+     326.9,
+     356.0
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 643,
+    "h": 376,
+    "pivot": [
+     326.9,
+     356.0
+    ]
+   }
+  ]
+ },
  "pv_propeller": {
   "kind": "head",
   "pet": "wyvern",
@@ -3061,6 +3279,34 @@
     "pivot": [
      59.1,
      17.1
+    ]
+   }
+  ]
+ },
+ "pv_scrolls": {
+  "kind": "aura",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 631,
+    "h": 384,
+    "pivot": [
+     318.6,
+     315.6
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 631,
+    "h": 384,
+    "pivot": [
+     318.6,
+     315.6
     ]
    }
   ]
@@ -3928,6 +4174,34 @@
    }
   ]
  },
+ "pw_pinecones": {
+  "kind": "aura",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 500,
+    "h": 325,
+    "pivot": [
+     255.3,
+     276.8
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 500,
+    "h": 325,
+    "pivot": [
+     255.3,
+     276.8
+    ]
+   }
+  ]
+ },
  "pw_ranger": {
   "kind": "head",
   "pet": "wolf",
@@ -3952,6 +4226,40 @@
     "pivot": [
      101.6,
      37.3
+    ]
+   }
+  ]
+ },
+ "pw_ribbonchoker": {
+  "kind": "neck",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 121,
+    "h": 61,
+    "pivot": [
+     89.7,
+     38.4
+    ]
+   }
+  ]
+ },
+ "pw_ropebeads": {
+  "kind": "neck",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 130,
+    "h": 67,
+    "pivot": [
+     90.1,
+     40.1
     ]
    }
   ]
@@ -4051,6 +4359,34 @@
    }
   ]
  },
+ "pw_snowballs": {
+  "kind": "aura",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 499,
+    "h": 361,
+    "pivot": [
+     255.0,
+     204.2
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 499,
+    "h": 361,
+    "pivot": [
+     255.0,
+     204.2
+    ]
+   }
+  ]
+ },
  "pw_snowcrown": {
   "kind": "head",
   "pet": "wolf",
@@ -4075,6 +4411,34 @@
     "pivot": [
      87.2,
      21.0
+    ]
+   }
+  ]
+ },
+ "pw_snowflakes": {
+  "kind": "aura",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 550,
+    "h": 538,
+    "pivot": [
+     281.4,
+     290.8
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 550,
+    "h": 538,
+    "pivot": [
+     281.4,
+     290.8
     ]
    }
   ]

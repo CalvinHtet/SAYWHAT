@@ -57,7 +57,20 @@ var PET2=[
  ["ps_umbrella","slime","body","Tiny Parasol","A small cream parasol with gold rib tips, resting on its back on a short gold stem."],
  ["pw_rugby","wolf","body","Striped Rugby Shirt","A cream and burgundy striped rugby shirt fitted to each pose, a white collar, silver buttons."],
  ["ps_balloon","slime","body","Gold Balloon","A round gold balloon floating above its back on a navy string tied round its body."],
- ["pv_lifevest","wyvern","body","Tiny Life Vest","An amber-orange life vest fitted to each pose, cream straps, brass buckles."]
+ ["pv_lifevest","wyvern","body","Tiny Life Vest","An amber-orange life vest fitted to each pose, cream straps, brass buckles."],
+ ["ps_jetpack","slime","body","Silver Jetpack","A small silver jetpack strapped on its back, two short solid amber flame jets below."],
+ ["pw_snowflakes","wolf","aura","Big Snowflakes","Five big solid white snowflakes with silver edges drifting round the pup far apart."],
+ ["pv_gems","wyvern","aura","Floating Gems","Six small solid amber and gold faceted gems floating round the wyvern far apart."],
+ ["ps_candies","slime","aura","Wrapped Sweets","Six small wrapped sweets in cream, gold and navy wrappers floating round it far apart."],
+ ["pw_snowballs","wolf","aura","Snowball Orbit","Five small round snowballs with a dusting of silver glints orbiting the pup at mid height."],
+ ["pv_scrolls","wyvern","aura","Map Scrolls","Four small rolled cream scrolls tied with brown string drifting round the wyvern."],
+ ["ps_goldfish","slime","aura","Goldfish Swirl","Four small solid gold goldfish swimming round it at mid height, far apart."],
+ ["pw_pinecones","wolf","aura","Frosted Pinecones","Five small brown pinecones with frosted white tips drifting round the pup far apart."],
+ ["pv_planes","wyvern","aura","Paper Planes","Five small cream paper planes gliding round the wyvern at mid height, far apart."],
+ ["pw_ropebeads","wolf","neck","Rope Bead Collar","A tan braided rope collar threaded with three amber beads, silver end caps."],
+ ["pw_ribbonchoker","wolf","neck","Snowflake Ribbon Choker","A white satin ribbon round the neck, a small silver snowflake brooch with an amber centre at the front."],
+ ["pv_gemcollar","wyvern","neck","Amber Gem Collar","A slim gold collar set with three amber gems, a gold drop at the front."],
+ ["ps_ribbons","slime","aura","Satin Bows","Three navy satin bows with thin gold edges floating round it, far apart."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});
