@@ -1519,12 +1519,12 @@ var BRANDS=[
  {id:"oak",name:"OAKMONT",tag:"Members only, dress code optional",c:["#f2e6cb","#26345c","#641b38"],ac:"#641b38",start:"2027-02-08",sub:"80s country-club athletic"},
  {id:"sv",name:"S\u00d8LVBERG",tag:"Never actually skied",c:["#f0f1f3","#bb2b35","#2d4066"],ac:"#bb2b35",start:"2027-02-15",sub:"apr\u00e8s-ski"}];
 var GITEMS=[
- ["gx_h_snap","a_hat","Flat-brim Snapback",90,1,"Black cap, cream HANGANG patch.",{gar:"h_snap",b:"hanga"}],
+ ["gx_h_snap","a_hat","Flat-brim Snapback",90,1,"Black cap, a blank cream front patch.",{gar:"h_snap",b:"hanga",cut:"2026-12-14"/* retired (plain, LEAD 11-28 hanga audit), replaced by the Cord Five-Panel */}],
  ["gx_h_beret","a_hat","Wool Beret",80,1,"Charcoal wool, tilted.",{gar:"h_beret",b:"hanga"}],
  ["gx_h_news","a_hat","Newsboy Cap",85,1,"Grey herringbone wool.",{gar:"h_news",b:"hanga"}],
- ["gx_h_mask","a_acc","Airport Face Mask",60,1,"Plain black, ear loops.",{gar:"h_mask",b:"hanga"}],
- ["gx_h_shades","a_acc","Slim Tinted Shades",70,1,"Thin black frames, dark lenses.",{gar:"h_shades",b:"hanga"}],
- ["gx_h_varsity","a_top","Oversized Varsity Jacket",160,1,"Black and cream, HANGANG chest.",{gar:"h_varsity",b:"hanga"}],
+ ["gx_h_mask","a_acc","Airport Face Mask",60,1,"Plain black, ear loops.",{gar:"h_mask",b:"hanga",cut:"2026-12-14"/* retired (plain, LEAD 11-28 hanga audit), replaced by the Quilted Nylon Mask */}],
+ ["gx_h_shades","a_acc","Slim Tinted Shades",70,1,"Thin black frames, dark lenses.",{gar:"h_shades",b:"hanga",cut:"2026-12-14"/* retired (plain, LEAD 11-28 hanga audit), replaced by the Rimless Smoke Tints */}],
+ ["gx_h_varsity","a_top","Oversized Varsity Jacket",160,1,"Black body, cream sleeves, striped rib trim, cream snaps.",{gar:"h_varsity",b:"hanga"}],
  ["gx_h_hoodie","a_top","Oversized Cream Hoodie",120,1,"Heavy fleece, boxy.",{gar:"h_hoodie",b:"hanga"}],
  ["gx_h_cardi","a_top","Oatmeal Knit Cardigan",110,1,"Chunky knit over a white tee.",{gar:"h_cardi",b:"hanga"}],
  ["gx_h_cargo","a_pants","Baggy Cargo Pants",100,1,"Olive, loose, big pockets.",{gar:"h_cargo",b:"hanga"}],

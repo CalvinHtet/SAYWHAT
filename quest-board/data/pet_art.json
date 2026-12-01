@@ -23,7 +23,9 @@
    "fit": {
     "body": ["stand","stand","stand","stand","sit","sleep","trip","sit","sit","sit","sit"],
     "cells": ["stand","trip","sit","sleep"],
-    "headHide": [5]
+    "headHide": [5],
+    "head": ["up","up","up","up","up","up","up","cry","cry","cry","cry"],
+    "headCells": ["up","cry"]
    },
    "anchors": [
     {"head": [213,78,0], "neck": [218,198,12], "body": [150,212,0], "aura": [160,178]},
@@ -81,8 +83,9 @@
     "sleepOff": 40
    },
    "fit": {
-    "body": ["round","round","round","flat","tall","sleep","stretch","round","round","round","flat"],
-    "cells": ["round","tall","stretch","flat","sleep"],
+    "body": ["round","round","round","flat","tall","sleep","stretch","round","round","round","droop"],
+    "cells": ["round","tall","stretch","flat","sleep","droop"],
+    "fallback": {"droop": "flat"},
     "headHide": [5],
     "head": ["up","up","up","flat","up","up","up","up","up","up","flat"],
     "headCells": ["up","flat"]

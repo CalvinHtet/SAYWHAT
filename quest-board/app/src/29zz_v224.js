@@ -10,6 +10,8 @@ try{V72.day="2026-11-27";V72C=null}catch(e){}
    third drop after it comes, Fri 12-04). SØLVBERG is held from today: no drops and no Vault until Cal brings it back. */
 /* Cal 11-27: "for the relics, let's do 15% chance to get a relic from a dungeon crawl" (was 12%; Hero's Lair upgrades and perks still add) */
 try{ECON.crawlRare=.15}catch(e){}
+/* Cal 11-28: "I've done a lot of dungeon crawls now and have not received any prizes. Increase it to 20%." */
+try{ECON.crawlRare=.20}catch(e){}
 var V224SWAP={day:"2026-11-27",out:"sv",inn:"hanga"};
 try{DROPS.hold.push({from:"2026-11-27",until:"",ids:["sv"]})}catch(e){}
 var v224Run=v72Run;v72Run=function(k){v224Run(0);var C=V72C;

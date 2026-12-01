@@ -3,9 +3,10 @@
    since 1.90, in general terms: no brands, no dates or weekdays, nothing coming, nothing about the Vault, the monthly story or other
    surprises; 700 coins. Off until the app is 2.00 (APPV 2000); it goes to a player who was already playing before the day their game
    first ran 2.00. A player without allies gets it without the crawl line and nothing in its place (no spoilers), like the 1.90 one. */
+/* Cal 11-28: "Change the update messages to be 5 bullet points only. Can consolidate many of the changes into one bullet point if it
+   matches the category. This is to prevent information overload and keep it simple for the players" */
 var V226LETTER={id:"patch200",from:"Cal",d:"",subj:"Update 2.00",coins:700,body:'<ul class="wl">'
-  +'<li>Lots of new clothes across the brands.</li>'
-  +'<li>New brands arrive more often.</li>'
+  +'<li>Lots of new clothes, and new brands arrive more often.</li>'
   +'<li>Every room upgrade now adds a little XP.</li>'
   +'<li>Dungeon finds turn up a little more often.</li>'
   +'<li>The daily card is fairer.</li>'

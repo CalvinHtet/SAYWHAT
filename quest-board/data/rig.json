@@ -22,6 +22,7 @@
  "fineSlots": [
   "top",
   "arms",
+  "armsUnder",
   "skinArms"
  ],
  "armsCoverMax": 0.15,
@@ -30,6 +31,7 @@
   "body",
   "top",
   "arms",
+  "armsUnder",
   "skinArms"
  ],
  "slotStretch": {
@@ -39,6 +41,7 @@
  "solidSlots": [
   "top",
   "arms",
+  "armsUnder",
   "body"
  ],
  "blend": 70,
@@ -261,6 +264,16 @@
    ]
   },
   {
+   "id": "armsUnder",
+   "bones": [
+    "uaN",
+    "faN",
+    "uaF",
+    "faF"
+   ],
+   "inside": true
+  },
+  {
    "id": "top",
    "bones": [
     "pelvis",
@@ -451,6 +464,16 @@
   "oc_scarf": "neckOver",
   "oc_pearl": "neckOver",
   "o_snood": "neckOver",
+  "sm_glowstick": "neckOver",
+  "sm_gaiter": "neckOver",
+  "sm_scarf": "neckOver",
+  "h_scarf": "neckOver",
+  "h_snood": "neckOver",
+  "kp_scarf": "neckOver",
+  "rg_gorget": "neckOver",
+  "rg_cravat": "neckOver",
+  "rg_wingcollar": "neckOver",
+  "rg_buttonchain": "neckOver",
   "gp_wings": "backAcc",
   "h_shades": "glassesUnder",
   "y_bfly": "glassesUnder",
@@ -462,6 +485,13 @@
   "h_oval": "glassesUnder",
   "o_rect": "glassesUnder",
   "gp_hearts": "glassesUnder",
-  "km_round": "glassesUnder"
+  "km_round": "glassesUnder",
+  "sm_opera": "armsUnder",
+  "sm_sleeve": "armsUnder",
+  "v_tattoo": "armsUnder",
+  "h_pearl": "neckOver",
+  "smk_ropecollar": "neckOver",
+  "gd_lacecollar": "neckOver",
+  "gd_silkbow": "neckOver"
  }
 }

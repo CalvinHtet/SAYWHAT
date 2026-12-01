@@ -4,11 +4,12 @@
    Written ahead (LEAD, 11-26) and switched off until the app is 1.90 (APPV 1900): it goes to a player who was already playing before the
    day their game first ran 1.90, so someone who starts on 1.90 does not get it. */
 /* Cal 11-27: "make the update patch message a max of 5-6 bullet points. Can be very vague ... so there is less to read" */
+/* Cal 11-28: "Change the update messages to be 5 bullet points only. Can consolidate many of the changes into one bullet point if it
+   matches the category. This is to prevent information overload and keep it simple for the players" */
 var V221LETTER={id:"patch190",from:"Cal",d:"",subj:"Update 1.90",coins:700,body:'<ul class="wl">'
   +'<li>Allies and dungeon crawls got an update.</li>'
   +'<li>Banners got an animation update.</li>'
-  +'<li>Checkout in the Shop is easier.</li>'
-  +'<li>Brands bring something new each time they return.</li>'
+  +'<li>The Shop is easier to check out, and brands bring something new each time.</li>'
   +'<li>Your posts keep the banner they were posted with.</li>'
   +'<li>New places explain themselves the first time you open them.</li>'
   +'</ul><p>Some coins on me. Thanks for playing.</p>'};

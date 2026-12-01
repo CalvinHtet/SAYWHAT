@@ -29,14 +29,16 @@
     // Sample before any early exit: past one, the GPU can pick the wrong mipmap level.
     vec4 t=texture(uTex,vUV);
     vec2 part=texture(uPart,vUV).rg*255.;
+    // Nothing to draw: discard (LEAD 11-28), not a clear pixel, so the stencil (armsUnder's "inside", below) is marked only where
+    // a slot really draws; with premultiplied blending the picture is the same.
     // uOnly keeps just one limb's pixels, for cells of the mesh shared by two limbs.
-    if(uOnly>=0.&&abs(part.r-uOnly)>.5&&abs(part.g-uOnly)>.5){o=vec4(0.);return;}
+    if(uOnly>=0.&&abs(part.r-uOnly)>.5&&abs(part.g-uOnly)>.5){discard;}
     // uClip hides art above a line that follows the hat, one height per column.
     float cx=clamp(vUV.x,0.,1.)*float(${CLIP_COLUMNS}-1); int ci=int(cx);
     // Cal 11-26 ("no weird gaps ... natural"): the hair fades out over a short band above the line instead of ending in a hard edge.
     float cl=mix(uClip[ci],uClip[min(ci+1,${CLIP_COLUMNS}-1)],fract(cx)),fe=cl>0.?smoothstep(cl-.018,cl,vUV.y):1.;
-    if(fe<=0.){o=vec4(0.);return;}
-    if(t.a<.004){o=vec4(0.);return;}
+    if(fe<=0.){discard;}
+    if(t.a<.004){discard;}
     vec3 c=t.rgb/t.a;
     float l=dot(c,vec3(.299,.587,.114));
     if(uMode==1){
@@ -74,6 +76,7 @@
 
   // Work that doesn't depend on a canvas is shared, so a second rig never repeats it.
   const sharedImages = new Map(), sharedBindings = new Map(), sharedBodyParts = new Map();
+  const sheerPaths = new Set();/* art paths of sheer pieces (items.json "sheer"): bound as solid cloth, see bindLayer */
 
   /* Walk outward from a bone through opaque cells only. */
   let heapD = new Float32Array(1 << 16), heapI = new Int32Array(1 << 16);
@@ -316,12 +319,13 @@
     bind(im, path, bodyId, view, slot, armsUp, skirt, coarse) {
       const key = [path, bodyId, view, slot.id, armsUp ? "up" : "", skirt ? "skirt" : "", coarse ? "coarse" : ""].join("|");
       if (sharedBindings.has(key)) return sharedBindings.get(key);
-      const made = this.bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse);
+      // A sheer piece (items.json "sheer", look.js layer.sheer): its see-through cells bind as solid cloth (bindLayer).
+      const made = this.bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse, !!(sheerPaths && sheerPaths.has(path)));
       sharedBindings.set(key, made);
       return made;
     }
 
-    async bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse) {
+    async bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse, sheer) {
       const { rig } = this.cfg, bv = this.cfg.bodies[bodyId][view];
       // rig.fineSlots / rig.meshStepFine: a finer grid for the layers that bend most (the body, tops, arm pieces), so a tight elbow
       // folds the cloth in smaller pieces instead of creasing it into a zigzag (LEAD, emotes, Cal 11-18: "the clothes are already
@@ -438,7 +442,10 @@
         if (cy % 12 === 0) await pause();
         for (let cx = 0; cx < cols; cx++) {
           if (!solid(cx, cy)) continue;
-          const loose = alpha[(cy * cols + cx) * 4 + 3] < 230 ? 1 : 0;
+          // A cell mostly see-through is loose (an edge): past rig.maxStretch it is dropped rather than smeared. A sheer piece (ROOMS,
+          // v_laceshirt: lace the skin shows through) is see-through everywhere, so every cell would drop and the sleeves tear: its
+          // cells count as solid cloth.
+          const loose = !sheer && alpha[(cy * cols + cx) * 4 + 3] < 230 ? 1 : 0;
           const mx = (cx + 0.5) * step, my = (cy + 0.5) * step;
           const here = parts ? parts.limbsIn(cx * step, cy * step, step).map((limb) => [limb, closest(limb, mx, my)]) : [];
           for (const tri of tris) {
@@ -637,7 +644,7 @@
       }
       const ra = a.root || {}, rb = b.root || {};
       return {
-        view: a.view, flip: a.flip, ground: a.ground, swap: t < 0.5 ? a.swap : b.swap, painted: t < 0.5 ? a.painted : b.painted, armsUp: !!(a.armsUp || b.armsUp), coarse: !!(a.coarse && b.coarse), bones,
+        view: a.view, flip: a.flip, ground: a.ground, swap: t < 0.5 ? a.swap : b.swap, painted: t < 0.5 ? a.painted : b.painted, seq: t < 0.5 ? a.seq : b.seq, armsUp: !!(a.armsUp || b.armsUp), coarse: !!(a.coarse && b.coarse), bones,
         root: { x: num(ra.x, rb.x, 0), y: num(ra.y, rb.y, 0), r: num(ra.r, rb.r, 0) },
       };
     }
@@ -657,7 +664,7 @@
         bones[id] = { r: at("r", 0), l: at("l", 1), w: at("w", 1) };
       }
       const root = (name) => field((k) => (k.root || {})[name], 0);
-      return { view: k1.view, flip: k1.flip, ground: k1.ground, swap: t < 0.5 ? k1.swap : k2.swap, painted: t < 0.5 ? k1.painted : k2.painted, armsUp: !!(k1.armsUp || k2.armsUp), coarse: !!(k1.coarse && k2.coarse), bones, root: { x: root("x"), y: root("y"), r: root("r") } };
+      return { view: k1.view, flip: k1.flip, ground: k1.ground, swap: t < 0.5 ? k1.swap : k2.swap, painted: t < 0.5 ? k1.painted : k2.painted, seq: t < 0.5 ? k1.seq : k2.seq, armsUp: !!(k1.armsUp || k2.armsUp), coarse: !!(k1.coarse && k2.coarse), bones, root: { x: root("x"), y: root("y"), r: root("r") } };
     }
 
     /* Frame f of a clip. Clips are data in poses.json. A loop of three or more keys follows
@@ -683,7 +690,7 @@
       for (const s of this.cfg.rig.slots) {
         const l = look.layers[s.id];
         if (!l) continue;
-        for (const view of ["front", "back"]) if (l[view]) this.mesh(l[view], look.body, view, s, false, l.skirt, true);
+        for (const view of ["front", "back"]) if (l[view]) { if (l.sheer) sheerPaths.add(l[view]); this.mesh(l[view], look.body, view, s, false, l.skirt, true); }
       }
     }
 
@@ -723,6 +730,7 @@
       const art = (s) => (keep(s) ? s.id : pose.swap && s.id in pose.swap ? pose.swap[s.id] : s.id);
       const slots = rig.slots.map((s) => ({ s, l: art(s) && look.layers[art(s)] }))
         .filter(({ l }) => l && l[view]);
+      slots.forEach(({ l }) => { if (l.sheer) sheerPaths.add(l[view]); });
       const meshes = await Promise.all(slots.map(({ s, l }) => this.mesh(l[view], look.body, view, s, pose.armsUp, l.skirt, pose.coarse)));
       // l.paintBase: the layer's painted picture is named after another file (look.js: the bare torso uses the full base's yawn).
       const flats = await Promise.all(slots.map(({ l }) => (pose.painted && view === "front" && l.front ? this.flat((l.paintBase || l.front).replace(/_front\.webp$/, "_" + pose.painted + ".webp")) : null)));
@@ -730,7 +738,7 @@
       const bodyFlat = slots.some(({ s }, i) => s.id === "body" && flats[i]);
       // A painted layer is drawn once, in the last group its mesh would use, so everything it should cover is already down.
       // The bare body goes in its first group instead, under the face, hair and clothes (ROOMS, yawn pilot).
-      const lastGroup = slots.map((x, i) => { let g = -1; if (flats[i]) for (const gg of rig.drawSequence[view]) if ((x.s.id !== "body" || g < 0) && [meshes[i].groups[gg], ...meshes[i].seams[gg].map((z) => z[1])].some((t) => t && t.length)) g = gg; return g; });
+      const lastGroup = slots.map((x, i) => { let g = -1; if (flats[i]) for (const gg of (pose.seq || rig.drawSequence[view])) if ((x.s.id !== "body" || g < 0) && [meshes[i].groups[gg], ...meshes[i].seams[gg].map((z) => z[1])].some((t) => t && t.length)) g = gg; return g; });
       this.prepare(look);
 
       const gl = this.gl, [W, H] = rig.frame, k = rig.frameScale;
@@ -738,7 +746,15 @@
       c.width = W; c.height = H;
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clearStencil(1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      /* The stencil holds 0 where the bare body or a skin layer (skinArms) was the last slot drawn, 1 everywhere else, empty space
+         included (LEAD 11-28, armsUnder; QA 7375e3a2): an arm piece worn under the sleeves ("inside") draws only where the bare arm
+         itself would show. It stays off the top's body at the armpit seam (its arm turn comes after the top's trunk turn), off long
+         hair behind a raised arm (hairBack draws first), and out of any gap; on a bare forearm crossing a tee it shows (the arm,
+         drawn after the tee, sets 0 again). */
+      gl.enable(gl.STENCIL_TEST);
+      const mark = (s) => { if (s.inside) { gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); } else { gl.stencilFunc(gl.ALWAYS, s.id === "body" || s.skin ? 0 : 1, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); } };
       gl.useProgram(this.prog);
       gl.uniform2f(this.u.uView, 1 / W, 1 / H);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -770,7 +786,9 @@
       // (Bracers in the "arms" slot move with it the same way, so a painted top never hides them.)
       // Draw order: each group in turn, each slot in rig order. A painted top lands in its last group, after the neck layer
       // was drawn in an earlier one, so a necklace's parts up to that group move to just after the painted top (QA, a8c2a1f).
-      const seq = rig.drawSequence[view], order = [];
+      // A pose may set its own group order (pose.seq, data/poses.json): the back-view peace sign (peaceBack, Cal 11-30) raises the near
+      // arm beside the head, and in the back order the arm comes before the head, so long hair covered the whole arm.
+      const seq = pose.seq || rig.drawSequence[view], order = [];
       for (const g of seq) slots.forEach((x, i) => order.push([i, g]));
       const ti = slots.findIndex((x, i) => x.s.id === "top" && flats[i] && lastGroup[i] >= 0);
       if (ti >= 0) {
@@ -800,9 +818,25 @@
           if (at2 >= 0) { keep.splice(at2 + 1, 0, ...take); order.splice(0, order.length, ...keep); }
         }
       }
+      // LEAD 11-28 (QA 23dfa067): the bare body's trunk (his grey shorts, the belly) is drawn before the leg groups, so it never
+      // lands on a trouser leg. In the trunk's own turn it came after every slot's thighs, and where the two meshes bend a little
+      // apart at the hip crease the shorts showed on the trousers as a grey saw-tooth. Anything drawn before the legs stays first
+      // (the far arm from behind); only the body moves, and not in a painted pose (the picture is drawn in its own group).
+      const bi = slots.findIndex((x) => x.s.id === "body");
+      if (bi >= 0 && !flats[bi]) {
+        const trunk = rig.drawOrder.findIndex((bs) => bs.indexOf("pelvis") >= 0);
+        const legs = rig.drawOrder.map((bs, g) => (bs.some((b) => b.indexOf("th") === 0) ? g : -1)).filter((g) => g >= 0);
+        const first = Math.min(...legs.map((g) => seq.indexOf(g)).filter((x) => x >= 0));
+        if (trunk >= 0 && isFinite(first) && first < seq.indexOf(trunk)) {
+          const from = order.findIndex(([i, g]) => i === bi && g === trunk);
+          const e = order.splice(from, 1)[0], to = order.findIndex(([, g]) => seq.indexOf(g) === first);
+          order.splice(to, 0, e);
+        }
+      }
       for (const [i, g] of order) {
         (({ s, l }) => {
           if (bodyFlat && l.painted === "hide") return;
+          mark(s);
           if (flats[i]) {
             if (g !== lastGroup[i]) return;
             const tint = l.tint || ((s.id === "body" || s.skin) && look.skin) || null;
@@ -835,6 +869,11 @@
             gl.uniform3fv(this.u.uB, tint.b || tint.a);
             gl.uniform3fv(this.u.uC, tint.c || tint.a);
           }
+          // A slot with "inside" (rig.json; armsUnder, LEAD 11-28) draws only where something is already drawn: its colour is weighed
+          // by the alpha under it and the frame's alpha is kept. An arm piece worn under long sleeves (sm_opera, sm_sleeve) then never
+          // shows where the sleeve and the body both leave a gap, an arms-up armpit tear or beside a sleeve from behind (QA 1f7898aa); on
+          // a bare arm or under a tee the skin is under it, so it shows in full.
+          if (s.inside) gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
           for (const [limb, tris] of batches) {
             const data = new Float32Array(tris.length * 12);
             let n = 0;
@@ -866,6 +905,7 @@
             gl.uniform1f(this.u.uOnly, limb);
             gl.drawArrays(gl.TRIANGLES, 0, n / 4);
           }
+          if (s.inside) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         })(slots[i]);
       }
 
@@ -884,7 +924,7 @@
   global.QBRig = {
     async create(cfg) {
       const canvas = document.createElement("canvas");
-      const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true });
+      const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true, stencil: true });
       if (!gl) throw new Error("WebGL2 unavailable");
       return new Rig(cfg, gl);
     },

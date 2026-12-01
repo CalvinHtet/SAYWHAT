@@ -226,6 +226,8 @@ def check(pid, out):
                     order = fit.get("cells", ["stand", "sit", "sleep"])
                 else:
                     want, order = fit["body"][f], fit["cells"]
+                if order.index(want) >= len(mine) and fit.get("fallback", {}).get(want):
+                    want = fit["fallback"][want]  # painted before this pose got its own cell (slime frame 10 droop -> flat), as pzPlace
                 pick = [mine[order.index(want)]] if order.index(want) < len(mine) else []
             elif kind == "aura":
                 pick = mine[:2]

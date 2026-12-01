@@ -1,0 +1,28 @@
+/* ---------- Pet clothes added after release (Cal 11-30: "I want more clothing pieces for the pets"; ROOMS pets_clothes2.md) ----------
+   Each piece QA passes gets a row here: [id, creature line, kind, name, line]. It is appended to its line's order (PCNAME_ADD), never
+   shuffled in, so no earlier drop changes; it joins the Tuesday/Thursday rotation of its kind (29zz_v232.js) at once. Its art and placement
+   live in data/pet_clothes.json (ROOMS); a row whose art is not in yet is skipped by the drop. pzLine is the seeded first set only: the
+   names added here are kept out of it (adding them to PCNAME would otherwise reshuffle every line's first order). */
+var PET2=[
+ ["pw_antlers","wolf","head","Frost Crystal Antlers","A slim silver headband between the ears with two small branching icy cyan ice-crystal antlers, a glint on each tip."],
+ ["pv_beret","wyvern","head","Painter's Beret","A deep burgundy beret tilted between the horns, an amber pompom, a small brass paintbrush pin at the side."],
+ ["ps_sunhat","slime","head","Straw Sun Hat","A small cream straw sun hat tilted over one ear, a navy ribbon band, a gold daisy pin at the side."],
+ ["pw_cowl","wolf","neck","Cable Knit Cowl","A chunky cream cable-knit cowl round the neck, two navy stripes, a silver toggle at the front."],
+ ["pv_egg","wyvern","neck","Dragon-Egg Pendant","A tiny cream-and-gold speckled egg held in a silver wire cage, hanging on a fine silver chain."],
+ ["pw_parka","wolf","body","Frost Parka","A mustard-amber parka with a white faux-fur hood down on its back, a silver zip and drawstring toggles."],
+ ["ps_daisybelt","slime","base","Daisy Chain Belt","A chain of small cream daisies with gold centres on a navy cord round the base, a gold bead at the front."],
+ ["pv_argyle","wyvern","body","Amber Argyle Sweater","A cream and amber argyle sweater fitted to each pose, two slits for the wings, gold ribbed cuffs."],
+ ["ps_wings","slime","body","Tiny Golden Wings","Two small gold feathered wings on its back, cream inner feathers, fitted to each pose."],
+ ["pw_icefly","wolf","aura","Ice Butterflies","About six small frosted-white crystal butterflies with gold edges fluttering round the pup, far apart, solid and outlined."],
+ ["pv_gears","wyvern","aura","Clockwork Gears","Six small brass gears of different sizes turning round the wyvern far apart, each with an amber centre."],
+ ["ps_planets","slime","aura","Tiny Planets","Three small planets orbiting it (one cream, one navy, one gold with a thin ring), far apart, solid and outlined."],
+ ["pv_headlamp","wyvern","head","Miner's Headlamp","A brass headlamp with a bright amber lens on a brown leather strap round the brow below the horns, brass rivets along the strap."],
+ ["ps_teacup","slime","head","Teacup Hat","A tiny cream porcelain teacup worn right way up on its head between the ears, a gold rim and handle, a navy dot pattern."],
+ ["pw_earmuffs","wolf","head","Snowball Earmuffs","Fluffy white earmuffs on the sides of the head on a thin silver band arching between the ears, a navy snowflake on each puff."],
+ ["pw_icicles","wolf","neck","Icicle Fang Necklace","A tan leather cord round the neck with three small frosted-white icicle fangs and silver bead caps."],
+ ["ps_pompom","slime","base","Pompom Fringe Band","A navy band round the base hung with a row of fluffy cream pompoms, a gold bead between each."]
+];
+var V234ADDED={};
+PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});
+var v234Line=pzLine;pzLine=function(line){return v234Line.apply(this,arguments).filter(function(id){return !V234ADDED[id]})};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV234={rows:PET2,added:V234ADDED,cell:function(id,f){var who=pzCl()[id]&&pzCl()[id].pet,fi=pzFrameInfo(who,f),r=pzPlace(id,who,f,fi,false);return r?r.c.cell:null}};

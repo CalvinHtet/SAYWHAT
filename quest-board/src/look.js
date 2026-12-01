@@ -63,6 +63,8 @@
       // place that equips an item gets it without copying one more field.
       const meta = (typeof window !== "undefined" && window.QBDATA && window.QBDATA.items && window.QBDATA.items[item.art]) || {};
       if ((item.skirt || meta.skirt) && layers[slot]) layers[slot].skirt = true;
+      // A sheer piece (lace the skin shows through, ROOMS v_laceshirt): rig.js binds its see-through cells as solid cloth.
+      if ((item.sheer || meta.sheer) && layers[slot]) layers[slot].sheer = true;
       // Overalls and suspenders are worn over the shirt (QA, a199020): an "overTop" bottom draws in the pantsOver slot, which
       // data/rig.json puts after the top, so its bib and straps show. The top's near sleeve still draws over it (a later group).
       if (slot === "pants" && (item.overTop || meta.overTop) && layers.pants) {
