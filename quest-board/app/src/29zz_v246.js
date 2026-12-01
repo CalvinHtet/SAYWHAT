@@ -28,7 +28,7 @@ var V246MAX=600,V246KEEP=20;
 function v246List(){if(!Array.isArray(S.fbSent))S.fbSent=[];return S.fbSent}
 function v246Html(){var L=v246List().slice(-3).reverse();
   return '<div class="card box2 v246m"><span class="label">Feedback</span><h2 style="font-size:24px">Got an idea?</h2>'
-    +'<p class="note">Tell us what would make the game better: a feature, a fix, something you would love to see. Every suggestion is read.</p>'
+    +'<p class="note">Have any feedback or suggestions? Send me a message and I\'ll review it.</p>'
     +'<textarea id="v246t" class="field v246ta" rows="4" maxlength="'+V246MAX+'" placeholder="I think it would be great if..." aria-label="Your suggestion"></textarea>'
     +'<button class="btn" data-v246="send" disabled>Send suggestion</button>'
     +(L.length?'<h4 class="label" style="margin-top:14px">You sent</h4>'+L.map(function(x){return '<p class="note v246old">&ldquo;'+esc(String(x.s||"").slice(0,140))+(String(x.s||"").length>140?'...':'')+'&rdquo;</p>'}).join(""):'')

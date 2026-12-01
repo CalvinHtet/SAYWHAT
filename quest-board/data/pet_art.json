@@ -83,9 +83,9 @@
     "sleepOff": 40
    },
    "fit": {
-    "body": ["round","round","round","flat","tall","sleep","stretch","round","round","round","droop"],
-    "cells": ["round","tall","stretch","flat","sleep","droop"],
-    "fallback": {"droop": "flat"},
+    "body": ["round","round","hop","flat","tall","sleep","stretch","round","round","round","droop"],
+    "cells": ["round","tall","stretch","flat","sleep","droop","hop"],
+    "fallback": {"droop": "flat", "hop": "round"},
     "headHide": [5],
     "head": ["up","up","up","flat","up","up","up","up","up","up","flat"],
     "headCells": ["up","flat"]

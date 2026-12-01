@@ -12,8 +12,8 @@ function v248Fit(h){if(!h||!h.isConnected)return;h.style.fontSize="";h.style.whi
      word goes on shrinking on one line, down to 12 */
   while(over()&&fs>18){fs-=1;h.style.fontSize=fs+"px"}if(!over())return;
   if(/\s/.test(h.textContent.trim())){h.style.whiteSpace="normal";fs=22;h.style.fontSize=fs+"px";while(over()&&fs>16){fs-=1;h.style.fontSize=fs+"px"}if(!over())return;h.style.whiteSpace=""}
-  while(over()&&fs>12){fs-=1;h.style.fontSize=fs+"px"}
-  /* last resort, a single long word on a narrow phone: it breaks inside the word at 16 px rather than being cut */
+  /* a single long word: down to 16 px on one line, then (QA LOW) it breaks inside the word at 16 px rather than going smaller */
+  while(over()&&fs>16){fs-=1;h.style.fontSize=fs+"px"}
   if(over()){h.style.whiteSpace="normal";h.style.overflowWrap="anywhere";h.style.fontSize="16px"}}
 var v248Char=charModal;charModal=function(){var m=v248Char.apply(this,arguments);
   try{var id=document.querySelector("#layer .prof .v61id");if(id){var n=id.querySelector(":scope > .note");if(n)n.remove();var h=id.querySelector("h2");v248Fit(h);requestAnimationFrame(function(){v248Fit(h)});setTimeout(function(){v248Fit(h)},300);try{document.fonts.ready.then(function(){v248Fit(h)})}catch(x){}}}catch(e){}return m};

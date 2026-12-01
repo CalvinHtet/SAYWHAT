@@ -85,7 +85,7 @@ function kdHtml(){var h;
       +'<button class="btn ghost" data-kd="ok" data-u="'+esc(r.uid)+'" data-i="'+esc(r.id)+'" data-c="0">No</button></div>')}).join(""):'<p class="note">'+(KD.t?'Nothing waiting.':'Loading...')+'</p>';
     if(KD.done.length)h+='<details><summary class="note">Answered ('+KD.done.length+')</summary>'+KD.done.map(function(r){return kdNote(r,r.a.ok?'<small class="kdok">Approved, +'+kdFmt(r.a.c)+'</small>':'<small class="kdno">Passed</small>')}).join("")+'</details>'}
   else{var k=kdSt(),mine=((KD.mine&&KD.mine.items)||[]).slice().reverse(),ans=KD.ok[MYUID]||{},td=kdToday();
-    h='<h3>Kind words for coins</h3><p class="note">Write Cal something genuinely nice about him, or make him laugh. He reads every note. If he approves yours, it is pinned in the Town Hall and up to '+kdFmt(KD.max)+' coins land in your account. One note a day.</p>';
+    h='<h3>Kind words for coins</h3><p class="note">Write Cal something genuinely nice about him, or make him laugh. If he approves yours, it gets pinned in the Town Hall and up to '+kdFmt(KD.max)+' coins land in your account. One note a day.</p>';
     if(!KD.mine)h+='<p class="note">'+(KD.err?'Could not reach Cal right now ('+esc(KD.err)+').':'Loading...')+'</p>';
     else if(td)h+='<p class="note"><b>'+(ans[td.id]?'Cal answered today\'s note.':'Today\'s note is with Cal.')+'</b> Write another tomorrow.</p>';
     else h+='<textarea id="kdin" maxlength="280" placeholder="Cal, you are the reason..." aria-label="Your note to Cal"></textarea><div class="kdrow"><small class="note" id="kdcnt">0 / 280</small><button class="btn" data-kd="send">Send to Cal</button></div>';

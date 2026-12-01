@@ -533,6 +533,139 @@
    }
   ]
  },
+ "ps_balloon": {
+  "kind": "body",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 226,
+    "h": 278,
+    "pivot": [
+     130.9,
+     223.0
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 213,
+    "h": 275,
+    "pivot": [
+     123.1,
+     231.2
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 162,
+    "h": 343,
+    "pivot": [
+     65.5,
+     249.8
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 206,
+    "h": 261,
+    "pivot": [
+     94.0,
+     222.7
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 198,
+    "h": 253,
+    "pivot": [
+     96.8,
+     216.4
+    ]
+   }
+  ]
+ },
+ "ps_beads": {
+  "kind": "base",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 231,
+    "h": 89,
+    "pivot": [
+     116.7,
+     50.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 218,
+    "h": 74,
+    "pivot": [
+     107.4,
+     72.1
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 181,
+    "h": 67,
+    "pivot": [
+     63.5,
+     57.1
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 238,
+    "h": 73,
+    "pivot": [
+     111.3,
+     42.4
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 211,
+    "h": 95,
+    "pivot": [
+     116.1,
+     78.0
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "slime",
+    "frame": 10,
+    "w": 231,
+    "h": 71,
+    "pivot": [
+     147.3,
+     27.4
+    ]
+   }
+  ]
+ },
  "ps_bells": {
   "kind": "base",
   "pet": "slime",
@@ -1801,6 +1934,89 @@
    }
   ]
  },
+ "ps_umbrella": {
+  "kind": "body",
+  "pet": "slime",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "slime",
+    "frame": 0,
+    "w": 250,
+    "h": 172,
+    "pivot": [
+     153.3,
+     254.5
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "slime",
+    "frame": 4,
+    "w": 249,
+    "h": 169,
+    "pivot": [
+     177.5,
+     236.2
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "slime",
+    "frame": 6,
+    "w": 242,
+    "h": 169,
+    "pivot": [
+     175.2,
+     233.5
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "slime",
+    "frame": 3,
+    "w": 250,
+    "h": 213,
+    "pivot": [
+     149.4,
+     199.0
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "slime",
+    "frame": 5,
+    "w": 251,
+    "h": 313,
+    "pivot": [
+     112.2,
+     212.5
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "slime",
+    "frame": 10,
+    "w": 242,
+    "h": 207,
+    "pivot": [
+     144.9,
+     203.8
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "slime",
+    "frame": 0,
+    "w": 250,
+    "h": 172,
+    "pivot": [
+     153.3,
+     206.5
+    ]
+   }
+  ]
+ },
  "ps_wings": {
   "kind": "body",
   "pet": "slime",
@@ -2466,6 +2682,89 @@
    }
   ]
  },
+ "pv_lifevest": {
+  "kind": "body",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 152,
+    "h": 145,
+    "pivot": [
+     90.7,
+     94.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 2,
+    "w": 143,
+    "h": 151,
+    "pivot": [
+     69.9,
+     128.5
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wyvern",
+    "frame": 3,
+    "w": 115,
+    "h": 133,
+    "pivot": [
+     9.5,
+     113.9
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wyvern",
+    "frame": 6,
+    "w": 135,
+    "h": 142,
+    "pivot": [
+     77.7,
+     116.3
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "wyvern",
+    "frame": 4,
+    "w": 143,
+    "h": 157,
+    "pivot": [
+     87.5,
+     101.3
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "wyvern",
+    "frame": 5,
+    "w": 122,
+    "h": 74,
+    "pivot": [
+     66.9,
+     62.9
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "wyvern",
+    "frame": 10,
+    "w": 141,
+    "h": 141,
+    "pivot": [
+     89.8,
+     117.4
+    ]
+   }
+  ]
+ },
  "pv_mantle": {
   "kind": "neck",
   "pet": "wyvern",
@@ -2579,6 +2878,89 @@
     "pivot": [
      34.8,
      70.4
+    ]
+   }
+  ]
+ },
+ "pv_robe": {
+  "kind": "body",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 178,
+    "h": 177,
+    "pivot": [
+     129.7,
+     82.1
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 2,
+    "w": 172,
+    "h": 159,
+    "pivot": [
+     98.1,
+     115.9
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wyvern",
+    "frame": 3,
+    "w": 138,
+    "h": 138,
+    "pivot": [
+     23.9,
+     103.1
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wyvern",
+    "frame": 6,
+    "w": 178,
+    "h": 159,
+    "pivot": [
+     97.5,
+     112.1
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "wyvern",
+    "frame": 4,
+    "w": 181,
+    "h": 166,
+    "pivot": [
+     109.7,
+     96.5
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "wyvern",
+    "frame": 5,
+    "w": 221,
+    "h": 125,
+    "pivot": [
+     161.6,
+     42.5
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "wyvern",
+    "frame": 10,
+    "w": 175,
+    "h": 147,
+    "pivot": [
+     104.1,
+     103.9
     ]
    }
   ]
@@ -2724,6 +3106,89 @@
     "pivot": [
      29.8,
      85.1
+    ]
+   }
+  ]
+ },
+ "pv_trench": {
+  "kind": "body",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 180,
+    "h": 181,
+    "pivot": [
+     122.5,
+     85.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 2,
+    "w": 169,
+    "h": 172,
+    "pivot": [
+     95.7,
+     124.3
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wyvern",
+    "frame": 3,
+    "w": 127,
+    "h": 146,
+    "pivot": [
+     19.1,
+     104.9
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wyvern",
+    "frame": 6,
+    "w": 173,
+    "h": 164,
+    "pivot": [
+     87.9,
+     112.7
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "wyvern",
+    "frame": 4,
+    "w": 172,
+    "h": 175,
+    "pivot": [
+     104.9,
+     96.5
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "wyvern",
+    "frame": 5,
+    "w": 209,
+    "h": 120,
+    "pivot": [
+     151.4,
+     38.9
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "wyvern",
+    "frame": 10,
+    "w": 174,
+    "h": 156,
+    "pivot": [
+     109.0,
+     113.0
     ]
    }
   ]
@@ -3335,6 +3800,56 @@
    }
   ]
  },
+ "pw_overalls": {
+  "kind": "body",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 178,
+    "h": 109,
+    "pivot": [
+     76.7,
+     50.7
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 6,
+    "w": 185,
+    "h": 105,
+    "pivot": [
+     86.1,
+     56.9
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 4,
+    "w": 157,
+    "h": 128,
+    "pivot": [
+     90.9,
+     54.8
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 5,
+    "w": 110,
+    "h": 92,
+    "pivot": [
+     25.6,
+     78.5
+    ]
+   }
+  ]
+ },
  "pw_parka": {
   "kind": "body",
   "pet": "wolf",
@@ -3458,6 +3973,56 @@
    }
   ]
  },
+ "pw_rugby": {
+  "kind": "body",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 129,
+    "h": 106,
+    "pivot": [
+     28.7,
+     43.6
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 6,
+    "w": 132,
+    "h": 113,
+    "pivot": [
+     30.0,
+     52.9
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 4,
+    "w": 136,
+    "h": 104,
+    "pivot": [
+     76.1,
+     60.9
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 5,
+    "w": 57,
+    "h": 98,
+    "pivot": [
+     30.0,
+     79.1
+    ]
+   }
+  ]
+ },
  "pw_shards": {
   "kind": "aura",
   "pet": "wolf",
@@ -3577,6 +4142,56 @@
     "pivot": [
      85.8,
      38.6
+    ]
+   }
+  ]
+ },
+ "pw_tailcoat": {
+  "kind": "body",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 198,
+    "h": 129,
+    "pivot": [
+     91.5,
+     41.9
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 6,
+    "w": 207,
+    "h": 178,
+    "pivot": [
+     86.5,
+     98.9
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 4,
+    "w": 167,
+    "h": 124,
+    "pivot": [
+     95.0,
+     60.5
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 5,
+    "w": 126,
+    "h": 94,
+    "pivot": [
+     29.3,
+     78.1
     ]
    }
   ]

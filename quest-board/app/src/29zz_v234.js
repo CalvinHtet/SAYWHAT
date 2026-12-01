@@ -48,7 +48,16 @@ var PET2=[
  ["ps_partyhat","slime","head","Party Hat","A small cream and gold striped cone party hat tilted between the ears, a fluffy navy pompom on top."],
  ["pw_earcuffs","wolf","head","Bell Ear Cuffs","A silver cuff round the base of each ear, each with a tiny silver bell and an amber bead."],
  ["ps_bells","slime","base","Jingle Bell Belt","A navy cord round the base hung with small silver jingle bells, a gold bead between each."],
- ["ps_tassels","slime","base","Tassel Band","A cream band round the base with a row of small gold tassels."]
+ ["ps_tassels","slime","base","Tassel Band","A cream band round the base with a row of small gold tassels."],
+ ["ps_beads","slime","base","Bead Belt","A belt of round cream and navy beads round the base, a big gold bead at the front."],
+ ["pw_tailcoat","wolf","body","Tiny Tailcoat","A burgundy tailcoat fitted to each pose, a white shirt front, silver buttons, two short tails over the hips."],
+ ["pv_trench","wyvern","body","Tiny Trench Coat","A tan trench coat fitted to each pose, brass buttons, a belt with a brass buckle, two wing slits."],
+ ["pw_overalls","wolf","body","Navy Dungarees","Navy denim dungarees fitted to each pose, brass buttons on the straps, a front bib pocket, cream stitching."],
+ ["pv_robe","wyvern","body","Velvet Robe","A matte burgundy velvet robe fitted to each pose, gold trim, an amber clasp, the wings free."],
+ ["ps_umbrella","slime","body","Tiny Parasol","A small cream parasol with gold rib tips, resting on its back on a short gold stem."],
+ ["pw_rugby","wolf","body","Striped Rugby Shirt","A cream and burgundy striped rugby shirt fitted to each pose, a white collar, silver buttons."],
+ ["ps_balloon","slime","body","Gold Balloon","A round gold balloon floating above its back on a navy string tied round its body."],
+ ["pv_lifevest","wyvern","body","Tiny Life Vest","An amber-orange life vest fitted to each pose, cream straps, brass buckles."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});
