@@ -117,6 +117,14 @@
     // shut and the mouth open, painted like faceclosed (ROOMS). Until it exists, and with the Stylist's own eyes and mouth, the yawn
     // keeps the closed-eyes face (data/poses.json stretch swaps face for faceYawn).
     layers.faceYawn = has("faceyawn") && !layers.mouth ? frontOnly(b, "faceyawn") : layers.faceClosed;
+    // The card's faces (Cal 11-30, docs/specs/2026-11-30_SPEC_faces_poses.md): <b>_fx_<id> is a whole face (brows, eyes, mouth), and
+    // <b>_fx_<id>_iris, where the face's eye opening differs from the default, its own tintable eye colour (QA's review). A card face
+    // swaps them in for face and iris (app/src/29zz_v247.js); a face without its own iris keeps the default one or none.
+    for (const id of ["smile", "troubled", "cry", "angry", "shock", "blank", "love", "wink", "fierce"]) {
+      if (!has(`fx_${id}`)) continue;
+      layers[`fx_${id}`] = frontOnly(b, `fx_${id}`);
+      if (has(`fx_${id}_iris`)) layers[`fx_${id}_iris`] = { ...frontOnly(b, `fx_${id}_iris`), tint: layers.iris.tint };
+    }
     const lift = pick && /_heel$/.test(pick) ? heelLift : 0;
     // Slim legs tuck into tall footwear; wide legs stack over it, or they stick out around it.
     if (c.equipped && c.equipped.pants && c.equipped.pants.wide && layers.shoesOver) {

@@ -34,7 +34,12 @@ var PET2=[
  ["pv_feathers","wyvern","aura","Golden Feathers","About six small gold feathers drifting round the wyvern at mid height, amber tips, solid and outlined."],
  ["pw_pawtrail","wolf","aura","Frost Paw Trail","A loose ring of small solid silver-white paw prints floating round the pup at mid height, a few amber specks between."],
  ["ps_petals","slime","aura","Drifting Petals","About eight cream and gold flower petals drifting round it at mid height, far apart."],
- ["ps_cardigan","slime","body","Cream Knit Cardigan","A cropped cream cable-knit cardigan wrapped round the lower body, navy edging, two gold buttons, fitted to each pose."]
+ ["ps_cardigan","slime","body","Cream Knit Cardigan","A cropped cream cable-knit cardigan wrapped round the lower body, navy edging, two gold buttons, fitted to each pose."],
+ ["pv_bolts","wyvern","aura","Spark Bolts","Small solid amber lightning bolts with gold edges hovering in a wide low ring round the wyvern, far apart."],
+ ["ps_fireflies","slime","aura","Gold Fireflies","Six small solid amber-gold fireflies circling it, each with a tiny cream wing pair, far apart."],
+ ["pw_wisps","wolf","aura","Frost Wisp Orbs","Five small frosted white orbs with a thin gold rim, each in a soft frost halo with gold sparkles, floating round the pup far apart."],
+ ["ps_sailor","slime","head","Navy Sailor Cap","A small navy sailor cap between the ears, a wide cream band, a tiny gold anchor charm at the front."],
+ ["pv_apron","wyvern","body","Smith's Leather Apron","A brown leather apron fitted to each pose, brass rivets, a dark brown scorch mark on the front, the wings free."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});
