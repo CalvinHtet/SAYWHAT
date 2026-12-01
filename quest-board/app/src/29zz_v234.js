@@ -39,9 +39,14 @@ var PET2=[
  ["ps_fireflies","slime","aura","Gold Fireflies","Six small solid amber-gold fireflies circling it, each with a tiny cream wing pair, far apart."],
  ["pw_wisps","wolf","aura","Frost Wisp Orbs","Five small frosted white orbs with a thin gold rim, each in a soft frost halo with gold sparkles, floating round the pup far apart."],
  ["ps_sailor","slime","head","Navy Sailor Cap","A small navy sailor cap between the ears, a wide cream band, a tiny gold anchor charm at the front."],
- ["pv_apron","wyvern","body","Smith's Leather Apron","A brown leather apron fitted to each pose, brass rivets, a dark brown scorch mark on the front, the wings free."]
+ ["pv_apron","wyvern","body","Smith's Leather Apron","A brown leather apron fitted to each pose, brass rivets, a dark brown scorch mark on the front, the wings free."],
+ ["pw_snowcrown","wolf","head","Snowdrop Crown","A ring of small white snowdrop blossoms on a twisted silver wire between the ears, an amber bead at the front."],
+ ["pv_horncaps","wyvern","head","Brass Horn Caps","Brass sheaths over both horns, each with a small amber gem and a ring of rivets at the base."],
+ ["pw_ranger","wolf","head","Little Ranger Hat","A small cream felt ranger hat with a pinched crown tilted between the ears, a silver band, an amber pin."],
+ ["pv_toque","wyvern","head","Tiny Chef Toque","A small white pleated chef's toque between the horns, an amber band, a brass pin."],
+ ["ps_bunnyears","slime","head","Bunny Ear Band","A gold headband between the ears with two tall cream bunny ears, gold inner lining."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});
 var v234Line=pzLine;pzLine=function(line){return v234Line.apply(this,arguments).filter(function(id){return !V234ADDED[id]})};
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV234={rows:PET2,added:V234ADDED,cell:function(id,f){var who=pzCl()[id]&&pzCl()[id].pet,fi=pzFrameInfo(who,f),r=pzPlace(id,who,f,fi,false);return r?r.c.cell:null}};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV234={wear:function(id){var c=pzCl()[id];if(!c)return false;var sl=c.kind==="base"?"neck":c.kind;if(!S.petw||typeof S.petw!=="object")S.petw={};if(!S.petw[c.pet])S.petw[c.pet]={};S.petw[c.pet][sl]=id;try{persist();render()}catch(e){}return sl},rows:PET2,added:V234ADDED,cell:function(id,f){var who=pzCl()[id]&&pzCl()[id].pet,fi=pzFrameInfo(who,f),r=pzPlace(id,who,f,fi,false);return r?r.c.cell:null}};

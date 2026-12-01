@@ -360,6 +360,12 @@
    ]
   },
   {
+   "id": "makeup",
+   "bones": [
+    "head"
+   ]
+  },
+  {
    "id": "glassesUnder",
    "bones": [
     "head"

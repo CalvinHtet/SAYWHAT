@@ -120,6 +120,12 @@
     // The card's faces (Cal 11-30, docs/specs/2026-11-30_SPEC_faces_poses.md): <b>_fx_<id> is a whole face (brows, eyes, mouth), and
     // <b>_fx_<id>_iris, where the face's eye opening differs from the default, its own tintable eye colour (QA's review). A card face
     // swaps them in for face and iris (app/src/29zz_v247.js); a face without its own iris keeps the default one or none.
+    // Makeup (Cal 11-30, f body; ROOMS's cells): choice.makeup draws <b>_mk_<id>_<cell> in rig slot makeup, over the iris so lashes
+    // and liner sit on the eye line. "open" by default; a pose or a card face picks shut, arc, narrow or wink (app/src/29zz_v249.js).
+    if (c.makeup) for (const cell of ["open", "shut", "arc", "narrow", "wink"]) {
+      if (!has(`mk_${c.makeup}_${cell}`)) continue;
+      layers[cell === "open" ? "makeup" : `makeup_${cell}`] = frontOnly(b, `mk_${c.makeup}_${cell}`);
+    }
     for (const id of ["smile", "troubled", "cry", "angry", "shock", "blank", "love", "wink", "fierce"]) {
       if (!has(`fx_${id}`)) continue;
       layers[`fx_${id}`] = frontOnly(b, `fx_${id}`);
