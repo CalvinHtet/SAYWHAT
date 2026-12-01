@@ -12,6 +12,8 @@
      saves, a small spinning sigil ring turns in the top right corner, as in a video game; it stays at least 0.7 s so it never flickers.
    - The player card window shows the version at its foot. */
 var V238RAW=0;
+/* the class card: the class banner, or before level 5 the "Class awakening" panel (QA 11-30) */
+function v238IsCls(e){if(!e)return false;if(e.matches("section.banner"))return true;var l=e.querySelector(":scope > .label");return !!(l&&/^\s*Class awakening\s*$/i.test(l.textContent))}
 var v238Strip=stripHtml;stripHtml=function(){var h=v238Strip.apply(this,arguments);
   try{var d=document.createElement("div");d.innerHTML=h;var err=false;try{err=!!SAVEERR}catch(x){}
     var vl=d.querySelector(".vline");if(vl&&!err)vl.remove();
@@ -27,13 +29,13 @@ var v238Strip=stripHtml;stripHtml=function(){var h=v238Strip.apply(this,argument
 
 /* The class screen. The profile keeps everything else; these two cards live here now. */
 function v238Parts(){var out={cls:"",stats:""};V238RAW=1;try{var d=document.createElement("div");d.innerHTML=profileHtml();
-    var c=d.querySelector("section.banner");if(c)out.cls=c.outerHTML;
+    var c=[].slice.call(d.querySelectorAll("section")).filter(v238IsCls)[0];if(c)out.cls=c.outerHTML;
     var s=[].slice.call(d.querySelectorAll("section")).filter(function(e){var t=e.querySelector("h3.label");return t&&/^\s*Stats\s*$/i.test(t.textContent)})[0];if(s)out.stats=s.outerHTML}catch(e){}
   V238RAW=0;return out}
 function v238Open(){var p=v238Parts();try{closeModals()}catch(e){}
   modal('<div class="card box2 adv prof v61 v238cls"><div class="prof-body">'+(p.cls||'<section class="card panel"><h3 class="label">'+esc(tierName(S.gates.length))+'</h3></section>')+p.stats+'</div></div>')}
 var v238Prof=profileHtml;profileHtml=function(){var h=v238Prof.apply(this,arguments);if(V238RAW)return h;
-  try{var d=document.createElement("div");d.innerHTML=h;var c=d.querySelector("section.banner");if(c)c.remove();
+  try{var d=document.createElement("div");d.innerHTML=h;[].slice.call(d.querySelectorAll("section")).filter(v238IsCls).forEach(function(c){c.remove()});
     [].slice.call(d.querySelectorAll("section")).forEach(function(e){var t=e.querySelector("h3.label");if(t&&/^\s*Stats\s*$/i.test(t.textContent))e.remove()});h=d.innerHTML}catch(e){}
   return h};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-act=v238cls]");if(!b)return;e.preventDefault();e.stopPropagation();v238Open()},true);
@@ -67,6 +69,8 @@ htabCss("qb-v238-css",
   +".v238cls .prof-body{padding-top:4px}"
   +"#v238save{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:30px;height:30px;z-index:60;pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s}"
   +"#v238save.on{opacity:.95;transform:scale(1)}"
+  /* QA 11-30: over a window it sat on the window's X; the corner is the window's, so it waits until the window closes */
+  +"body:has(#layer .modal:not(.v235hold)) #v238save,body:has(#layer .coachscr) #v238save{opacity:0!important}"
   +"#v238save svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc,#ff8a3d) 60%,transparent))}"
   +"#v238save .v238ring{transform-origin:20px 20px;animation:v238spin .9s steps(8) infinite}"
   +"#v238save .v238ring path{fill:none;stroke:var(--acc,#ff8a3d);stroke-width:4;stroke-linecap:round}"
