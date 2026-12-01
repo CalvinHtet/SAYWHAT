@@ -236,6 +236,29 @@
    "skin": true
   },
   {
+   "id": "tatArm",
+   "bones": [
+    "uaN",
+    "faN",
+    "hnN",
+    "uaF",
+    "faF",
+    "hnF"
+   ],
+   "inside": true
+  },
+  {
+   "id": "tatLeg",
+   "bones": [
+    "pelvis",
+    "thN",
+    "snN",
+    "thF",
+    "snF"
+   ],
+   "inside": true
+  },
+  {
    "id": "shoes",
    "bones": [
     "snN",
@@ -366,6 +389,12 @@
    ]
   },
   {
+   "id": "pierce",
+   "bones": [
+    "head"
+   ]
+  },
+  {
    "id": "glassesUnder",
    "bones": [
     "head"
@@ -385,6 +414,12 @@
   },
   {
    "id": "hairHi",
+   "bones": [
+    "head"
+   ]
+  },
+  {
+   "id": "ear",
    "bones": [
     "head"
    ]

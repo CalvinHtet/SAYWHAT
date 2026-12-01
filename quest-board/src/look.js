@@ -39,6 +39,15 @@
     // each at most, <b>_mark_<id>_front.webp on the face's own canvas, front view only, no tint. Rig slots markS and markT sit over the
     // skin and the blush and under the mouth, the brows and eyes and the hair. Without the file nothing is drawn.
     for (const [slot, id] of [["markS", c.markS], ["markT", c.markT]]) { const art = `${b}_mark_${id}_front.webp`; if (id && ((QA && QA[art]) || (G && G.arthash && G.arthash[art]))) layers[slot] = { front: art }; }
+    // The Tattoo Parlor (Cal 12-01/02; slots LEAD 12-02, docs/specs/2026-12-02_SPEC_parlor_closet.md): choice.pierce (<b>_prc_<id>_front),
+    // choice.ear (<b>_ear_<id>_front, _back when painted), choice.tatArm / choice.tatLeg (<b>_tat_<id>_front/_back on the mannequin, under
+    // clothes). No file, nothing drawn.
+    const hasArt = (n) => !!((QA && QA[n]) || (G && G.arthash && G.arthash[n]));
+    const fb = (stem) => { const f = `${stem}_front.webp`, k = `${stem}_back.webp`; return hasArt(f) ? (hasArt(k) ? { front: f, back: k } : { front: f }) : null; };
+    if (c.pierce && hasArt(`${b}_prc_${c.pierce}_front.webp`)) layers.pierce = { front: `${b}_prc_${c.pierce}_front.webp` };
+    // Earrings sit over the hair; a style whose hair covers the ear (creator hairStyles earHidden) hides them (QA 12-02).
+    if (c.ear && !((data.hairStyles && data.hairStyles[b] || []).find((h) => h.id === c.hairStyle) || {}).earHidden) { const L1 = fb(`${b}_ear_${c.ear}`); if (L1) layers.ear = L1; }
+    for (const [slot, id] of [["tatArm", c.tatArm], ["tatLeg", c.tatLeg]]) { if (!id) continue; const L2 = fb(`${b}_tat_${id}`); if (L2) layers[slot] = L2; }
     if ((QA && QA[lockArt]) || (G && G.arthash && G.arthash[lockArt])) layers.hairFront = { front: lockArt, tint: layers.hair.tint };
     // Cal 11-25 (QA's accessory sweep): data/rig.json slotMap draws a few pieces in another slot than their items.json one
     // (headphones over the arms, wings behind the body, wide sunglasses under the hair).

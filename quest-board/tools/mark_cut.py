@@ -1,6 +1,6 @@
 """Face tattoo or scar layer from a Higgsfield edit of the two-head template (ROOMS 2026-11-24).
 
-  mark_cut.py <template.png> <meta.json> <edited.png> <id> [--ink] [--min 40] [--out <dir>]
+  mark_cut.py <template.png> <meta.json> <edited.png> <id> [--ink] [--min 40] [--out <dir>] [--any] [--kind mark|prc|ear] [--pick right|left] [--thin]
 
 The template is both heads (m left, f right) cut from <b>_base_front + <b>_face_front, scaled up, on light grey (meta.json says
 where: box on the 848x1264 canvas, scale, offset in the template). Higgsfield returns the same picture with a mark added.
@@ -10,6 +10,9 @@ change becomes a layer on the 848x1264 front canvas: art/app/<b>_mark_<id>_front
 (LEAD 70f91a89, rig slots markS/markT).
   --ink   a tattoo: the colour is the edit's own dark ink, alpha from how much darker the skin got.
   default a scar: colour and alpha from the edit as painted (it can be lighter or darker than the skin).
+  --any   jewellery (Parlor piercings and earrings, 12-01): changes anywhere on the head count, brows and outline included,
+          not only skin; the background around the head too (an earring hangs below the ear).
+  --kind  file prefix: <b>_<kind>_<id>_front.webp (mark by default; LEAD's slots pierce = prc, ear = ear).
 """
 import json
 import os
@@ -74,6 +77,10 @@ def main():
     ink = "--ink" in a
     mn = int(a[a.index("--min") + 1]) if "--min" in a else 40
     out = a[a.index("--out") + 1] if "--out" in a else APP
+    anyw = "--any" in a
+    kind = a[a.index("--kind") + 1] if "--kind" in a else "mark"
+    pick = a[a.index("--pick") + 1] if "--pick" in a else None
+    thin = "--thin" in a   # fine pieces (a chain): no sliver opening, it would erase them
     meta = json.load(open(meta_p))
     tpl = Image.open(tpl_p).convert("RGB")
     edfull = Image.open(ed_p).convert("RGB")
@@ -88,6 +95,8 @@ def main():
         lum = T.mean(2)
         skin = (np.abs(T[..., 0] - T[..., 2]) > 25) & (lum > 150) & (T[..., 0] > 200)
         skin = ndi.binary_erosion(skin, iterations=3)
+        if anyw:
+            skin = np.ones(lum.shape, bool)
         (sx, sy, X0, Y0), fit = align(T, edfull, ox, oy, n)
         yy, xx = np.mgrid[0:n, 0:n]
         X = np.clip((xx * sx + X0).round().astype(int), 0, edfull.width - 1)
@@ -99,6 +108,31 @@ def main():
         lab, k = ndi.label(chg)
         sizes = ndi.sum(chg, lab, range(1, k + 1))
         keep = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z >= 25])
+        if anyw and keep.any():
+            # jewellery is one small object: keep the biggest changed blob and whatever sits within ~12 px of it,
+            # so line jitter elsewhere on the head (the edit redraws outlines slightly) is dropped
+            grp, gn = ndi.label(ndi.binary_dilation(keep, iterations=12))
+            # the object is the blob with the most strongly changed pixels (metal on skin is a big jump; jitter is small)
+            # Jitter happens on the template's dark lines (head outline, lashes), so blobs mostly on lines score low.
+            strong = keep & (d > 2.5 * mn)
+            online = ndi.binary_dilation(lum < 110, iterations=4)
+            gs = np.array([(strong & (grp == g)).sum() * (1 - (online[strong & (grp == g)].mean() if (strong & (grp == g)).any() else 1)) ** 2
+                           for g in range(1, gn + 1)])
+            best = int(np.argmax(gs))
+            if pick:
+                # the edit drew the piece twice (both brows): of the strong candidates take the right- or leftmost
+                cand = [g for g in range(gn) if gs[g] >= 0.3 * gs[best]]
+                cx = {g: np.nonzero(grp == g + 1)[1].mean() for g in cand}
+                best = max(cand, key=cx.get) if pick == "right" else min(cand, key=cx.get)
+            keep &= grp == 1 + best
+            # the edit redraws nearby face lines (the mouth next to a lip ring): dark pixels on the template's own lines are
+            # those lines, not the piece, and would show as a second mouth on other expressions
+            keep &= ~(ndi.binary_dilation(lum < 110, iterations=3) & (E.mean(2) < 140))
+            # thin slivers left from the redrawn lines' soft edges: open them away, keep the main piece
+            op = keep if thin else ndi.binary_opening(keep, iterations=2)
+            ol, on = ndi.label(op)
+            if on:
+                keep &= ndi.binary_dilation(ol == 1 + int(np.argmax(ndi.sum(op, ol, range(1, on + 1)))), iterations=3)
         soft = ndi.binary_dilation(keep, iterations=3) & skin
         if ink:
             el, tl = E.mean(2), T.mean(2)
@@ -112,7 +146,7 @@ def main():
         im = Image.fromarray(layer).resize((x1 - x0, y1 - y0), Image.LANCZOS)
         canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         canvas.paste(im, (x0, y0))
-        p = os.path.join(out, "%s_mark_%s_front.webp" % (b, mid))
+        p = os.path.join(out, "%s_%s_%s_front.webp" % (b, kind, mid))
         canvas.save(p, "WEBP", quality=92, alpha_quality=95, method=6)
         print(p, "align", dx, dy, [round(v, 3) for v in s], "fit", round(fit, 3), "pixels", int(keep.sum()), "ink" if ink else "paint")
 
