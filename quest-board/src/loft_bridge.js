@@ -11,11 +11,21 @@
   const { clips, ...poses } = D.poses;
   const SC = D.loft.frameScale;
   const FW = D.loft.frame[0], FH = D.loft.frame[1], PAD = D.loft.anchorPad;
-  const rigP = g.QBRig.create({
+  const rigCfg = () => ({
     rig: { ...D.rig, frame: D.loft.frame, frameScale: SC, anchorPad: PAD, frameCache: 4 },
     bodies: D.bodies, poses, clips,
     assetUrl: (p) => (window.QBART && QBART[p]) || D.loft.artBase + p + (D.arthash && D.arthash[p] ? "?h=" + D.arthash[p] : ""),
   });
+  /* Cal 11-30 (iPhone): trying a piece on in the Vault left the character picture blank. iOS Safari takes a WebGL context away when
+     memory runs short (a page full of big art), and every frame the rig drew after that came out empty, until a reload. Now a lost
+     context is noticed (its event, or isContextLost before and after each frame): the frame is thrown away, a fresh rig is made, and
+     the frame is drawn again on it. The lost frames were never cached. */
+  let rigP = g.QBRig.create(rigCfg());
+  let rigLost = false, rigRemade = 0;
+  const watchRig = (p) => p.then((r) => { try { r.gl.canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); rigLost = true; }); } catch (e) {} return r; });
+  rigP = watchRig(rigP);
+  const isLost = (r) => { try { return rigLost || !!(r && r.gl && r.gl.isContextLost && r.gl.isContextLost()); } catch (e) { return false; } };
+  const freshRig = () => { rigLost = false; rigRemade++; rigP = watchRig(g.QBRig.create(rigCfg())); return rigP; };
 
   const urls = new Map();
   const queued = new Set();
@@ -56,8 +66,9 @@
   async function pump() {
     if (pumping) return;
     pumping = true;
-    const rig = await rigP;
+    let rig = await rigP;
     while (queue.length) {
+      if (isLost(rig)) { try { rig = await freshRig(); } catch (e) { console.error("rig remake failed", e); break; } }
       const job = queue.pop();
       // Nobody has asked for this frame in a while (the room scrolled away, or the page moved on): skip it.
       // Whoever still needs it asks again on their next draw.
@@ -66,9 +77,10 @@
         continue;
       }
       try {
-        const u = await job.make(rig);
-        await predecode(u);
-        remember(job.k, u);
+        let u = await job.make(rig);
+        // drawn on a context that was lost meanwhile: an empty picture; draw it again on a fresh rig
+        if (isLost(rig)) { if (u && String(u).startsWith("blob:")) URL.revokeObjectURL(u); rig = await freshRig(); u = await job.make(rig); }
+        if (!isLost(rig)) { await predecode(u); remember(job.k, u); }
       } catch (e) {
         console.error("rig frame failed", job.k, e);
       }
@@ -258,4 +270,6 @@
 
   g.LFCALH_PX = 74;
   g.QBLoft = { frame, frameHi, frameOrNear, seated, warm, clipFrame, step, walkFrame, geometry, sleeper, clips, poses, data: D };
+  /* test builds only: lose the context on purpose, and count fresh rigs (a Live build, QB_WEB.noTest, has neither) */
+  if (!(g.QB_WEB && g.QB_WEB.noTest)) { g.QBLoft._lose = async () => { const r = await rigP; const x = r.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); return !!x; }; g.QBLoft._remade = () => rigRemade; }
 })(window);

@@ -20,7 +20,21 @@ var PET2=[
  ["ps_teacup","slime","head","Teacup Hat","A tiny cream porcelain teacup worn right way up on its head between the ears, a gold rim and handle, a navy dot pattern."],
  ["pw_earmuffs","wolf","head","Snowball Earmuffs","Fluffy white earmuffs on the sides of the head on a thin silver band arching between the ears, a navy snowflake on each puff."],
  ["pw_icicles","wolf","neck","Icicle Fang Necklace","A tan leather cord round the neck with three small frosted-white icicle fangs and silver bead caps."],
- ["ps_pompom","slime","base","Pompom Fringe Band","A navy band round the base hung with a row of fluffy cream pompoms, a gold bead between each."]
+ ["ps_pompom","slime","base","Pompom Fringe Band","A navy band round the base hung with a row of fluffy cream pompoms, a gold bead between each."],
+ ["pv_compass","wyvern","neck","Brass Compass Necklace","A small brass compass on a brown leather cord, an amber needle, a cream enamel rim."],
+ ["pw_sweater","wolf","body","Snowflake Knit Sweater","A cream knit sweater fitted to each pose, a navy snowflake band down the back and flank, a navy ribbed neck and cuffs."],
+ ["pv_saddle","wyvern","body","Tiny Rider's Saddle","A small brown leather saddle on its back between the wings, brass stirrups, an amber blanket under it with gold trim."],
+ ["ps_shell","slime","body","Spiral Shell","A cream and gold spiral snail shell worn on its back, a navy stripe along the spiral, fitted to each pose."],
+ ["pw_tophat","wolf","head","Tiny Frost Top Hat","A small slate blue-grey top hat tilted between the ears, a silver satin band, an amber snowflake pin at the side."],
+ ["pv_halo","wyvern","head","Floating Ember Ring","A small circlet of solid amber embers floating just above its head between the horns, gold sparks between them."],
+ ["pw_feathers","wolf","neck","Snow Owl Feather Collar","A collar of soft white feathers round the neck, a row of small silver beads, an amber bead at the front."],
+ ["pv_mantle","wyvern","neck","Velvet Collar Mantle","A short burgundy velvet mantle round the neck and shoulders, gold braid trim, an amber clasp at the front."],
+ ["ps_chainbelt","slime","base","Gold Chain Belt","A chunky gold chain round the base, an amber teardrop charm hanging at the front."],
+ ["pw_gilet","wolf","body","Quilted Frost Gilet","A quilted burgundy gilet fitted to each pose, a silver zip and pull, a high cream fleece collar."],
+ ["pv_feathers","wyvern","aura","Golden Feathers","About six small gold feathers drifting round the wyvern at mid height, amber tips, solid and outlined."],
+ ["pw_pawtrail","wolf","aura","Frost Paw Trail","A loose ring of small solid silver-white paw prints floating round the pup at mid height, a few amber specks between."],
+ ["ps_petals","slime","aura","Drifting Petals","About eight cream and gold flower petals drifting round it at mid height, far apart."],
+ ["ps_cardigan","slime","body","Cream Knit Cardigan","A cropped cream cable-knit cardigan wrapped round the lower body, navy edging, two gold buttons, fitted to each pose."]
 ];
 var V234ADDED={};
 PET2.forEach(function(r){var id=r[0],line=r[1];if(!PCNAME_ADD[line]||V234ADDED[id])return;V234ADDED[id]=1;PCNAME[id]=[r[3],r[4]];PCNAME_ADD[line].push(id);PCNAME_KIND[id]=r[2]});

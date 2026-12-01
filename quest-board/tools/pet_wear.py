@@ -2,7 +2,7 @@
 
   pet_wear.py template <pet> <frames> <out.png> [fit]    e.g. template wolf 0 sheet.png   or   template wolf 0,6,4,5 sheet.png
                                                          (fit 0.55: the pet smaller, room round it for an aura)
-  pet_wear.py cut <sheet.png> <piece id> <kind> [--append]  (--append adds cells after the existing ones) kind: head | neck | body | base | aura (base: the slime's base band pieces,
+  pet_wear.py cut <sheet.png> <piece id> <kind> [--append] [--float]  (--append adds cells after the existing ones) kind: head | neck | body | base | aura (base: the slime's base band pieces,
                                                          cells by the body fit, placed on the neck anchor)
   pet_wear.py check <piece id> <out.png>                 the piece worn on every frame, as the game places it
   pet_wear.py aurashrink <piece id> <es> <ps>            an aura painted too big: elements to es of their size, ps of their distance
@@ -117,7 +117,7 @@ def anchor(pet, f, kind):
     return a[kind][:2] if a.get(kind) else None
 
 
-def cut(sheet, pid, kind, append=False):
+def cut(sheet, pid, kind, append=False, floating=False):
     lay = json.load(open(sheet + ".json"))
     rgb = np.asarray(Image.open(sheet).convert("RGB"))
     pet = lay["pet"]
@@ -145,8 +145,8 @@ def cut(sheet, pid, kind, append=False):
             rim[:3], rim[-3:], rim[:, :3], rim[:, -3:] = True, True, True, True
             edge = np.array([(rim & (lab == j + 1)).any() for j in range(n)])
             ok &= ~(edge & (sz < .25 * sz.max()))
-        if kind != "aura":
-            # a worn piece touches the pet: drop parts that float free of the template figure (ghost copies the painter adds)
+        if kind != "aura" and not floating:
+            # a worn piece touches the pet (--float: a piece meant to hover, like pv_halo's ember ring, skips this): drop parts that float free of the template figure (ghost copies the painter adds)
             fa = np.asarray(frame_img(c["pet"], c["frame"]))[..., 3] > 128
             fm = np.zeros((bh, bw), bool)
             fh, fw = fa.shape
@@ -337,4 +337,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "check":
         check(sys.argv[2], sys.argv[3])
     else:
-        cut(sys.argv[2], sys.argv[3], sys.argv[4], "--append" in sys.argv)
+        cut(sys.argv[2], sys.argv[3], sys.argv[4], "--append" in sys.argv, "--float" in sys.argv)
