@@ -15,7 +15,34 @@ var V305P={
   a1:["a_tatarm","tatArm","Arm Snake","A snake winding down the arm, shoulder to wrist.",700],
   a2:["a_tatarm","tatArm","Inner-Arm Moth","A moth with open wings on the inner forearm.",700],
   l1:["a_tatleg","tatLeg","Thorn Vine Anklet","A thorn vine wrapped round the ankle.",700],
-  l2:["a_tatleg","tatLeg","Moon Phases","The moon's phases down the shin.",700]};
+  l2:["a_tatleg","tatLeg","Moon Phases","The moon's phases down the shin.",700],
+  /* the second pair of each (ROOMS 12-04), a small step up: their rows appear as the art lands */
+  a3:["a_tatarm","tatArm","Paper Crane","A folded paper crane on the outer forearm.",750],
+  a4:["a_tatarm","tatArm","Twin Swallows","Two swallows in flight up the forearm.",750],
+  l3:["a_tatleg","tatLeg","Long Feather","A single long feather down the front of the leg.",750],
+  l4:["a_tatleg","tatLeg","Wave Band","A band of curling waves round the calf.",750],
+  p3:["a_pierce","pierce","Septum Ring","A thin silver ring through the septum.",650],
+  p4:["a_pierce","pierce","Crystal Nose Stud","A tiny crystal stud at the nostril.",650],
+  e3:["a_ear","ear","Pearl Studs","A small pearl stud in each ear.",650],
+  e4:["a_ear","ear","Ear Climber","A silver cuff that climbs the ear's edge.",650],
+  /* the third pair of each (ROOMS 12-04), a step further: 800 tattoos, 700 piercings and earrings */
+  a5:["a_tatarm","tatArm","Long-Stem Rose","A single long-stemmed rose up the outer forearm.",800],
+  a6:["a_tatarm","tatArm","Mountain Band","A fine-line mountain range round the wrist.",800],
+  l5:["a_tatleg","tatLeg","Star Trail","A trail of small stars down the outer calf.",800],
+  l6:["a_tatleg","tatLeg","Dagger and Rose","A dagger through a rose on the shin.",800],
+  p5:["a_pierce","pierce","Stacked Nose Studs","Two tiny silver studs up one nostril.",700],
+  p6:["a_pierce","pierce","Upper Lip Stud","A small silver stud above the centre of the upper lip.",700],
+  e5:["a_ear","ear","Triple Hoops","Three tiny silver hoops up the ear's edge.",700],
+  e6:["a_ear","ear","Crimson Drop","A small red gem hanging from the lobe on a short gold chain.",700],
+  /* the fourth pair of each (ROOMS 12-04, LEAD's swaps: p7 was a second Septum Ring; a7 and l7 renamed away from l1 and a1), 850 / 750 */
+  a7:["a_tatarm","tatArm","Bramble Wrap","A thorny bramble winding round the forearm.",850],
+  a8:["a_tatarm","tatArm","Lightning Bolt","A jagged lightning bolt down the outer forearm.",850],
+  l7:["a_tatleg","tatLeg","Coiled Viper","A small viper coiled round the ankle.",850],
+  l8:["a_tatleg","tatLeg","Barbed Band","A band of barbed wire round the calf.",850],
+  p7:["a_pierce","pierce","Twin Lip Rings","Two thin silver rings at the corners of the lower lip.",750],
+  p8:["a_pierce","pierce","Labret Stud","A small silver stud just below the centre of the lower lip.",750],
+  e7:["a_ear","ear","Gold Huggies","Two small gold hoops hugging the lobe.",750],
+  e8:["a_ear","ear","Industrial Bar","A silver bar across the top of the ear.",750]};
 var V305M={t7:["Crescent","A solid navy crescent on the cheekbone under the outer eye."],t8:["Dagger","A small dagger along the cheekbone."],
   s5:["Claw Trio","Three claw marks along the jaw."],s6:["Lip Nick","A small healed nick at the corner of the lip."]};
 function v305Art(stem){try{var D=window.QBDATA,QA=window.QBART;return ["m","f"].some(function(b){var n=b+"_"+stem+"_front.webp";return !!((QA&&QA[n])||(D&&D.arthash&&D.arthash[n]))})}catch(e){return false}}
