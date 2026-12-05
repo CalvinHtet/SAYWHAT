@@ -622,7 +622,7 @@ function dngHtml(){
      it that are still open, and the two locked ones above it */
   var cur=-1;DNG.forEach(function(d,i){if(d.lv<=lv)cur=i});
   h+='<div class="lrows">';
-  DNG.slice(Math.max(0,cur-2),cur<0?2:cur+3).forEach(function(d){
+  DNG.slice(Math.max(0,cur-(typeof v317Open==="function"?v317Open():3)+1),cur<0?2:cur+3).forEach(function(d){/* the open ones: one per ally, at least 3 (29zz_v317.js) */
     var locked=d.lv>lv,rec=dngRec(d),risk=lv>=rec?"Safe":lv>=rec-2?"Risky":"Dangerous",left=typeof crawlLeft==="function"?crawlLeft(d):0;
     /* SPEC9: a locked dungeon shows nothing but its level */
     if(locked){h+='<div class="dng lock"><b>? ? ?</b><div class="dmeta mono"><span>Lv '+d.lv+'</span><span>Locked</span></div></div>';return}

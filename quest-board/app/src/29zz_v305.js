@@ -46,20 +46,36 @@ var V305P={
   a9:["a_tatarm","tatArm","Howling Wolf","A wolf's head howling up the outer forearm.",900],
   a10:["a_tatarm","tatArm","Hourglass","An hourglass with running sand on the inner forearm.",900],
   /* the sixth set (ROOMS 12-05; LEAD: l9 off a knee web, a prison tattoo; l12 the shark, p10 the dimple studs, clear of the bridge scar) */
-  l9:["a_tatleg","tatLeg","Mushroom Cluster","A small cluster of mushrooms just above the ankle.",900],
-  l10:["a_tatleg","tatLeg","Scorpion","A scorpion climbing the outer calf, tail curled over its back.",900],
-  l11:["a_tatleg","tatLeg","Raven","A raven in flight across the shin, wings spread.",950],
-  l12:["a_tatleg","tatLeg","Shark","A shark swimming down the outer calf.",950],
+  l9:["a_tatleg","tatLeg","Mushroom Cluster","A cluster of speckled mushrooms up the shin.",900],
+  l10:["a_tatleg","tatLeg","Scorpion","A scorpion on the calf, its tail hooked at the end.",900],
+  l11:["a_tatleg","tatLeg","Raven","A raven swooping down the shin, talons out.",900],
+  l12:["a_tatleg","tatLeg","Shark","A shark diving down the shin.",900],
   p9:["a_pierce","pierce","Monroe Stud","A tiny crystal stud above one corner of the upper lip.",800],
   p10:["a_pierce","pierce","Dimple Studs","A tiny silver stud in each cheek, where dimples sit.",800],
   e9:["a_ear","ear","Safety Pin","A silver safety pin through the lobe.",800],
-  e10:["a_ear","ear","Chain Cuff","A silver cuff at the top of the ear joined by a fine chain to a stud in the lobe.",800]};
+  e10:["a_ear","ear","Chain Cuff","A silver cuff at the top of the ear joined by a fine chain to a stud in the lobe.",800],
+  a11:["a_tatarm","tatArm","Octopus","An octopus wrapping its tentacles round the forearm.",950],
+  a12:["a_tatarm","tatArm","Cracked Skull","A cracked skull grinning on the outer forearm.",950],
+  /* the eighth and last set (ROOMS 12-05; LEAD swapped p11 off a brow bar (fringes hide brows), p12 off a bridge bar (on s3's spot),
+     e12 off a dagger (two daggers already)) */
+  a13:["a_tatarm","tatArm","Crawling Panther","A black panther crawling down the forearm, claws out.",1000],
+  a14:["a_tatarm","tatArm","Lit Match","A struck match burning up the inner forearm.",1000],
+  l13:["a_tatleg","tatLeg","Centipede","A centipede crawling up the shin.",950],
+  l14:["a_tatleg","tatLeg","Padlock Anklet","A fine chain with a tiny padlock inked round the ankle.",950],
+  p11:["a_pierce","pierce","Centre Lip Ring","A thin silver ring through the centre of the lower lip.",850],
+  p12:["a_pierce","pierce","Nose Chain","A fine silver chain from a nose stud back to the ear.",850],
+  e11:["a_ear","ear","Spike Studs","A small black spike stud in each lobe.",850],
+  e12:["a_ear","ear","Key Drop","A tiny silver key hanging from the lobe.",850]};
 var V305M={t7:["Crescent","A solid navy crescent on the cheekbone under the outer eye."],t8:["Dagger","A small dagger along the cheekbone."],
   s5:["Claw Trio","Three claw marks along the jaw."],s6:["Lip Nick","A small healed nick at the corner of the lip."],
   /* the fifth set (ROOMS 12-04; s7 swapped off a brow slash, which fringes hide, to an under-eye scar: s3 is the bridge scar) */
   s7:["Under-Eye Scar","A small curved healed line just under one eye."],s8:["Chin Nick","A small healed line across the point of the chin."],
   s9:["Stitch Scar","A healed cut across the cheek with stitch marks either side."],s10:["Burn Mark","A rough healed burn patch low on the cheek."],
-  t9:["Wing Flick","A sharp inked flick sweeping out and down from the outer corner of the eye onto the cheekbone."],t10:["Broken Heart","A small heart split by a crack, high on the cheekbone."]};
+  t9:["Wing Flick","A sharp inked flick sweeping out and down from the outer corner of the eye onto the cheekbone."],t10:["Broken Heart","A small heart split by a crack, high on the cheekbone."],
+  /* the seventh set (ROOMS 12-05) */
+  s11:["Zigzag Scar","A jagged zigzag scar down the cheek."],s12:["Branch Scar","A faint scar branching over the cheek like cracked ice."],
+  s13:["Graze","A faded patch of healed scrapes high on the cheekbone."],s14:["Bite Marks","Two small round healed puncture marks on the jaw, like an old bite."],
+  t11:["Hanging Spider","A tiny spider hanging on a thread from below the outer eye."],t12:["Serpent Scales","A small patch of serpent scales across the cheekbone."]};
 function v305Art(stem){try{var D=window.QBDATA,QA=window.QBART;return ["m","f"].some(function(b){var n=b+"_"+stem+"_front.webp";return !!((QA&&QA[n])||(D&&D.arthash&&D.arthash[n]))})}catch(e){return false}}
 var V305FILE={pierce:"prc",ear:"ear",tatArm:"tat",tatLeg:"tat"};
 function v305Rows(){try{
@@ -71,4 +87,4 @@ v305Rows();
 var v305Look=lookOf;lookOf=function(ovr,base){var L=v305Look.apply(this,arguments);
   try{["a_pierce","a_ear","a_tatarm","a_tatleg"].forEach(function(sl){var id=(ovr&&ovr[sl]!==undefined)?ovr[sl]:(base?null:((S.eq&&S.eq[sl]&&S.owned&&S.owned[S.eq[sl]])?S.eq[sl]:null));
       var it=id?shopItem(id):null,bs=it&&it[6]&&it[6].basic;if(!bs)return;L.rig=Object.assign({},L.rig);L.rig[bs.key]=bs.id})}catch(e){}return L};
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV305={look:function(){var L=lookOf();return {pierce:L.rig.pierce,ear:L.rig.ear,tatArm:L.rig.tatArm,tatLeg:L.rig.tatLeg,markT:L.rig.markT,markS:L.rig.markS}},rows:function(){return SHOP.filter(function(x){return /^pl_/.test(x[0])||/^bs_mark_(t7|t8|t9|t10|s5|s6|s7|s8|s9|s10)$/.test(x[0])}).map(function(x){return x[0]})}};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV305={look:function(){var L=lookOf();return {pierce:L.rig.pierce,ear:L.rig.ear,tatArm:L.rig.tatArm,tatLeg:L.rig.tatLeg,markT:L.rig.markT,markS:L.rig.markS}},rows:function(){return SHOP.filter(function(x){return /^pl_/.test(x[0])||/^bs_mark_(t7|t8|t9|t10|t11|t12|s5|s6|s7|s8|s9|s10|s11|s12|s13|s14)$/.test(x[0])}).map(function(x){return x[0]})}};
