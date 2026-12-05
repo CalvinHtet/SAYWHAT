@@ -36,15 +36,30 @@ var V305P={
   e6:["a_ear","ear","Crimson Drop","A small red gem hanging from the lobe on a short gold chain.",700],
   /* the fourth pair of each (ROOMS 12-04, LEAD's swaps: p7 was a second Septum Ring; a7 and l7 renamed away from l1 and a1), 850 / 750 */
   a7:["a_tatarm","tatArm","Bramble Wrap","A thorny bramble winding round the forearm.",850],
-  a8:["a_tatarm","tatArm","Lightning Bolt","A jagged lightning bolt down the outer forearm.",850],
-  l7:["a_tatleg","tatLeg","Coiled Viper","A small viper coiled round the ankle.",850],
-  l8:["a_tatleg","tatLeg","Barbed Band","A band of barbed wire round the calf.",850],
+  a8:["a_tatarm","tatArm","Lightning Bolt","A jagged lightning bolt down the outer arm.",850],
+  l7:["a_tatleg","tatLeg","Coiled Viper","A small viper coiled round the lower leg.",850],
+  l8:["a_tatleg","tatLeg","Barbed Band","Two bands of barbed wire round the calf.",850],
   p7:["a_pierce","pierce","Twin Lip Rings","Two thin silver rings at the corners of the lower lip.",750],
   p8:["a_pierce","pierce","Labret Stud","A small silver stud just below the centre of the lower lip.",750],
   e7:["a_ear","ear","Gold Huggies","Two small gold hoops hugging the lobe.",750],
-  e8:["a_ear","ear","Industrial Bar","A silver bar across the top of the ear.",750]};
+  e8:["a_ear","ear","Industrial Bar","A silver bar across the top of the ear.",750],
+  a9:["a_tatarm","tatArm","Howling Wolf","A wolf's head howling up the outer forearm.",900],
+  a10:["a_tatarm","tatArm","Hourglass","An hourglass with running sand on the inner forearm.",900],
+  /* the sixth set (ROOMS 12-05; LEAD: l9 off a knee web, a prison tattoo; l12 the shark, p10 the dimple studs, clear of the bridge scar) */
+  l9:["a_tatleg","tatLeg","Mushroom Cluster","A small cluster of mushrooms just above the ankle.",900],
+  l10:["a_tatleg","tatLeg","Scorpion","A scorpion climbing the outer calf, tail curled over its back.",900],
+  l11:["a_tatleg","tatLeg","Raven","A raven in flight across the shin, wings spread.",950],
+  l12:["a_tatleg","tatLeg","Shark","A shark swimming down the outer calf.",950],
+  p9:["a_pierce","pierce","Monroe Stud","A tiny crystal stud above one corner of the upper lip.",800],
+  p10:["a_pierce","pierce","Dimple Studs","A tiny silver stud in each cheek, where dimples sit.",800],
+  e9:["a_ear","ear","Safety Pin","A silver safety pin through the lobe.",800],
+  e10:["a_ear","ear","Chain Cuff","A silver cuff at the top of the ear joined by a fine chain to a stud in the lobe.",800]};
 var V305M={t7:["Crescent","A solid navy crescent on the cheekbone under the outer eye."],t8:["Dagger","A small dagger along the cheekbone."],
-  s5:["Claw Trio","Three claw marks along the jaw."],s6:["Lip Nick","A small healed nick at the corner of the lip."]};
+  s5:["Claw Trio","Three claw marks along the jaw."],s6:["Lip Nick","A small healed nick at the corner of the lip."],
+  /* the fifth set (ROOMS 12-04; s7 swapped off a brow slash, which fringes hide, to an under-eye scar: s3 is the bridge scar) */
+  s7:["Under-Eye Scar","A small curved healed line just under one eye."],s8:["Chin Nick","A small healed line across the point of the chin."],
+  s9:["Stitch Scar","A healed cut across the cheek with stitch marks either side."],s10:["Burn Mark","A rough healed burn patch low on the cheek."],
+  t9:["Wing Flick","A sharp inked flick sweeping out and down from the outer corner of the eye onto the cheekbone."],t10:["Broken Heart","A small heart split by a crack, high on the cheekbone."]};
 function v305Art(stem){try{var D=window.QBDATA,QA=window.QBART;return ["m","f"].some(function(b){var n=b+"_"+stem+"_front.webp";return !!((QA&&QA[n])||(D&&D.arthash&&D.arthash[n]))})}catch(e){return false}}
 var V305FILE={pierce:"prc",ear:"ear",tatArm:"tat",tatLeg:"tat"};
 function v305Rows(){try{
@@ -56,4 +71,4 @@ v305Rows();
 var v305Look=lookOf;lookOf=function(ovr,base){var L=v305Look.apply(this,arguments);
   try{["a_pierce","a_ear","a_tatarm","a_tatleg"].forEach(function(sl){var id=(ovr&&ovr[sl]!==undefined)?ovr[sl]:(base?null:((S.eq&&S.eq[sl]&&S.owned&&S.owned[S.eq[sl]])?S.eq[sl]:null));
       var it=id?shopItem(id):null,bs=it&&it[6]&&it[6].basic;if(!bs)return;L.rig=Object.assign({},L.rig);L.rig[bs.key]=bs.id})}catch(e){}return L};
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV305={look:function(){var L=lookOf();return {pierce:L.rig.pierce,ear:L.rig.ear,tatArm:L.rig.tatArm,tatLeg:L.rig.tatLeg,markT:L.rig.markT,markS:L.rig.markS}},rows:function(){return SHOP.filter(function(x){return /^pl_/.test(x[0])||/^bs_mark_(t7|t8|s5|s6)$/.test(x[0])}).map(function(x){return x[0]})}};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV305={look:function(){var L=lookOf();return {pierce:L.rig.pierce,ear:L.rig.ear,tatArm:L.rig.tatArm,tatLeg:L.rig.tatLeg,markT:L.rig.markT,markS:L.rig.markS}},rows:function(){return SHOP.filter(function(x){return /^pl_/.test(x[0])||/^bs_mark_(t7|t8|t9|t10|s5|s6|s7|s8|s9|s10)$/.test(x[0])}).map(function(x){return x[0]})}};
