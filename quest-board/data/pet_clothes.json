@@ -3511,6 +3511,89 @@
    }
   ]
  },
+ "pv_wings": {
+  "kind": "body",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 221,
+    "h": 223,
+    "pivot": [
+     226.2,
+     280.0
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 2,
+    "w": 101,
+    "h": 210,
+    "pivot": [
+     106.5,
+     313.8
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wyvern",
+    "frame": 3,
+    "w": 213,
+    "h": 193,
+    "pivot": [
+     -24.1,
+     271.6
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wyvern",
+    "frame": 6,
+    "w": 385,
+    "h": 184,
+    "pivot": [
+     236.0,
+     215.8
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "wyvern",
+    "frame": 4,
+    "w": 228,
+    "h": 233,
+    "pivot": [
+     234.4,
+     286.6
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "wyvern",
+    "frame": 5,
+    "w": 234,
+    "h": 247,
+    "pivot": [
+     124.5,
+     273.4
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "wyvern",
+    "frame": 10,
+    "w": 228,
+    "h": 233,
+    "pivot": [
+     234.4,
+     286.6
+    ]
+   }
+  ]
+ },
  "pv_wizard": {
   "kind": "head",
   "pet": "wyvern",
@@ -4022,6 +4105,56 @@
     "pivot": [
      66.9,
      28.8
+    ]
+   }
+  ]
+ },
+ "pw_jetpack": {
+  "kind": "body",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 107,
+    "h": 134,
+    "pivot": [
+     104.0,
+     86.6
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 6,
+    "w": 113,
+    "h": 139,
+    "pivot": [
+     114.0,
+     103.3
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 4,
+    "w": 121,
+    "h": 128,
+    "pivot": [
+     140.3,
+     101.9
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 5,
+    "w": 145,
+    "h": 120,
+    "pivot": [
+     48.2,
+     115.4
     ]
    }
   ]
@@ -4581,6 +4714,56 @@
     "pivot": [
      63.0,
      26.9
+    ]
+   }
+  ]
+ },
+ "pw_wings": {
+  "kind": "body",
+  "pet": "wolf",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wolf",
+    "frame": 0,
+    "w": 204,
+    "h": 206,
+    "pivot": [
+     130.5,
+     216.4
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wolf",
+    "frame": 6,
+    "w": 195,
+    "h": 196,
+    "pivot": [
+     142.9,
+     218.6
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wolf",
+    "frame": 4,
+    "w": 215,
+    "h": 228,
+    "pivot": [
+     173.6,
+     247.4
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wolf",
+    "frame": 5,
+    "w": 285,
+    "h": 208,
+    "pivot": [
+     178.6,
+     258.6
     ]
    }
   ]

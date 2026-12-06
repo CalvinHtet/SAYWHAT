@@ -33,8 +33,13 @@
   pw_aurora:["Frost Gyro","Two slim rings of frost light spin crossways round it."],
   /* ROOMS's no-hot-pink recolour (5e3fbc25, QA PASS; Cal 12-01): the lines say the new colours */
   ps_phones:["Glow Headphones","Chunky gold headphones with a gold band over the ears, glowing amber cups with a star on each."],
-  ps_crown:["Tilted Jewel Crown","A small rose-gold crown tilted to one side between the ears, amber-gold gems, tiny pearl tips."],
+  ps_crown:["Tilted Jewel Crown","A small gold crown tilted to one side between the ears, amber-gold gems, tiny pearl tips."],
   ps_cape:["Heart-Clasp Cape","A tiny champagne satin cape over the back, a warm lining, a gold heart clasp."],
-  ps_scarf:["Chunky Striped Scarf","A chunky tan and brown striped knit scarf wound round the base, pompom ends."]};
+  ps_scarf:["Chunky Striped Scarf","A chunky tan and brown striped knit scarf wound round the base, pompom ends."],
+  /* Cal 12-05 via APPROVALS, "No hot pink at all": ROOMS recoloured the soft pinks too (36b5d5a7); the lines follow */
+  ps_ruffle:["Lace Ruffle Collar","A frilly ivory lace ruffle round the base with an caramel ribbon bow at the front."],
+  ps_pearls:["Heart Pearl Belt","A string of big pearls round the base, a champagne-gold heart charm hanging at the front."],
+  ps_pack:["Star Charm Backpack","A champagne mini backpack with gold zips and an caramel star charm."],
+  ps_float:["Candy Swim Ring","A cream and amber-gold striped rope ring round its middle, with a small gold bow."]};
   Object.keys(N).forEach(function(id){PCNAME[id]=N[id];try{(PET2||[]).forEach(function(r){if(r&&r[0]===id){r[3]=N[id][0];r[4]=N[id][1]}})}catch(e){}})}catch(e){}})();
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV292={names:function(){var o={};Object.keys(PCNAME).filter(function(i){return /^(ps|pw|pv)_/.test(i)}).forEach(function(i){o[i]=PCNAME[i]});return o}};
