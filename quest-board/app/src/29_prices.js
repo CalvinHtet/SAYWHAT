@@ -73,6 +73,6 @@ setTimeout(function(){try{if(window.__qbGuest||!db||!ownerView)return;
   var rs=performance.getEntriesByType("resource").filter(function(e){return /\.js(\?|$)/.test(e.name)&&/\?h=/.test(e.name)}).map(function(e){
     return {n:e.name.split("/").pop().split("?")[0],tx:e.transferSize||0,body:e.decodedBodySize||0,ms:Math.round(e.duration)}});
   var L=window.__qbLoad||{},nav=(performance.getEntriesByType("navigation")[0])||{},one={appv:APPV,t:Date.now(),bar:Math.round(L.shown||0),ready:Math.round(L.ready||0),
-    dcl:Math.round(nav.domContentLoadedEventEnd||0),tx:rs.reduce(function(a,r){return a+r.tx},0),body:rs.reduce(function(a,r){return a+r.body},0),cached:rs.filter(function(r){return !r.tx}).length,checked:rs.filter(function(r){return r.tx&&r.tx<4096&&(!r.body||r.tx<r.body/50)}).length,files:rs.length,js:rs};
+    dcl:Math.round(nav.domContentLoadedEventEnd||0),tx:rs.reduce(function(a,r){return a+r.tx},0),body:rs.reduce(function(a,r){return a+r.body},0),cached:rs.filter(function(r){return !r.tx}).length,checked:rs.filter(function(r){return r.tx&&r.tx<4096&&(!r.body||r.tx<r.body/50)}).length,files:rs.length,js:rs,how:nav.type||"",was:window.__qbWas||null};
   var ref=db.doc("diag/load");ref.get().then(function(sn){var old=[];try{old=JSON.parse((sn.exists&&sn.data().log)||"[]")}catch(e){}
     old.push(one);return ref.set({ua:navigator.userAgent,w:innerWidth,h:innerHeight,log:JSON.stringify(old.slice(-6))})}).catch(function(){})}catch(e){}},9000);

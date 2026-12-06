@@ -322,17 +322,9 @@
     [].forEach.call(document.scripts, function (s) { if (s.src && /\?h=/.test(s.src)) keep.push(mine(s.src)); });
     navigator.serviceWorker.controller.postMessage({ keep: keep });
   }
-  /* back from the background after a while: if a new version went out meanwhile (the 4 am publish), load it now, unless a
-     window is open (a photo check, a story scene); the save is already in the database, so nothing is lost */
-  var hiddenAt = 0;
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (!running || Date.now() - hiddenAt < 10 * 60000) return;
-    fetch("index.html", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
-      var h = appHash(html);
-      if (h && h !== running && !document.querySelector("#layer .modal") && !(window.__qbPendN > 0)) location.reload();
-    }).catch(function () {});
-  });
+  /* Back from the background, the game itself asks: updCheck (29q_news.js) reads version.json and offers "New update available"
+     with Refresh and Later. This used to reload by itself after 10 minutes away whenever a new version was out (Cal 12-05: "the
+     game is randomly relaunching and reloading"; every deploy reloaded each phone once, with no word why), so that is gone. */
   /* fetch ahead, a few at a time and only while the app is on screen: the buildings and rooms first, then this player's own
      body (the other body's layers load only if someone wearing them is drawn), then icons. Each picture is downloaded once. */
   function fetchAhead() {

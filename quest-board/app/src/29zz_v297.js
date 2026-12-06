@@ -10,7 +10,7 @@ function v297Paint(){try{[].forEach.call(document.querySelectorAll(".qshop .qs-c
       var b=c.querySelector('[data-act="pcuse"],.qs-btn[disabled]');if(!b||b.hasAttribute("data-v297"))return;var id=(c.getAttribute("data-card")||"").replace(/^pcbg_/,"");if(!id)return;
       var n=document.createElement("button");n.type="button";n.className="qs-btn alt";n.setAttribute("data-v297",id);n.textContent="View";b.replaceWith(n)})}catch(e){}}
 function v297View(id){var B=pcBy(id),o=pcSt();if(!B||!(id==="studio"||o.own[id]))return;var on=o.bg===id;
-  var m=modal('<div class="card box2 v297m"><span class="label">Your banner</span><h2 style="font-size:24px;margin-bottom:2px">'+esc(B[1])+'</h2><div class="v270card">'+pcHtml(pcMe(),240,id)+'</div>'
+  var m=modal('<div class="card box2 v297m"><span class="label">Your banner</span><h2 style="font-size:24px;margin-bottom:2px">'+esc(B[1])+'</h2><div class="v270card">'+pcHtml(pcMe(),V335H,id)+'</div>'
     +'<div class="v297btns">'+(on?'<button type="button" class="btn ghost" disabled>On your card</button>':'<button type="button" class="btn" data-v297use="'+esc(id)+'">Use</button>')+'</div></div>');
   if(m)m.classList.add("v297mm");try{[].forEach.call(m.querySelectorAll("img.calp"),function(im){calHyd(im)});if(typeof v77Scan==="function")v77Scan()}catch(x){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-v297],[data-v297use]");if(!b)return;e.preventDefault();e.stopPropagation();
