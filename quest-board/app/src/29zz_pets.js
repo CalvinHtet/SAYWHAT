@@ -50,7 +50,12 @@ function pzFrameInfo(who,f){var D=pzData();if(!D)return null;
 /* which cell of a piece a frame uses, and where it goes: [cell, anchor point [x,y,deg], pivot] or null when the slot hides */
 function pzPlace(id,who,f,fi,back){var it=pzCl()[id];if(!it||!fi||!fi.a)return null;var cells=fi.dog?it.cells.filter(function(c){return c.pet===who}):it.cells,fit=fi.fit||{},a=fi.a,c=null,an=null,pv=null;
   if(!cells.length)return null;
-  if(it.kind==="head"){if((fit.headHide||[]).indexOf(f)>=0||!a.head)return null;var hc=fit.head&&fit.headCells?fit.headCells.indexOf(fit.head[f]):0;c=cells[Math.min(Math.max(hc,0),cells.length-1)];an=a.head}
+  if(it.kind==="head"){if((fit.headHide||[]).indexOf(f)>=0||!a.head)return null;var hc=fit.head&&fit.headCells?fit.headCells.indexOf(fit.head[f]):0;c=cells[Math.min(Math.max(hc,0),cells.length-1)];an=a.head;
+    /* ROOMS 12-05 (ps_phones front-on; Cal: "the headphones is not on correctly"): a head piece may paint its own cell for any frame,
+       "headFrames": {"<frame>": <cell index> or {"c": <cell index>, "dx": <px>, "dy": <px>}}. Give the cell the frame it was painted on
+       ("frame", as every cell has): the head's tilt is then measured from that pose, so a cell painted on the sit pose is not tilted
+       again there. Pieces without headFrames are unchanged. */
+    var hf=it.headFrames&&it.headFrames[f];if(hf!=null){var o=typeof hf==="object"?hf:{c:hf};if(cells[o.c]){c=cells[o.c];an=[an[0]+(o.dx||0),an[1]+(o.dy||0)].concat(an.length>2?[an[2]]:[])}}}
   else if(it.kind==="neck"){if(!a.neck)return null;c=cells[0];an=a.neck}
   else if(it.kind==="body"||it.kind==="base"){var bk=(fit.body||[])[f],bi=(fit.cells||[]).indexOf(bk);/* a piece painted before a pose got its own cell (ROOMS ps_wings: the slime's frame 10 "droop") uses the cell fit.fallback names, not its last (sleep) cell */if(bi>=cells.length&&fit.fallback&&fit.fallback[bk])bi=(fit.cells||[]).indexOf(fit.fallback[bk]);c=cells[Math.min(Math.max(bi,0),cells.length-1)];an=it.kind==="base"?a.neck:a.body;if(!an)return null}
   else if(it.kind==="aura"){/* cell 0 the back half (under the pet), cell 1 the front half (over it) */if(!back&&cells.length<2)return null;c=cells[back?0:1];

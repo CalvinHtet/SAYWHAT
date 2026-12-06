@@ -237,6 +237,12 @@ def check(pid, out):
                 pick = [mine[min(fit["headCells"].index(fit["head"][f]), len(mine) - 1)]]  # clamp to the last cell, as pzPlace
             else:
                 pick = mine[:1]
+            nudge = (0, 0)
+            hf = d.get("headFrames", {}).get(str(f)) if kind == "head" else None
+            if hf is not None:  # a head piece's own cell for this frame, with an optional pixel nudge (LEAD 62397103 pzPlace)
+                o = hf if isinstance(hf, dict) else {"c": hf}
+                if o["c"] < len(cells):
+                    pick, nudge = [cells[o["c"]]], (o.get("dx", 0), o.get("dy", 0))
             hide = (kind == "head" and f in fit.get("headHide", [])) or (kind != "aura" and not anc.get(akind))
             layers = []
             for c in pick:
@@ -251,6 +257,7 @@ def check(pid, out):
                     px, py = c.get("pivotAura", c["pivot"])
                 else:
                     a = anc[akind]
+                    a = [a[0] + nudge[0], a[1] + nudge[1]] + list(a[2:])
                 deg = (a[2] if len(a) > 2 else 0)
                 rk = "head" if (kind == "aura" and d.get("anchor") == "head" and anc.get("head")) else akind
                 if c["frame"] is not None and (kind != "aura" or rk == "head") and not (p in ("chopstick", "pluto")):

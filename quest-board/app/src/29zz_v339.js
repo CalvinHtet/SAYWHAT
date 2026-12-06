@@ -42,6 +42,4 @@ function v339Mail(){v339Mark();var out=[];try{var R=S.v339;if(!R||!R.had||!R.had
     body:"<p>The Pet Store changed some of its pieces, and yours came with them: "+list+". "+(n>1?"They're":"It's")+" already in your companion's things, on if the old one was on.</p>"})}catch(e){}return out}
 INBOXGEN.push(v339Mail);
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV339={swap:V339SWAP,own:V339OWN,mark:function(){return v339Mark()},mail:function(){return v339Mail()},of:function(id){return V300OF[id]||null}};
-/* QA 12-05 (7e7a2d51): the hats pass; the six slime tops wait for Cal (at APPROVALS beside the scarf) and ps_bomber's hem is at ROOMS.
-   Until Cal says yes they are not sold (V332HOLD, 29zz_v332.js); nobody owns them yet. Delete this line when he approves. */
-Object.assign(V332HOLD,{ps_windbreaker:1,ps_tracktop:1,ps_puffer:1,ps_hoodie:1,ps_bomber:1,ps_jersey:1});
+/* QA 12-05 (7e7a2d51) held the six slime tops for Cal; Cal 12-05 (via APPROVALS): "yes to all", ship all six. They sell like the hats. */
