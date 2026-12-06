@@ -7,7 +7,7 @@
 /* 1 */
 var V324NAMES=[["pw_jetpack","wolf","body","Boiler Pack","A brass boiler jetpack on its back, copper pipes, two short orange flame jets.","emberworks"],
   ["pw_wings","wolf","body","Glacier Wings","Two pale ice-blue feathered wings on its back, silver tips.","frostbound"],
-  /* pv_jetpack "Night Runner" held out of v2.42: QA FIX NEEDED (tank hidden behind the wings), ROOMS repainting */
+  ["pv_jetpack","wyvern","body","Night Runner","A graphite twin-thruster jetpack, one white racing stripe, short blue flame jets.","highline"],
   ["pv_wings","wyvern","body","Candle Lace Wings","A second pair of black lace wings above its own, thin gold edges.","velvethour"]];
 (function(){V324NAMES.forEach(function(r){
     try{if(!PCNAME[r[0]]){try{V234ADDED[r[0]]=1}catch(e){}PCNAME[r[0]]=[r[3],r[4]];if(PCNAME_ADD[r[1]]&&PCNAME_ADD[r[1]].indexOf(r[0])<0)PCNAME_ADD[r[1]].push(r[0]);PCNAME_KIND[r[0]]=r[2]}

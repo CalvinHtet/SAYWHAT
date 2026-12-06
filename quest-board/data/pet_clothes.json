@@ -2799,6 +2799,89 @@
    }
   ]
  },
+ "pv_jetpack": {
+  "kind": "body",
+  "pet": "wyvern",
+  "cells": [
+   {
+    "cell": 0,
+    "pet": "wyvern",
+    "frame": 0,
+    "w": 183,
+    "h": 227,
+    "pivot": [
+     181.6,
+     203.8
+    ]
+   },
+   {
+    "cell": 1,
+    "pet": "wyvern",
+    "frame": 2,
+    "w": 200,
+    "h": 269,
+    "pivot": [
+     166.2,
+     203.5
+    ]
+   },
+   {
+    "cell": 2,
+    "pet": "wyvern",
+    "frame": 3,
+    "w": 218,
+    "h": 278,
+    "pivot": [
+     62.0,
+     181.6
+    ]
+   },
+   {
+    "cell": 3,
+    "pet": "wyvern",
+    "frame": 6,
+    "w": 179,
+    "h": 282,
+    "pivot": [
+     138.9,
+     256.7
+    ]
+   },
+   {
+    "cell": 4,
+    "pet": "wyvern",
+    "frame": 4,
+    "w": 196,
+    "h": 240,
+    "pivot": [
+     194.8,
+     180.6
+    ]
+   },
+   {
+    "cell": 5,
+    "pet": "wyvern",
+    "frame": 5,
+    "w": 165,
+    "h": 65,
+    "pivot": [
+     109.8,
+     91.7
+    ]
+   },
+   {
+    "cell": 6,
+    "pet": "wyvern",
+    "frame": 10,
+    "w": 196,
+    "h": 240,
+    "pivot": [
+     194.8,
+     180.6
+    ]
+   }
+  ]
+ },
  "pv_kerchief": {
   "kind": "neck",
   "pet": "wyvern",
