@@ -1160,7 +1160,7 @@ function mults(q,o){
 function payXp(q,r){r.hx=Math.max(1,Math.round(q.xp*r.m));r.xp=Math.ceil(r.hx*r.vb);r.cx=Math.max(1,Math.round(q.xp*(r.cm||1)));return r}
 
 var SAVEOK=0,SAVEERR="";function saveLbl(){/* the fast start: the device copy is on screen and the online save is on its way (QA: "this device only" read as not saving) */if(!loaded&&typeof FAST!=="undefined"&&FAST)return "syncing…";if(saveMode!=="cloud")return "this device only"+(window.__qbBootErr?" ("+String(window.__qbBootErr).replace(/[<>]/g,"").slice(0,80)+")":"");if(SAVEERR)return "NOT SAVING ("+SAVEERR+")";if(!SAVEOK)return "cloud save";var d=new Date(SAVEOK);return "saved "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")}
-var DOC="player/state", ownerView=false, APPV=2450, saveMode="local", newerSeen=false, saveWarned=false;
+var DOC="player/state", ownerView=false, APPV=2460, saveMode="local", newerSeen=false, saveWarned=false;
 async function checkInbox(){
   if(!db||!ownerView||!loaded)return;
   try{var sn=await db.doc("inbox/owner").get();if(!sn.exists)return;var it=(sn.data().items)||[],n=0;if(!S.inbox||typeof S.inbox!=="object")S.inbox={};
@@ -1548,7 +1548,7 @@ function levelUp(lv,extra,from){
 }
 function gateOpened(g){
   var nr=RANKS[Math.min(rankIdx()+1,5)];
-  var m=modal('<div class="card box2"><span class="label">Gate opened</span><h2>Job advancement trial</h2><p>Your bar is full at level '+(g-1)+'. Extra XP is stored. Send a fresh photo of you being active in the trial card to start your '+gateTitle().toLowerCase()+' now, or be active (50+ XP) on '+ECON.trialDays+' days.</p><button class="btn big" id="gok">Show me the trial</button></div>');
+  var m=modal('<div class="card box2"><span class="label">Gate opened</span><h2>Job advancement trial</h2><p>Your XP bar is full at level '+(g-1)+'. XP you earn now is saved for later. Start your '+gateTitle().toLowerCase()+' with a fresh photo of yourself being active, or pass it by earning 50+ XP on '+ECON.trialDays+' days.</p><button class="btn big" id="gok">Show me the trial</button></div>');
   var b=m.querySelector("#gok");b.focus();b.onclick=function(){m.remove();window.scrollTo({top:0,behavior:"smooth"})};
 }
 
