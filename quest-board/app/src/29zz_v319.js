@@ -20,26 +20,43 @@
       picture is let go once newer ones have been asked for; one that is needed again loads again (from the HTTP or service-worker
       cache on the web build, from the art pack's data URL on the Claude build).
    Pictures already loaded before this file ran (one or two at boot) stay in sharedImages as before. */
-var V319TEX=128e6,V319IMG=16,V319ST={on:0,rigs:0,evicted:0,evictedMB:0,texMB:0,imgDropped:0,imgLoads:0,err:""};
+/* V319ST.texMB: every live rig together (QA 9adc712c LOW: a rig whose context was lost no longer counts); rigMB: the rig last trimmed */
+var V319TEX=128e6,V319HOT=12,V319HARD=1.25,V319IDLE=2500,V319IMG=16,V319RIGS=[],V319ST={on:0,rigs:0,evicted:0,evictedMB:0,texMB:0,imgDropped:0,imgLoads:0,err:""};
 (function(){
   if(!window.QBRig||!window.QBLoft||!QBLoft.data)return;
   var D=QBLoft.data,dims={},imgs=new Map(),DEF=[848,1264];
   function bytes(rig,path){var d=null;try{d=dims[rig.cfg.assetUrl(path)]}catch(e){}d=d||DEF;return d[0]*d[1]*4*4/3}
   function watch(pr,path){if(pr&&pr.then&&!pr.__v319w){pr.__v319w=1;pr.__v319p=path;pr.then(function(m){pr.__v319m=m||0},function(){pr.__v319m=0})}return pr}
   function use(rig,pr,path){if(!pr)return pr;var u=rig.__v319u||(rig.__v319u=new Map());
-    /* built ahead by prepare(): least recent until a render asks for it */
-    if(rig.__v319prep){if(!u.has(pr))u.set(pr,-1)}else u.set(pr,rig.__v319n||0);
+    /* built ahead by prepare(): dated by the render that built it, so it lives V319HOT renders (LEAD 12-06: as "least recent" it was
+       dropped straight after that render and made again for the next one facing the other way, the Lounge's walkers) */
+    if(rig.__v319prep){if(!u.has(pr))u.set(pr,rig.__v319n||0)}else u.set(pr,rig.__v319n||0);
     return watch(pr,path)}
-  function gc(rig){
-    try{var u=rig.__v319u,gl=rig.gl;if(!u||!rig.meshes)return;var cur=rig.__v319n||0,list=[],tot=0;
-      rig.meshes.forEach(function(pr,key){if(!pr||!("__v319m" in pr))return;var m=pr.__v319m;if(!m||!m.tex)return;var b=bytes(rig,pr.__v319p);tot+=b;list.push({k:key,pr:pr,m:m,b:b,t:u.has(pr)?u.get(pr):-1})});
-      V319ST.texMB=+(tot/1e6).toFixed(1);if(tot<=V319TEX)return;
+  /* LEAD 12-06 (QA acb63d0a): rig.js now shares one texture per picture among a layer's bindings (rig.texs, by path), so a texture is
+     counted once and deleted only when the last binding using it is dropped. */
+  function gc(rig,idle){
+    try{var u=rig.__v319u,gl=rig.gl;if(!u||!rig.meshes)return;var cur=rig.__v319n||0,list=[],tot=0,refs=new Map();
+      rig.meshes.forEach(function(pr,key){if(!pr||!("__v319m" in pr))return;var m=pr.__v319m;if(!m||!m.tex)return;var b=bytes(rig,pr.__v319p);
+        if(!refs.has(m.tex)){refs.set(m.tex,0);tot+=b}refs.set(m.tex,refs.get(m.tex)+1);list.push({k:key,pr:pr,m:m,b:b,t:u.has(pr)?u.get(pr):-1})});
+      var stat=function(){rig.__v319tot=tot;var t=0;V319RIGS=V319RIGS.filter(function(r){var lost=false;try{lost=r.gl.isContextLost()}catch(e){}if(!lost)t+=r.__v319tot||0;return !lost});
+        if(V319RIGS.indexOf(rig)<0)V319RIGS.push(rig),t+=tot;V319ST.texMB=+(t/1e6).toFixed(1);V319ST.rigMB=+(tot/1e6).toFixed(1);V319ST.live=V319RIGS.length};
+      if(tot<=V319TEX)return stat();
       list.sort(function(a,b){return a.t-b.t});
-      for(var i=0;i<list.length&&tot>V319TEX;i++){var x=list[i];if(x.t>=cur)break;/* the render just made: keep */
-        if(rig.meshes.get(x.k)!==x.pr)continue;rig.meshes.delete(x.k);u.delete(x.pr);
-        try{gl.deleteTexture(x.m.tex);if(x.m.partTex)gl.deleteTexture(x.m.partTex)}catch(e){}
-        tot-=x.b;V319ST.evicted++;V319ST.evictedMB+=x.b/1e6}
-      V319ST.texMB=+(tot/1e6).toFixed(1)}catch(e){V319ST.err=String(e&&e.message||e).slice(0,120)}}
+      /* LEAD 12-06 (QA acb63d0a): first only layers no render used lately (V319HOT renders) go, down to the budget; layers still in use
+         go only above the hard cap. Plain least-recent-first evicted the look drawn two renders ago in a room where three looks take
+         turns (the Lounge: 168 textures dropped and made again in its first 8 s, the ~6 s of jank). */
+      var drop=function(x){if(rig.meshes.get(x.k)!==x.pr||x.gone)return;x.gone=1;rig.meshes.delete(x.k);u.delete(x.pr);
+        try{if(x.m.partTex)gl.deleteTexture(x.m.partTex)}catch(e){}
+        var n=refs.get(x.m.tex)-1;refs.set(x.m.tex,n);if(n>0)return;
+        try{gl.deleteTexture(x.m.tex)}catch(e){}
+        if(rig.texs)rig.texs.forEach(function(t,k){if(t===x.m.tex)rig.texs.delete(k)});
+        tot-=x.b;V319ST.evicted++;V319ST.evictedMB+=x.b/1e6};
+      for(var i=0;i<list.length&&tot>V319TEX;i++){if(list[i].t>=cur-V319HOT)break;drop(list[i])}
+      /* above the hard cap, or once the rig has been idle a while (QA 9adc712c: a still screen kept the in-use set at the cap), anything
+         but the last render's layers goes, down to the cap or the budget */
+      var lim=idle?V319TEX:V319TEX*V319HARD;
+      for(var j=0;j<list.length&&tot>lim;j++){if(list[j].t>=cur)break;/* the render just made: keep */drop(list[j])}
+      stat()}catch(e){V319ST.err=String(e&&e.message||e).slice(0,120)}}
   function patch(P){
     if(!P||P.__v319||typeof P.mesh!=="function"||typeof P.render!=="function")return;P.__v319=1;V319ST.on=1;
     var oMesh=P.mesh,oFlat=P.flat,oRender=P.render,oPrep=P.prepare;
@@ -48,7 +65,8 @@ var V319TEX=128e6,V319IMG=16,V319ST={on:0,rigs:0,evicted:0,evictedMB:0,texMB:0,i
     if(oPrep)P.prepare=function(){this.__v319prep=1;try{return oPrep.apply(this,arguments)}finally{this.__v319prep=0}};
     P.render=function(){var rig=this;if(rig.__v319in==null){rig.__v319in=0;V319ST.rigs++}
       if(!rig.__v319in)rig.__v319n=(rig.__v319n||0)+1;rig.__v319in++;
-      var done=function(){if(--rig.__v319in===0)gc(rig)},r;
+      clearTimeout(rig.__v319it);
+      var done=function(){if(--rig.__v319in===0){gc(rig);rig.__v319it=setTimeout(function(){if(!rig.__v319in)gc(rig,1)},V319IDLE)}},r;
       try{r=oRender.apply(this,arguments)}catch(e){done();throw e}
       if(r&&r.then)r.then(done,done);else done();return r};
     P.image=function(path){var url=this.cfg.assetUrl(path);
@@ -68,4 +86,4 @@ var V319TEX=128e6,V319IMG=16,V319ST={on:0,rigs:0,evicted:0,evictedMB:0,texMB:0,i
       try{var x=r.gl.getExtension("WEBGL_lose_context");if(x)x.loseContext()}catch(e){}
       try{r.gl.canvas.width=r.gl.canvas.height=1}catch(e){}},function(e){V319ST.err="no rig: "+String(e&&e.message||e).slice(0,80)})}catch(e){V319ST.err=String(e&&e.message||e).slice(0,120)}
 })();
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV319={st:function(){return Object.assign({},V319ST)},budget:function(b,n){if(b!=null)V319TEX=b;if(n!=null)V319IMG=n;return [V319TEX,V319IMG]}};
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV319={st:function(){return Object.assign({},V319ST)},budget:function(b,n,h,x,i){if(b!=null)V319TEX=b;if(n!=null)V319IMG=n;if(h!=null)V319HOT=h;if(x!=null)V319HARD=x;if(i!=null)V319IDLE=i;return [V319TEX,V319IMG,V319HOT,V319HARD,V319IDLE]}};

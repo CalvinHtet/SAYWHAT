@@ -13,5 +13,10 @@
  ["paper_abyss", "Papercut Abyss", 20, "Papercut"],
  ["paper_city", "Night City", 20, "Papercut"],
  ["ink_snow", "Winter Night Valley", 20, "Ink"],
- ["glass_midnight", "Midnight Glass", 20, "Stained Glass"]
+ ["glass_midnight", "Midnight Glass", 20, "Stained Glass"],
+ ["ink_vermilion", "Vermilion Gorge", "r", "Ink", "A"],
+ ["ink_jade", "Jade River", "r", "Ink", "A"],
+ ["ink_indigo", "Indigo Tide", "r", "Ink", "A"],
+ ["neon_aurora", "Aurora Sea", "r", "Neon", "A"],
+ ["neon_prism", "Prism Cave", "r", "Neon", "A"]
 ]

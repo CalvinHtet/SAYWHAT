@@ -158,6 +158,7 @@
       this.gl = gl;
       this.images = new Map();
       this.meshes = new Map();
+      this.texs = new Map();
       this.frames = new Map();
       this.boneIds = Object.keys(cfg.rig.bones);
       // A limb is a chain of bones hanging off the trunk. limbBones lists what art on a limb
@@ -242,6 +243,26 @@
       return { a: j[ab[0]], b: j[ab[1]], r: (bodyView.radius && bodyView.radius[id]) ?? b.radius };
     }
 
+    /* A layer picture's texture, made once per picture (QA acb63d0a: every binding of a picture, front or back, arms up, skirt, coarse,
+       used to upload its own copy: 164 uploads of 21 pictures on the Crawls Lounge's first open, ~3 s of main thread at CPU x4). The
+       texture depends only on the picture, so they share one, kept by path (app 29zz_v319.js reloads pictures it let go, and deletes a
+       texture only when no binding still uses it). */
+    texture(path, im) {
+      if (this.texs.has(path)) return this.texs.get(path);
+      const gl = this.gl, tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.texs.set(path, tex);
+      return tex;
+    }
+
     /* One layer ready to draw: its binding plus this rig's textures. */
     mesh(path, bodyId, view, slot, armsUp, skirt, coarse) {
       // Poses with the arms overhead use their own binding of the clothes (see rig.armpit); every other pose the usual one.
@@ -257,15 +278,7 @@
       const made = (async () => {
         const im = await this.image(path);
         const bound = await this.bind(im, path, bodyId, view, slot, armsUp, skirt, coarse);
-        const gl = this.gl, tex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const gl = this.gl, tex = this.texture(path, im);
         let partTex = null;
         const parts = bound.parts;
         if (parts) {
@@ -298,16 +311,7 @@
       const key = "flat|" + path;
       if (this.meshes.has(key)) return this.meshes.get(key);
       const made = !this.hasArt(path) ? Promise.resolve(null) : this.image(path).then((im) => {
-        const gl = this.gl, tex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        const tex = this.texture(path, im);
         return { tex };
       }, () => null);
       this.meshes.set(key, made);
