@@ -18,5 +18,10 @@
  ["ink_jade", "Jade River", "r", "Ink", "A"],
  ["ink_indigo", "Indigo Tide", "r", "Ink", "A"],
  ["neon_aurora", "Aurora Sea", "r", "Neon", "A"],
- ["neon_prism", "Prism Cave", "r", "Neon", "A"]
+ ["neon_prism", "Prism Cave", "r", "Neon", "A"],
+ ["paper_reef", "Coral Deep", "r", "Papercut", "B"],
+ ["paper_pass", "Lantern Pass", "r", "Papercut", "B"],
+ ["paper_storm", "Paper Storm", "r", "Papercut", "B"],
+ ["glass_koi", "Midnight Koi", "r", "Stained Glass", "B"],
+ ["glass_heron", "Night Heron", "r", "Stained Glass", "B"]
 ]
