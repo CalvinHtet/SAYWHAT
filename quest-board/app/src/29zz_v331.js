@@ -10,7 +10,8 @@
    - The log keeps each set's reps (rs, next to ws) with the session, so next week's boxes start from them. */
 /* who gets a reps box: plan lifts without a unit, unless their range is a time (Plank "45 sec"), and your own or swapped lifts in lb or
    kg; activities counted in reps, minutes or miles already count in their set box (QA FIX 2 and 3, 805c06f9) */
-function v331Has(id){var E=EX[id];if(!E)return false;if(E[5])return /^(lb|lbs|kg)$/i.test(String(E[5]));return !/\b(sec|secs|second|seconds|min|mins|minute|minutes)\b/i.test(String(E[3]||""))}
+function v331Has(id){var E=EX[id];if(!E)return false;if(E[5])return /^(lb|lbs|kg)$/i.test(String(E[5]));return !/\b(sec|secs|second|seconds|min|mins|minute|minutes|ft|feet|yd|yds|yard|yards|m|meter|meters|metre|metres|km|mi|mile|miles|walk|carry)\b/i.test(String(E[3]||""))}
+/* QA 53083e7e: distance targets (Farmer Carry "120 ft walk") count like timed ones: no reps box, hit when every set is done (29zz_v342.js) */
 function v331Num(v){var n=parseInt(String(v==null?"":v).replace(/[^0-9]/g,""),10);return n>0&&n<1000?n:null}
 function v331LastR(id,n){try{var l=lastLog(id);return l&&l.rs&&l.rs[n]>0?l.rs[n]:null}catch(e){return null}}
 function v331Next(id){var wk=S.wk;if(!wk)return "";if(wk.rv&&wk.rv[id]!=null&&wk.rv[id]!=="")return wk.rv[id];

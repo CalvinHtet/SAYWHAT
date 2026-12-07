@@ -4155,5 +4155,14 @@
  },
  "gp_pleattrouser": {
   "slot": "pants"
+ },
+ "gp_perfsneaker": {
+  "slot": "shoes"
+ },
+ "gp_puffmule": {
+  "slot": "shoes"
+ },
+ "gp_zipboot": {
+  "slot": "shoes"
  }
 }
