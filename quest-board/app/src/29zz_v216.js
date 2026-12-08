@@ -36,7 +36,7 @@ var v216Of=pcOfPost;pcOfPost=function(p){var q=v216Of.apply(this,arguments);
   try{if(!p.snap&&q){var id=p.id||(p.from+"|"+p.t),f=V216FZ[id];
       if(f){q.card=pcSafe(f)||q.card}else if(q.card&&q.card.bg){V216FZ[id]={bg:q.card.bg,r:q.card.r,c:q.card.c,pose:q.card.pose};try{localStorage.setItem("qb_pcfreeze",JSON.stringify(V216FZ))}catch(x){}}
       /* my own older card posts: write today's card into them once, so they stay put everywhere */
-      if(p.from===MYUID&&!V216FILL&&typeof socMine==="function"){V216FILL=1;var sn=pcSnap();
+      if(p.from===MYUID&&!V216FILL&&typeof socMine==="function"){V216FILL=1;var sn=pcSnap();try{if(sn)delete sn.face}catch(x){}/* Cal 12-08: an old post never takes on today's face (QA b7821a21 NOTE 2) */
         socMine("board",function(d){(Array.isArray(d.posts)?d.posts:[]).forEach(function(x){if(x&&x.text===PCTXT&&!x.snap)x.snap=sn})}).then(function(){(SOC.posts||[]).forEach(function(x){if(x.from===MYUID&&x.text===PCTXT&&!x.snap)x.snap=sn})}).catch(function(){})}}}catch(e){}
   return q};
 /* my own post opens as posted */
