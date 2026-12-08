@@ -96,7 +96,7 @@ function v289Splash(out,sable){var tot=0,nf=0,nh=0,nw=0;out.forEach(function(x){
       +(x.story?'<p class="note v289story">'+esc(x.story)+'</p>':'')
       +'<p class="v289c">'+(x.coins-x.box>0?'+'+(x.coins-x.box).toLocaleString()+' coins':'No coins this time')+'</p>'
       +x.finds.map(v289FindHtml).join("")
-      +x.hurt.map(function(h){return '<p class="v289hurt">'+esc(v210Name(h.k))+' is hurt and rests '+h.days+' day'+(h.days>1?'s':'')+'.</p>'}).join("")
+      +x.hurt.map(function(h){return '<p class="v289hurt">'+esc(v210Name(h.k))+(h.scr?' came home with a scrape and rests 1 day.':' is hurt and rests '+h.days+' day'+(h.days>1?'s':'')+'.')+'</p>'}).join("")
       +x.ups.map(function(t){return '<p class="v289up">'+esc(t)+'</p>'}).join("")+'</div>'}).join("");
   var m=modal('<div class="card box2 v289cl"'+(sable?' data-v289sable="1"':'')+'><span class="label">Claim All</span><h2 style="font-size:22px">'+out.length+' crawl'+(out.length>1?'s':'')+' home</h2>'
     +'<div class="v289tot"><b>+'+tot.toLocaleString()+' coins</b><span>'+nw+' of '+out.length+' worked'+(nf?' &middot; '+nf+' rare find'+(nf>1?'s':''):'')+(nh?' &middot; '+nh+' hurt':'')+'</span></div>'

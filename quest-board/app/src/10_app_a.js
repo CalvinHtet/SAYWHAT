@@ -624,7 +624,9 @@ function dngHtml(){
   h+='<div class="lrows">';
   (function(){/* Cal 12-08 + QA df566ae0 LOW: the open places count only dungeons with treasure left; cleared ones (29zz_v381.js) all come
     along for the Cleared fold, so folding one never shrinks the list below one per ally */var n=typeof v317Open==="function"?v317Open():3,L=[],k=0;
-    for(var i=cur;i>=0;i--){var cl=typeof v381Cleared==="function"&&v381Cleared(DNG[i].id);if(cl||k<n){L.unshift(DNG[i]);if(!cl)k++}}
+    for(var i=cur;i>=0;i--){/* QA a1a7e3ca MED: dungeons with nothing to find yet take no place, and one with someone still to rescue always shows (29zz_v385.js) */
+      var sl=typeof v385Slot==="function"?v385Slot(DNG[i]):(typeof v381Cleared==="function"&&v381Cleared(DNG[i].id)?"fold":"open");
+      if(sl==="fold"||sl==="pin"||k<n){L.unshift(DNG[i]);if(sl==="open"||sl==="pin")k++}}/* a "free" one shows only while places are left (QA b60b6789 NIT) */
     return L.concat(DNG.slice(cur+1,cur<0?2:cur+3))})().forEach(function(d){/* the open ones: one per ally, at least 3 (29zz_v317.js) */
     var locked=d.lv>lv,rec=dngRec(d),risk=lv>=rec?"Safe":lv>=rec-2?"Risky":"Dangerous",left=typeof crawlLeft==="function"?crawlLeft(d):0;
     /* SPEC9: a locked dungeon shows nothing but its level */

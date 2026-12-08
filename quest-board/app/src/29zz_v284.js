@@ -46,10 +46,16 @@ function v284Eff(k,s,K){return v284Stats(k)[s]*(K.indexOf(s)>=0?2:1)}
 function v284Avg(party,s,K){if(!party.length)return 0;var t=0;party.forEach(function(k){t+=v284Eff(k,s,K)});return t/party.length}
 function v284Lv(d){var lv=effLvl(),rec=dngRec(d);return lv<rec?-8*(rec-lv):Math.min(16,2*(lv-rec))}
 function v284Chance(d,party,deep){var K=v284Keys(d,deep),m=0;party.forEach(function(k){m+=v284Eff(k,"might",K)});
-  var b=deep&&V284DEEP[d.id]?V284DEEP[d.id].base:(V284BASE[d.id]!=null?V284BASE[d.id]:60);return Math.max(10,Math.min(95,Math.round(b+6*m+v284Lv(d))))}
+  var b=deep&&V284DEEP[d.id]?V284DEEP[d.id].base:(V284BASE[d.id]!=null?V284BASE[d.id]:60);var miss=deep&&V284DEEP[d.id]?Math.max(0,V284DEEP[d.id].n-party.length):0;/* Cal 12-08: short-handed Deep crawl, -15% for each ally missing */
+  return Math.max(10,Math.min(95,Math.round(b+6*m+v284Lv(d)-15*miss)))}
 function v284Haul(d,party,deep){return .06*v284Avg(party,"haul",v284Keys(d,deep))}
 function v284Luck(d,party,deep){return .03*v284Avg(party,"luck",v284Keys(d,deep))+(deep?.15:0)}
-function v284HurtCh(k,d,deep){var g=v284Eff(k,"grit",v284Keys(d,deep)),c=.45-.07*g+(deep?.15:0);if(effLvl()>=dngRec(d))c*=.5;return Math.max(.05,Math.min(.6,c))}
+/* Cal 12-08: "2-8% is very very low ... Raise it slightly just to be noticeable. Especially if a crawl is recommended for two allies and you
+   only send one." At or above the level it is now 3/4 (was 1/2), never under 8%; each ally missing from a Deep party adds half again; and a
+   crawl that works can still send someone home with a scrape (a third of this, 1 day, V284SCR). */
+var V284SCR=1/3;
+function v284HurtCh(k,d,deep,n){var g=v284Eff(k,"grit",v284Keys(d,deep)),c=.45-.07*g+(deep?.15:0);if(effLvl()>=dngRec(d))c*=.75;
+  var miss=deep&&V284DEEP[d.id]&&n?Math.max(0,V284DEEP[d.id].n-n):0;c*=1+.5*miss;return Math.max(.08,Math.min(.7,c))}
 function v284Days(k,d,deep){var lv=effLvl(),days=deep||lv<dngRec(d)-2?2:1;if(v284Eff(k,"grit",v284Keys(d,deep))>=4)days=1;return Math.min(2,days)}
 function v284Names(L){var n=L.map(function(k){return v210Name(k)});return n.length<2?(n[0]||""):n.slice(0,-1).join(", ")+" and "+n[n.length-1]}
 function v284Hrs(mins){var h=Math.floor(mins/60),m=mins%60;return h?h+" h"+(m?" "+m+" min":""):m+" min"}
@@ -92,7 +98,7 @@ var v284Start0=dngStart;dngStart=function(id){var G=V284GO;V284GO=null;var d=v28
     var ok=d&&d.lv<=effLvl()&&D.runs.length<dngSlots()&&(D.cd.d!==today()||D.cd.n<dngPerDay())&&v210Free().length;
     if(!ok)return v284Start0.apply(this,arguments);v284Open(id,0);return}
   var free=v210Free(),need=v284Need(d||{},G.deep);
-  if(!d||G.party.length!==need||G.party.some(function(k){return free.indexOf(k)<0})){pop("Pick "+need+" free all"+(need>1?"ies":"y")+".");return}
+  if(!d||!G.party.length||G.party.length>need||G.party.some(function(k){return free.indexOf(k)<0})){pop("Pick "+need+" free all"+(need>1?"ies":"y")+".");return}
   var n0=D.runs.length,mine=typeof V254CAP!=="undefined"&&!V254CAP,got=null,ret;if(mine)got=V254CAP=[];
   V210WHO=G.party[0];V284ON=1;try{ret=v284Start0.apply(this,arguments)}finally{V284ON=0;V210WHO=null;if(mine)V254CAP=null}
   var r=D.runs.length>n0?D.runs[D.runs.length-1]:null;
@@ -113,12 +119,20 @@ var v284Claim0=dngClaim;dngClaim=function(k,ev){var D=dngInit(),r=D.runs[k];if(!
   var win=F&&F.res?F.res==="win":Math.random()*100<(r.p!=null?r.p:v284Chance(d,party,deep));
   if(win){r.c=Math.round(v284Pay(d,deep)*(1+v284Haul(d,party,deep)));r.bad=false;r.story=v284Line(V284WIN,v284Names(party));r.lv0=r.lv;r.lv=1e9;/* no old-style injury on a success */
     V284ON=1;V284CUR={d:d,deep:deep,luck:v284Luck(d,party,deep)};try{out=v284Claim0.apply(this,arguments)}finally{V284ON=0;V284CUR=null}
-    try{var mm=[].slice.call(document.querySelectorAll("#layer .modal .adv")).pop();if(mm&&!mm.querySelector(".v284sc")){var h2=mm.querySelector("h2");if(h2)h2.insertAdjacentHTML("afterend",v284Scene(d,party,1,null));mm.classList.add("v284res")}}catch(e){}}
+    try{var mm=[].slice.call(document.querySelectorAll("#layer .modal .adv")).pop();if(mm&&!mm.querySelector(".v284sc")){var h2=mm.querySelector("h2");if(h2)h2.insertAdjacentHTML("afterend",v284Scene(d,party,1,null));mm.classList.add("v284res")}}catch(e){}
+    /* Cal 12-08: a crawl that works can still cost a scrape (1 day of rest) */
+    try{var scr=[];party.forEach(function(p){var ch=v284HurtCh(p,d,deep,party.length)*V284SCR;if(F&&F.hurt!=null?F.hurt:Math.random()<ch){v214Hurt()[p]={until:ymdAdd(today(),1),d:d.id,t:Date.now()};scr.push(p);
+        /* Claim All (29zz_v289.js) folds this window away and lists hurt from V214SHOW: only then, so a single claim never gets the hurt popup too (QA 869cf029 MED) */
+        if(typeof V289F!=="undefined"&&V289F)V214SHOW.push({k:p,days:1,d:d.name,scr:1})}});
+      if(scr.length){persist();var m2=[].slice.call(document.querySelectorAll("#layer .modal .adv")).pop(),sc=m2&&m2.querySelector(".v284sc");
+        if(sc){scr.forEach(function(p){var e=sc.querySelector('.v284pp[style*="'+v210Col(p)+'"]');if(e&&!e.classList.contains("hurt"))e.classList.add("hurt")});
+          sc.insertAdjacentHTML("afterend",'<p class="note v284scrape">'+esc(v284Names(scr))+(scr.length>1?' came home with scrapes and rest 1 day.':' came home with a scrape and rests 1 day.')+'</p>')}
+        try{render()}catch(e){}}}catch(e){}}
   else{try{sdqDngCheck()}catch(e){}
     D.runs.splice(k,1);try{var so=styState();so.missions=(so.missions||0)+1}catch(e){}
     /* a failed crawl still counts toward its dungeon's 10 (29zz_v259.js): the next crawl that works brings the ally */
     try{var dc=v259Count();dc[d.id]=(dc[d.id]||0)+1}catch(e){}
-    var hurt={},lines=[];party.forEach(function(p){var ch=v284HurtCh(p,d,deep);if(F&&F.hurt!=null?F.hurt:Math.random()<ch){var days=v284Days(p,d,deep);hurt[p]=days;
+    var hurt={},lines=[];party.forEach(function(p){var ch=v284HurtCh(p,d,deep,party.length);if(F&&F.hurt!=null?F.hurt:Math.random()<ch){var days=v284Days(p,d,deep);hurt[p]=days;
         v214Hurt()[p]={until:ymdAdd(today(),days),d:d.id,t:Date.now()};V214SHOW.push({k:p,days:days,d:d.name})}});
     Object.keys(hurt).forEach(function(p){lines.push(esc(v210Name(p))+' rests '+hurt[p]+' day'+(hurt[p]>1?'s':''))});
     D.log.unshift({d:d.name,c:0,bad:true,f:"",t:Date.now()});D.log=D.log.slice(0,6);persist();render();
@@ -137,44 +151,45 @@ function v284Open(id,deep){var d=v284Dng(id);if(!d)return;var K=v284Keys(d,deep)
       +'<span class="v284f">'+(L?calImg(L,"still",64,""):'')+'</span><span class="v284b"><span class="v284n"><b>'+esc(v210Name(k))+'</b>'+(best.indexOf(k)>=0?'<em class="v284best">Best fit</em>':'')+(Q?'<em>Back '+Math.round(Q.time*100)+'% sooner</em>':'')+'</span>'
       +'<span class="v284s">'+stat(k)+'</span>'+(maxed?'':'<small class="v284g">+1 stat in '+(10-n%10)+' crawl'+(10-n%10>1?'s':'')+'</small>')+'</span></button>'}).join("");
   var mins=v284Mins(d,deep,V284PK.sel);
-  modal('<div class="card box2 v284pk"><span class="label">'+(deep?'Deep crawl &middot; pick '+need:'Who goes?')+'</span><h2 style="font-size:24px">'+d.ic+' '+esc(d.name)+'</h2>'
+  modal('<div class="card box2 v284pk"><span class="label">'+(deep?'Deep crawl &middot; '+need+' recommended':'Who goes?')+'</span><h2 style="font-size:24px">'+d.ic+' '+esc(d.name)+'</h2>'
     +'<p class="note v284meta">'+(deep?'Longer, more dangerous, better finds. ':'')+'<b class="v284t">'+v284Hrs(mins)+'</b> &middot; +'+v284Pay(d,deep).toLocaleString()+' coins &middot; Lv '+dngRec(d)+' recommended</p>'
     +'<p class="v284keys">Key stats: <b>'+V284NM[K[0]]+'</b> and <b>'+V284NM[K[1]]+'</b>. They count double here.</p>'
-    +(free.length<need?'<p class="note v214warn">You have '+free.length+' free all'+(free.length===1?'y':'ies')+'. A Deep crawl here needs '+need+'.</p>':'')
+    +(free.length<need?'<p class="note v214warn">You have '+free.length+' free all'+(free.length===1?'y':'ies')+'. A Deep crawl here wants '+need+': fewer can go, with less chance and more risk.</p>':'')
     +'<div class="v284list">'+rows+'</div><div class="v284foot"><div class="v284sum"></div><div class="btns"><button class="btn" data-v284send="1"></button><button class="btn ghost" data-act="mclose">Cancel</button></div></div></div>');
   v284Paint()}
 function v284Paint(){var P=V284PK,m=document.querySelector("#layer .v284pk");if(!P||!m)return;var d=v284Dng(P.id),need=v284Need(d,P.deep),sel=P.sel,K=v284Keys(d,P.deep);
   [].forEach.call(m.querySelectorAll("[data-v284who]"),function(b){var on=sel.indexOf(b.getAttribute("data-v284who"))>=0;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
   var t=m.querySelector(".v284t");if(t)t.textContent=v284Hrs(v284Mins(d,P.deep,sel));
   var sum=m.querySelector(".v284sum"),send=m.querySelector("[data-v284send]");
-  if(sel.length===need){var p=v284Chance(d,sel,P.deep),hb=v284Haul(d,sel,P.deep),lb=v284Luck(d,sel,P.deep),lv=v284Lv(d),rare=Math.min(.95,crawlChance()+lb);
+  if(sel.length>=1&&sel.length<=need){var p=v284Chance(d,sel,P.deep),hb=v284Haul(d,sel,P.deep),lb=v284Luck(d,sel,P.deep),lv=v284Lv(d),rare=Math.min(.95,crawlChance()+lb);
     sum.innerHTML='<div class="v284pct'+(p>=75?' hi':p>=50?' mid':' lo')+'"><b>'+p+'%</b><span>chance it works</span><i><s style="width:'+p+'%"></s></i></div>'
-      +'<ul class="v284fx"><li>Coins if it works: <b>'+Math.round(v284Pay(d,P.deep)*(1+hb)).toLocaleString()+'</b>'+(hb?' <small>(+'+Math.round(hb*100)+'% Haul)</small>':'')+'</li>'
+      +'<ul class="v284fx">'+(sel.length<need?(function(){var fill=sel.concat(P.free.filter(function(k){return sel.indexOf(k)<0})).slice(0,need),pf=fill.length===need?v284Chance(d,fill,P.deep):null;
+      return '<li class="v284short"><b>Short-handed: '+sel.length+' of '+need+'.</b> '+(pf!=null?p+'% chance instead of '+pf+'% with '+need+',':(15*(need-sel.length))+'% less chance for each ally missing,')+' and more chance to come home hurt.</li>'})():'')+'<li>Coins if it works: <b>'+Math.round(v284Pay(d,P.deep)*(1+hb)).toLocaleString()+'</b>'+(hb?' <small>(+'+Math.round(hb*100)+'% Haul)</small>':'')+'</li>'
       +'<li>Rare find if it works: <b>'+Math.round(rare*100)+'%</b> <small>(+'+Math.round(lb*100)+'% '+(P.deep?'Luck and Deep':'Luck')+')</small></li>'
-      +'<li>If it fails: no coins, no find. Chance to come home hurt: '+sel.map(function(k){return esc(v210Name(k))+' '+Math.round(v284HurtCh(k,d,P.deep)*100)+'% ('+v284Days(k,d,P.deep)+' day'+(v284Days(k,d,P.deep)>1?'s':'')+')'}).join(", ")+'</li>'
+      +'<li>If it fails: no coins, no find. Chance to come home hurt: '+sel.map(function(k){var h=v284HurtCh(k,d,P.deep,sel.length);return esc(v210Name(k))+' '+Math.round(h*100)+'% ('+v284Days(k,d,P.deep)+' day'+(v284Days(k,d,P.deep)>1?'s':'')+'), '+Math.round(h*V284SCR*100)+'% if it works (1 day)'}).join(", ")+'</li>'
       +(lv?'<li>'+(lv<0?'You are '+(-lv/8)+' level'+(lv<-8?'s':'')+' under the recommended level: '+lv+'%':'Above the recommended level: +'+lv+'%')+'</li>':'')+'</ul>';
-    send.disabled=false;send.textContent=need>1?'Send all '+need:'Send '+v210Name(sel[0])}
-  else{sum.innerHTML='<p class="note">'+(P.free.length<need?'Not enough free allies right now.':'Pick '+(need-sel.length)+' more.')+'</p>';send.disabled=true;send.textContent=need>1?'Send all '+need:'Send'}}
+    send.disabled=false;send.textContent=need>1?(sel.length===need?'Send all '+need:'Send '+sel.length):'Send '+v210Name(sel[0])}
+  else{sum.innerHTML='<p class="note">'+(P.free.length?'Pick who goes.':'No free allies right now.')+'</p>';send.disabled=true;send.textContent=need>1?'Send all '+need:'Send'}}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-v284who],[data-v284send],[data-act=v284deep]");if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.getAttribute("data-act")==="v284deep"){if(!t.disabled)v284Open(t.getAttribute("data-id"),1);return}
   var P=V284PK;if(!P)return;var d=v284Dng(P.id),need=v284Need(d,P.deep);
   if(t.hasAttribute("data-v284who")){var k=t.getAttribute("data-v284who"),i=P.sel.indexOf(k);
     if(need===1)P.sel=[k];else if(i>=0)P.sel.splice(i,1);else{if(P.sel.length>=need)P.sel.shift();P.sel.push(k)}v284Paint();return}
-  if(P.sel.length!==need)return;V284GO={id:P.id,party:P.sel.slice(),deep:P.deep};V284PK=null;try{closeModals()}catch(x){}dngStart(P.id)},true);
+  if(!P.sel.length||P.sel.length>need)return;V284GO={id:P.id,party:P.sel.slice(),deep:P.deep};V284PK=null;try{closeModals()}catch(x){}dngStart(P.id)},true);
 /* any old caller of the picker gets the party screen */
 v210Pick=function(id){v284Open(id,0)};
 /* ---- the Crawls list: Deep buttons, who is out, hours ---- */
 var v284Html0=dngHtml;dngHtml=function(){var h=v284Html0.apply(this,arguments);
   try{var D=dngInit(),team=v210Team().length,k=0;
     Object.keys(V284DEEP).forEach(function(id){var X=V284DEEP[id],re=new RegExp('<button class="btn alt" data-act="dgo" data-id="'+id+'">Crawl</button>');
-      h=h.replace(re,function(m){return '<div class="v284go">'+m+(team>=X.n?'<button class="btn ghost v284deep" data-act="v284deep" data-id="'+id+'">Deep &middot; '+X.n+' allies</button>':'<button class="btn ghost v284deep" disabled>Deep: needs '+X.n+' allies</button>')+'</div>'})});
+      h=h.replace(re,function(m){return '<div class="v284go">'+m+(team>=1?'<button class="btn ghost v284deep" data-act="v284deep" data-id="'+id+'">Deep &middot; '+X.n+' allies</button>':'<button class="btn ghost v284deep" disabled>Deep: needs '+X.n+' allies</button>')+'</div>'})});
     h=h.replace(/<div class="dng run[^"]*">[\s\S]*?(?=<div class="dng|<\/div><\/section>|$)/g,function(row){var r=D.runs[k++];if(!r)return row;
       row=row.replace(/back in (\d+) min/,function(m,n){return "back in "+v284Hrs(+n)});
       if(r.party&&r.party.length>1)row=row.replace(/<small class="note v217back"> [^<]*<\/small>/,'<small class="note v217back"> '+esc(v284Names(r.party))+' are back!</small>');
       if(r.v284&&!/v217back/.test(row)){/* once back, "<Name> has returned!" names them, beside the dungeon (Cal 11-26) */var tag=(r.deep?'Deep &middot; ':'')+esc(v284Names(r.party||[r.who]))+' &middot; '+(r.p||0)+'%';row=row.replace(/(<b>[^<]*<\/b>)/,'$1<small class="v284party">'+tag+'</small>')}
       return row})}catch(e){}
   return h};
-htabCss("qb-v284-css",".v284go{display:flex;gap:8px}.v284go .btn{flex:1 1 0;min-width:0;white-space:nowrap}.v284deep{font-size:13px}.v284deep[disabled]{opacity:.5}"
+htabCss("qb-v284-css",".v284go{display:flex;gap:8px}.v284go .btn{flex:1 1 0;min-width:0;white-space:nowrap}.v284deep{font-size:13px}.v284deep[disabled]{opacity:.5}.v284fx .v284short{color:var(--warn,#ffb35c)}.v284scrape{color:var(--warn,#ffb35c);font-weight:600;text-align:center}"
   +".v284party{display:block;font-size:11px;color:var(--muted);margin-top:2px}.dng.run:has(.v217back) .v284party{flex-basis:100%}"
   +".modal .box2.v284pk{padding:18px 14px;gap:10px}.v284pk h2{font-size:22px;margin:0}.v284meta{margin:0}.v284keys{margin:0;font-size:13px}"
   +".v284list{display:flex;flex-direction:column;gap:8px}.v284a{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer}"
@@ -195,6 +210,6 @@ htabCss("qb-v284-css",".v284go{display:flex;gap:8px}.v284go .btn{flex:1 1 0;min-
   +".v284ban{position:absolute;left:10px;top:10px;z-index:2;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#5ee08a;border:1px solid currentColor}.v284sc.fail .v284ban{color:#ff6b6b}"
   +".v284none{opacity:.7}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV284={stats:v284Stats,keys:function(id,deep){return v284Keys(v284Dng(id),deep)},chance:function(id,party,deep){return v284Chance(v284Dng(id),party,deep)},
-  hurtCh:function(k,id,deep){return v284HurtCh(k,v284Dng(id),deep)},days:function(k,id,deep){return v284Days(k,v284Dng(id),deep)},mins:function(id,deep,party){return v284Mins(v284Dng(id),deep,party||[])},
+  hurtCh:function(k,id,deep,n){return v284HurtCh(k,v284Dng(id),deep,n)},scr:function(){return V284SCR},days:function(k,id,deep){return v284Days(k,v284Dng(id),deep)},mins:function(id,deep,party){return v284Mins(v284Dng(id),deep,party||[])},
   pay:function(id,deep){return v284Pay(v284Dng(id),deep)},open:v284Open,send:function(id,party,deep){V284GO={id:id,party:party,deep:deep?1:0};dngStart(id)},
   force:function(res,hurt){V284FORCE=res?{res:res,hurt:hurt==null?null:!!hurt}:null},state:v284St,home:v284Home,ST:V284ST,KEY:V284KEY,BASE:V284BASE,DEEP:V284DEEP,pk:function(){return V284PK},free:function(){return v210Free()},claim:function(k){return dngClaim(k||0)},today:function(){return today()},hurt:function(){return v214Hurt()}};
