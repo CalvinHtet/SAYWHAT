@@ -23,5 +23,20 @@
  ["paper_pass", "Lantern Pass", "r", "Papercut", "B"],
  ["paper_storm", "Paper Storm", "r", "Papercut", "B"],
  ["glass_koi", "Midnight Koi", "r", "Stained Glass", "B"],
- ["glass_heron", "Night Heron", "r", "Stained Glass", "B"]
+ ["glass_heron", "Night Heron", "r", "Stained Glass", "B"],
+ ["lac_garden", "Lacquer Garden", "r", "Lacquer", "D"],
+ ["lac_jade", "Jade Palace", "r", "Lacquer", "D"],
+ ["lac_tiger", "Gold Tiger Pines", "r", "Lacquer", "D"],
+ ["brush_cliff", "Wind Cliff", "r", "Brushstroke", "D"],
+ ["brush_harbour", "Night Harbour", "r", "Brushstroke", "D"],
+ ["neon_melt", "Melting Sky", "r", "Neon", "E"],
+ ["neon_fractal", "Fractal Jungle", "r", "Neon", "E"],
+ ["neon_vortex", "Ink Vortex", "r", "Neon", "E"],
+ ["block_cavern", "Obsidian Hall", "r", "Blocks", "E"],
+ ["block_isle", "Floating Isle", "r", "Blocks", "E"],
+ ["paper_dragon", "Moon Dragon", "r", "Papercut", "F"],
+ ["paper_comet", "Comet Valley", "r", "Papercut", "F"],
+ ["paper_bottle", "Bottled Harbour", "r", "Papercut", "F"],
+ ["ink_violet", "Violet Falls", "r", "Ink", "F"],
+ ["ink_gold", "Gold Mist Peaks", "r", "Ink", "F"]
 ]

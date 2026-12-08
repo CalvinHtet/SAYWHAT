@@ -9,7 +9,7 @@ import glob, os, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "art", "app")
 n = 0
 for src in sorted(glob.glob(os.path.join(ROOT, "bl_pc_*.webp"))):
-    if src.endswith("_t.webp"):
+    if src.endswith("_t.webp") or src.endswith("_loop.webp"):  # ROOMS 12-06: loop posters are not banners and get no thumbnail
         continue
     out = src[:-5] + "_t.webp"
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):

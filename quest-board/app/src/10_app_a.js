@@ -552,7 +552,7 @@ var DNG=[
 /* the allies trapped in each dungeon: one of the rare finds (crawlFind), each with a perk for good */
 var DNPC=[
  {id:"pip",d:"cellar",name:"Pip the Cellar Cook",line:"Was stuck behind a barrel door for three weeks.",buff:{special:"coin",pct:3,text:"Coins +3%"}},
- {id:"mara",d:"metro",name:"Mara the Conductor",line:"Still waiting on the 9:15 that never came.",buff:{special:"all",pct:3,text:"All quests +3% XP"}},
+ {id:"mara",d:"metro",name:"Luna the Conductor",/* Cal 12-07: renamed Luna from Mara (the chef is Mara); the id stays "mara" so saves keep her */ line:"Still waiting on the 9:15 that never came.",buff:{special:"all",pct:3,text:"All quests +3% XP"}},
  {id:"kit",d:"sewer",name:"Kit the Splicer",line:"Fixed every light in the tunnels, then got lost.",buff:{special:"coin",pct:4,text:"Coins +4%"}},
  {id:"bram",d:"tower",name:"Old Bram the Clockmaker",line:"Wound the vault clock one tick too far.",buff:{special:"all",pct:4,text:"All quests +4% XP"}},
  {id:"juno",d:"mines",name:"Juno the Gem Cutter",line:"Her lantern died two shafts ago.",buff:{special:"coin",pct:5,text:"Coins +5%"}},

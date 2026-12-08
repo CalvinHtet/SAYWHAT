@@ -63,12 +63,17 @@
     ? new Promise((ok) => canvas.toBlob((b) => ok(b ? URL.createObjectURL(b) : canvas.toDataURL("image/webp", quality)), "image/webp", quality))
     : Promise.resolve(canvas.toDataURL("image/webp", quality)));
 
+  let lastInput = -1e9;
+  if (typeof addEventListener === "function") ["pointerdown", "touchstart", "keydown", "wheel"].forEach((t) => addEventListener(t, () => { lastInput = performance.now(); }, { capture: true, passive: true }));
   async function pump() {
     if (pumping) return;
     pumping = true;
     let rig = await rigP;
     while (queue.length) {
       if (isLost(rig)) { try { rig = await freshRig(); } catch (e) { console.error("rig remake failed", e); break; } }
+      // Cal 12-07 ("minimal lag and delay when clicking a button"): frames rendered ahead of need (warm) wait until nobody has
+      // touched the screen for a moment, so a tap never queues behind a render and its encode. A frame someone needs now goes first.
+      if (queue[queue.length - 1].keep && performance.now() - lastInput < 1200) { await new Promise((ok) => setTimeout(ok, 300)); continue; }
       const job = queue.pop();
       // Nobody has asked for this frame in a while (the room scrolled away, or the page moved on): skip it.
       // Whoever still needs it asks again on their next draw.
@@ -96,7 +101,7 @@
     if (queued.has(k)) {
       // Needed now: move it to the front of the line (the queue pops from the end).
       const i = queue.findIndex((j) => j.k === k);
-      if (i >= 0) queue[i].t = performance.now();
+      if (i >= 0) { queue[i].t = performance.now(); if (!warming) queue[i].keep = false; }
       if (i >= 0 && i < queue.length - 1) queue.push(queue.splice(i, 1)[0]);
       return null;
     }
