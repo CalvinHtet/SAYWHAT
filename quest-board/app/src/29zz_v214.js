@@ -53,7 +53,9 @@ setInterval(function(){try{if(!V214SHOW.length||document.querySelector("#layer .
 function v214Chests(d){var tot=0,left=0;try{(DGLOOT[d.id]||[]).forEach(function(L){tot+=L[1].length});DNPC.forEach(function(n){if(n.d===d.id)tot++});if(DGWEAR.from.indexOf(d.id)>=0)tot++;left=crawlLeft(d)}catch(e){}
   if(!tot)return "";var h='<span class="v214ch" aria-label="'+left+' of '+tot+' treasures still hidden">';for(var i=0;i<tot;i++)h+='<i class="v214c'+(i<left?' lit':'')+'"></i>';return h+'</span>'}
 var v214Html=dngHtml;dngHtml=function(){var h=v214Html.apply(this,arguments);
-  try{DNG.forEach(function(d){var key='<b>'+d.ic+' '+esc(d.name)+'</b>',i=h.indexOf(key);if(i<0)return;var j=h.indexOf('<div class="dmeta mono">',i);if(j<0)return;var e=h.indexOf('</div>',j);if(e<0)return;
+  try{DNG.forEach(function(d){var key='<b>'+d.ic+' '+esc(d.name)+'</b>',i=-1,j=-1;
+      /* the dungeon's own card, never a crawl's card at the top with the same title (Cal 12-08: with two parties out, their chest rows stacked on the next card) */
+      while((i=h.indexOf(key,i+1))>=0){var nx=h.indexOf('<div class="dng',i+1);j=h.indexOf('<div class="dmeta mono">',i);if(j>=0&&(nx<0||j<nx))break;j=-1}if(j<0)return;var e=h.indexOf('</div>',j);if(e<0)return;
       var meta=h.slice(j,e).replace(/<span>Loot: [^<]*<\/span>/,'<span>+'+v214Pay(d)+' coins</span>').replace(/<span>\d+ rare left<\/span>/,'');h=h.slice(0,j)+meta+'</div>'+v214Chests(d)+h.slice(e+6)});
     /* who is resting */
     var H=v214Hurt(),ks=Object.keys(H);if(ks.length){var row='<div class="v214rest"><b>Resting</b> '+ks.map(function(k){var n=v214Days(k);return esc(v210Name(k))+' <small class="note">('+n+' day'+(n>1?'s':'')+')</small>'}).join(", ")+'</div>';h=h.replace('<div class="v210cap">',row+'<div class="v210cap">')}
