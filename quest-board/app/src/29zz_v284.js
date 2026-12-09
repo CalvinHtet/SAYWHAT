@@ -124,7 +124,7 @@ var v284Claim0=dngClaim;dngClaim=function(k,ev){var D=dngInit(),r=D.runs[k];if(!
     try{var scr=[];party.forEach(function(p){var ch=v284HurtCh(p,d,deep,party.length)*V284SCR;if(F&&F.hurt!=null?F.hurt:Math.random()<ch){v214Hurt()[p]={until:ymdAdd(today(),1),d:d.id,t:Date.now()};scr.push(p);
         /* Claim All (29zz_v289.js) folds this window away and lists hurt from V214SHOW: only then, so a single claim never gets the hurt popup too (QA 869cf029 MED) */
         if(typeof V289F!=="undefined"&&V289F)V214SHOW.push({k:p,days:1,d:d.name,scr:1})}});
-      if(scr.length){persist();var m2=[].slice.call(document.querySelectorAll("#layer .modal .adv")).pop(),sc=m2&&m2.querySelector(".v284sc");
+      if(scr.length){persist();var m2=[].slice.call(document.querySelectorAll("#layer .modal .adv")).pop(),sc=m2&&m2.querySelector(".v284sc,.v371win");/* a win picture (29zz_v371.js) replaces the scene box: the line still goes under it (LEAD 12-08, party382) */
         if(sc){scr.forEach(function(p){var e=sc.querySelector('.v284pp[style*="'+v210Col(p)+'"]');if(e&&!e.classList.contains("hurt"))e.classList.add("hurt")});
           sc.insertAdjacentHTML("afterend",'<p class="note v284scrape">'+esc(v284Names(scr))+(scr.length>1?' came home with scrapes and rest 1 day.':' came home with a scrape and rests 1 day.')+'</p>')}
         try{render()}catch(e){}}}catch(e){}}

@@ -38,5 +38,12 @@
  ["paper_comet", "Comet Valley", "r", "Papercut", "F"],
  ["paper_bottle", "Bottled Harbour", "r", "Papercut", "F"],
  ["ink_violet", "Violet Falls", "r", "Ink", "F"],
- ["ink_gold", "Gold Mist Peaks", "r", "Ink", "F"]
+ ["ink_gold", "Gold Mist Peaks", "r", "Ink", "F"],
+ ["riso_jungle", "Moonlit Jungle", "r", "Risograph", "G"],
+ ["riso_reef", "Reef Current", "r", "Risograph", "G"],
+ ["wood_snowpass", "Snow Moon Pass", "r", "Woodblock", "H"],
+ ["wood_waterfall", "Maple Falls", "r", "Woodblock", "H"],
+ ["wood_thunder", "Storm Terraces", "r", "Woodblock", "H"],
+ ["chrome_crystal", "Chrome Ribbon", "r", "Liquid Chrome", "I"],
+ ["chrome_bloom", "Liquid Lilies", "r", "Liquid Chrome", "I"]
 ]

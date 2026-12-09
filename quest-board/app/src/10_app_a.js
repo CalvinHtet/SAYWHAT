@@ -627,7 +627,9 @@ function dngHtml(){
     for(var i=cur;i>=0;i--){/* QA a1a7e3ca MED: dungeons with nothing to find yet take no place, and one with someone still to rescue always shows (29zz_v385.js) */
       var sl=typeof v385Slot==="function"?v385Slot(DNG[i]):(typeof v381Cleared==="function"&&v381Cleared(DNG[i].id)?"fold":"open");
       if(sl==="fold"||sl==="pin"||k<n){L.unshift(DNG[i]);if(sl==="open"||sl==="pin")k++}}/* a "free" one shows only while places are left (QA b60b6789 NIT) */
-    return L.concat(DNG.slice(cur+1,cur<0?2:cur+3))})().forEach(function(d){/* the open ones: one per ally, at least 3 (29zz_v317.js) */
+    /* Cal 12-08: lowest level first. A save keeps the old level of a dungeon it already crawled (29zz_v274.js), so DNG's order is not
+       always level order (his Sewers 16 drew above the Ice Rink 31 and Clocktower 24) */
+    return L.concat(DNG.slice(cur+1,cur<0?2:cur+3)).map(function(d,i){return [d,i]}).sort(function(a,b){return (a[0].lv-b[0].lv)||(a[1]-b[1])}).map(function(x){return x[0]})})().forEach(function(d){/* the open ones: one per ally, at least 3 (29zz_v317.js) */
     var locked=d.lv>lv,rec=dngRec(d),risk=lv>=rec?"Safe":lv>=rec-2?"Risky":"Dangerous",left=typeof crawlLeft==="function"?crawlLeft(d):0;
     /* SPEC9: a locked dungeon shows nothing but its level */
     if(locked){h+='<div class="dng lock"><b>? ? ?</b><div class="dmeta mono"><span>Lv '+d.lv+'</span><span>Locked</span></div></div>';return}
