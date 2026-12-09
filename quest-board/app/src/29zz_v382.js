@@ -28,7 +28,7 @@ var V382NEW=[
     grad:"linear-gradient(180deg,#0a0820,#2a2060 58%,#1a1830 59%,#08061a)"}];
 var V382SETS={
   court:{name:"Food Court Regalia",art:"court",lore:"Somebody ruled the food court once. They left their armour by the fountain.",bonus:{text:"Dungeon crawls bring home 3% more coins",mission:.03},
-    pieces:[{id:"tray_buckler",name:"Tray Buckler",d:"A cafeteria tray, dented by something with teeth.",buff:{text:"Dungeon crawls bring home 2% more coins",mc:.02}},
+    pieces:[{id:"tray_buckler",name:"Tray Buckler",d:"A cafeteria tray, riveted round and strapped on for a shield.",buff:{text:"Dungeon crawls bring home 2% more coins",mc:.02}},
       {id:"skewer_spear",name:"Skewer Spear",d:"Still smells faintly of grilled onions.",buff:{text:"Dungeon crawls come back 2% sooner",mt:.02}},
       {id:"paperhat_helm",name:"Paper-Hat Helm",d:"Folded so many times it turned to armour.",buff:{text:"Every quest earns 1% more XP",xp:1}}]},
   archivist:{name:"The Archivist's Kit",art:"archivist",lore:"The last librarian never left. Their kit dried out on the top shelf.",bonus:{text:"Dungeon crawls bring home 3% more coins",mission:.03},
