@@ -1,7 +1,7 @@
 /* ---------- Cal 2026-12-07 (via APPROVALS): a success picture when allies come home from a crawl ----------
    Cal: "when they return from a dungeon crawl, I want them to have another banner still that shows them holding a treasure bag or a chest
    or something that shows their success from their mission".
-   - ROOMS paints ui_win_<id>.webp (900x1200, like ui_hurt_<id>.webp) for the 11 crawl allies.
+   - ROOMS paints ui_win_<id>.webp (900x1200, like ui_hurt_<id>.webp) for the 8 crawl allies (sable, rafe, nova, theo, pip, kit, bram, juno; mara, neo and sera left crawls in 29zz_v379.js).
    - A successful crawl's return window shows it: alone, the ally's picture; a party, the first ally with a picture large and the rest small
      beside it (their own picture, or their figure if theirs isn't painted yet). "Success" stays on the band, no other text on the art.
    - While no one in the party has a picture, the dungeon scene of 29zz_v284.js shows as before. Failed crawls are unchanged. */
