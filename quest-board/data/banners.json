@@ -41,9 +41,14 @@
  ["ink_gold", "Gold Mist Peaks", "r", "Ink", "F"],
  ["riso_jungle", "Moonlit Jungle", "r", "Risograph", "G"],
  ["riso_reef", "Reef Current", "r", "Risograph", "G"],
+ ["riso_canyon", "Desert Canyon", "r", "Risograph", "G"],
+ ["riso_grotto", "Glow Grotto", "r", "Risograph", "G"],
  ["wood_snowpass", "Snow Moon Pass", "r", "Woodblock", "H"],
  ["wood_waterfall", "Maple Falls", "r", "Woodblock", "H"],
  ["wood_thunder", "Storm Terraces", "r", "Woodblock", "H"],
+ ["wood_bamboo", "Bamboo Trail", "r", "Woodblock", "H"],
  ["chrome_crystal", "Chrome Ribbon", "r", "Liquid Chrome", "I"],
- ["chrome_bloom", "Liquid Lilies", "r", "Liquid Chrome", "I"]
+ ["chrome_bloom", "Liquid Lilies", "r", "Liquid Chrome", "I"],
+ ["chrome_wave", "Chrome Curl", "r", "Liquid Chrome", "I"],
+ ["chrome_dunes", "Mirror Dunes", "r", "Liquid Chrome", "I"]
 ]
