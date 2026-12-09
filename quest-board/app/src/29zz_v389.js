@@ -15,7 +15,8 @@
    - Until the room, the rectangles and at least one patch exist, the old room with the walking figures (29zz_v210.js) stays.
    - No names on the art (Cal 12-07); a tap on an ally opens them. */
 /* id: [x, y, w, h] in px of the 1600 x 1600 room; ROOMS fills these with the patches */
-var V389R={};
+var V389R={juno:[250,468,220,238],pip:[1100,440,240,222],rafe:[1110,640,246,436],nova:[1336,610,228,458],
+  sable:[50,700,228,460],theo:[106,780,474,488],kit:[600,500,262,418],bram:[830,470,270,478]};/* ROOMS 823ab5d0 */
 var V389N=1600;
 function v389Url(n){try{return typeof v366Url==="function"?v366Url(n):(window.QBART&&QBART[n])||""}catch(e){return ""}}
 function v389Id(k){return String(k||"").split(":")[1]||""}

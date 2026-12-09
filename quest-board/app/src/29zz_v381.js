@@ -5,7 +5,7 @@
    the player left it (open or closed) across redraws. A dungeon being crawled is already out of the list (29zz_v350.js). */
 var V381OPEN=false;
 function v381Cleared(id){try{var d=DNG.filter(function(q){return q.id===id})[0];if(!d)return false;
-    var tot=0;(DGLOOT[d.id]||[]).forEach(function(L){tot+=L[1].length});DNPC.forEach(function(n){if(n.d===d.id)tot++});if(DGWEAR.from.indexOf(d.id)>=0)tot++;
+    var tot=0;(DGLOOT[d.id]||[]).forEach(function(L){tot+=L[1].length});DNPC.forEach(function(n){if(n.d===d.id)tot++});tot+=v379Wear(d).length;
     return tot>0&&crawlLeft(d)===0}catch(e){return false}}
 function v381Fold(h){try{if(h.indexOf('data-act="dgo"')<0)return h;var t=document.createElement("template");t.innerHTML=h;
     var done=[];[].forEach.call(t.content.querySelectorAll('.dng:not(.run)'),function(c){var b=c.querySelector('[data-act="dgo"][data-id]');if(b&&v381Cleared(b.dataset.id))done.push(c)});

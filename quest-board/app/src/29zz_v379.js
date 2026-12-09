@@ -123,10 +123,13 @@ function v379Who(d){var D=dngInit(),out=[];DNPC.forEach(function(n){if(n.d===d.i
   var id=d.id==="cellar"?"rafe":V379TEAMD[d.id];
   if(id&&TEAM[id]){if(!teamHas(id))out.push({who:1});else if(v379St().res[id])out.push({n:TEAM[id].name,h:v379Pic(id,"v281ic")})}
   return out}
+/* the wearables a dungeon holds (the Spire's Rift Mask; the dungeon-only wearables in 29zz_v390.js add theirs): one list for the prize row,
+   the count and the Cleared fold */
+function v379Wear(d){return DGWEAR.from.indexOf(d.id)>=0?[DGWEAR.id]:[]}
 v214Chests=function(d){try{var out=[];
     (DGLOOT[d.id]||[]).forEach(function(L){L[1].forEach(function(id){var T=TSETS[L[0]],p=T&&T.pieces.filter(function(x){return x.id===id})[0];out.push(dgHas(L[0],id)?{n:p?p.name:"",h:dgIcon(L[0],id)}:null)})});
     out=out.concat(v379Who(d));
-    if(DGWEAR.from.indexOf(d.id)>=0){var it=shopItem(DGWEAR.id);out.push(S.owned[DGWEAR.id]&&it?{n:it[2],h:'<img class="v281ic" src="'+itemArt(it)+'" alt="">'}:null)}
+    out=out.concat(v379Wear(d).map(function(id){var it=shopItem(id);return S.owned[id]&&it?{n:it[2],h:'<img class="v281ic" src="'+itemArt(it)+'" alt="">'}:null}));
     if(!out.length)return "";var left=out.filter(function(x){return !x||x.who}).length,rank=function(x){return !x?2:x.who?1:0};
     return '<span class="v214ch v281row" aria-label="'+left+' of '+out.length+' treasures still hidden">'+out.sort(function(a,b){return rank(a)-rank(b)}).map(function(x){
       return !x?'<i class="v214c lit"></i>':x.who?'<i class="v379who" title="Someone is down there" aria-label="Someone is down there"></i>':'<span class="v281f" title="'+esc(x.n)+'" aria-label="Found: '+esc(x.n)+'">'+x.h+'</span>'}).join("")+'</span>'}catch(e){return ""}};
