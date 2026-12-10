@@ -53,7 +53,8 @@ try{TSETS.relic.pieces.forEach(function(p){var k=V396REL[p.id],B=k&&V396B[k];if(
 function v396B(k){try{return dgBuff(k)}catch(e){return 0}}
 var v396Hurt0=v284HurtCh;v284HurtCh=function(){var c=v396Hurt0.apply(this,arguments),h=v396B("hurt");return h?Math.max(.05,c-h):c};
 var v396Tr0=econTrainXp;econTrainXp=function(){var x=v396Tr0.apply(this,arguments),t=v396B("train");return t?Math.round(x*(1+t/100)):x};
-var V396RR0=BQRR;function v396RR(){BQRR=V396RR0+Math.round(v396B("roll"))}
+/* QA ff4a2776 MED: the base is 3 plus the rerolls earned by level (29zz_v288.js), worked out each time, never the number at load */
+var V396RR0=BQRR;function v396RR(){var b=V396RR0;try{if(typeof v288Rr==="function")b=3+v288Rr()}catch(e){}BQRR=b+Math.round(v396B("roll"))}
 var v396Roll0=bqRoll;bqRoll=function(){v396RR();return v396Roll0.apply(this,arguments)};
 var v396Drop0=bqDrop;bqDrop=function(){v396RR();return v396Drop0.apply(this,arguments)};
 var v396Bty0=btyHtml;btyHtml=function(){v396RR();return v396Bty0.apply(this,arguments)};
@@ -68,4 +69,4 @@ htabCss("qb-v396-css",".v396wf{display:flex;align-items:center;gap:10px;margin:8
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV396={force:function(v){V396FORCE=v},REL:V396REL,LINES:V396LINES,
   totals:function(){return {mc:v396B("mc"),mission:v396B("mission"),xp:v396B("xp"),coin:v396B("coin"),mt:v396B("mt"),gift:v396B("gift"),hurt:v396B("hurt"),roll:v396B("roll"),train:v396B("train"),mult:crawlMult(),rr:(v396RR(),BQRR),chance:crawlChance()}},
   allOwned:function(){var t=dgState();Object.keys(TSETS).forEach(function(s){t[s]=t[s]||{};TSETS[s].pieces.forEach(function(p){t[s][p.id]=1})})},
-  trainXp:function(a,b){return econTrainXp(a,b)}};
+  trainXp:function(a,b){return econTrainXp(a,b)},lvRr:function(){try{return typeof v288Rr==="function"?v288Rr():0}catch(e){return 0}}};
