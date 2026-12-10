@@ -67,7 +67,7 @@ function v393Sum(){var P=V284PK,m=document.querySelector("#layer .v284pk");if(!P
   if(sel.length<need)short='<p class="v393short">Short-handed: '+sel.length+' of '+need+'. Less chance, more risk of coming home hurt.</p>';
   sum.innerHTML='<div class="v284pct'+(p>=75?' hi':p>=50?' mid':' lo')+'"><b>'+p+'%</b><span>chance it works</span><i><s style="width:'+p+'%"></s></i></div>'
     +'<p class="v393line">If it works: &#x1FA99; <b>'+coins.toLocaleString()+'</b> coins &middot; &#x1F48E; <b>'+Math.round(g*100)+'%</b> treasure</p>'+short}
-htabCss("qb-v393-css",".v393st{margin-top:8px}.v393r{position:relative}.v393r .v393nx{text-decoration:none;font-size:11px;font-weight:800;color:#5ee08a;margin-left:6px;white-space:nowrap}"
+htabCss("qb-v393-css",".v393st{margin-top:8px}.v393r{position:relative}.v393st .tm-st.v393r{grid-template-columns:62px 1fr 28px 34px;gap:6px}.v393st .tm-st.v393r em{text-align:right}.v393st .v393nx{margin-left:0;text-align:left}.v393r .v393nx{text-decoration:none;font-size:11px;font-weight:800;color:#5ee08a;margin-left:6px;white-space:nowrap}"
   +".v393sub{display:block;margin-top:6px;font-size:11.5px;color:var(--muted)}"
   +".v284pk .v284keys,.v284pk .v284g{display:none}.v393key{margin:0;font-size:11.5px;color:var(--muted);text-align:center}"
   +".v393b{gap:3px!important}.v393top{display:flex;align-items:baseline;gap:6px;min-width:0}.v393nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v393top .v372tag{font-style:normal;font-size:11px;color:var(--muted)}"
