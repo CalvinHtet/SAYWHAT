@@ -18,7 +18,7 @@ var V395SHARE=.27,V395PITY=20,V395ALL=0;
 /* the Six-Stone Gauntlet: our own gauntlet and gems, no names, letters or logos (REFERENCES.md 2026-12-09) */
 var V395G={name:"The Six-Stone Gauntlet",art:"gauntlet",lore:"Someone built it in the back of the arcade, one stone at a time. The machines kept the stones.",
   bonus:{text:"Dungeon crawls bring home 25% more coins, and rare finds come home 10% more often",mission:.25,gift:.10},
-  pieces:[{id:"gauntlet",name:"The Gauntlet",d:"Gold plate and six empty sockets. It hums when a stone is near.",buff:{text:"Dungeon crawls bring home 3% more coins",mc:.03}},
+  pieces:[{id:"gauntlet",name:"The Gauntlet",d:"Blackened steel and six empty sockets. It hums when a stone is near.",buff:{text:"Dungeon crawls bring home 3% more coins",mc:.03}},
     {id:"crimson",name:"Crimson Stone",d:"Found inside a claw machine, behind the prize nobody could win.",buff:{text:"Dungeon crawls bring home 2% more coins",mc:.02}},
     {id:"cobalt",name:"Cobalt Stone",d:"It was the ball in a flooded pinball table.",buff:{text:"Dungeon crawls come back 2% sooner",mt:.02}},
     {id:"verdant",name:"Verdant Stone",d:"Wedged in a coin slot. The machine still glows green.",buff:{text:"Every quest earns 1% more XP",xp:1}},

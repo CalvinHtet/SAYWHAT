@@ -140,6 +140,8 @@ htabCss("qb-v296-css","html[data-view=\"shop\"] .qshop.shub-parlor{margin:-8px -
   +".qshop.v296 .v296t{margin:0;font:900 1.35em/1.05 'Copperplate','Copperplate Gothic Bold',Georgia,serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff 0%,#ffc2b8 50%,#e0503c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}"
   +".qshop.v296 .v296logo{display:block;max-height:58px;max-width:min(52vw,220px);object-fit:contain;filter:drop-shadow(0 3px 10px rgba(0,0,0,.6))}"
   +".qshop.v296 .v265m h1.v296t{transform:none}.qshop.v296 .v296nx{max-width:90px}"
+  /* QA f44344b5 LOW: at 320 the title leaves the note one word wide; on narrow screens it gets its own centred line under the title */
+  +"@media (max-width:360px){.qshop.v296 .v265top .v265r:has(.v296nx){grid-column:1/-1;justify-self:center;text-align:center;margin-top:2px}.qshop.v296 .v296nx{max-width:none;white-space:nowrap}}"
   +".v296subs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.v296subs .qs-tab{min-height:32px;padding:0 14px;font-size:.92em}"
   +".shub-sq.shub-parlor{background-color:#2a0f16;background-image:radial-gradient(120% 90% at 80% 0%,#6e1a2a 0%,#2a0f16 55%,#12070b 100%)}"
   +"body.v296bgon #v267bg{display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,14,.1) 0%,rgba(8,8,14,.45) 40%,var(--bg,#0d0b12) 85%),var(--v296bg) center top/cover no-repeat}"
