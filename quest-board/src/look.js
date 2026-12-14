@@ -7,6 +7,8 @@
 
   const views = (body, art) => ({ front: `${body}_${art}_front.webp`, back: `${body}_${art}_back.webp` });
   const frontOnly = (body, art) => ({ front: `${body}_${art}_front.webp` });
+  // the Tattoo Parlor's piercings at the mouth: side lip ring, septum ring, and p6, p7, p8, p11, p12 (nose chain) (QA 14808670)
+  const PRC_MOUTH = new Set(["p2", "p3", "p6", "p7", "p8", "p11", "p12"]);
   const ramp = ({ a, b, c }) => ({ mode: 1, a, b, c });
   const find = (list, id) => list.find((o) => o.id === id) || list[0];
 
@@ -45,6 +47,10 @@
     const hasArt = (n) => !!((QA && QA[n]) || (G && G.arthash && G.arthash[n]));
     const fb = (stem) => { const f = `${stem}_front.webp`, k = `${stem}_back.webp`; return hasArt(f) ? (hasArt(k) ? { front: f, back: k } : { front: f }) : null; };
     if (c.pierce && hasArt(`${b}_prc_${c.pierce}_front.webp`)) layers.pierce = { front: `${b}_prc_${c.pierce}_front.webp` };
+    // QA 14808670 (cosmetics sweep, MED): lip, septum and mouth-corner piercings are painted for the closed default mouth, so on a face
+    // whose mouth opens or moves (the card's smile, cry, angry, shock, love, wink; the stretch's yawn) they floated over the teeth. Those
+    // faces draw pierce_open (app/src/29zz_v400.js): the same piece for a brow or nose stud, nothing for one of these.
+    if (layers.pierce && !PRC_MOUTH.has(c.pierce)) layers.pierce_open = layers.pierce;
     // Earrings sit over the hair; a style whose hair covers the ear (creator hairStyles earHidden) hides them (QA 12-02).
     if (c.ear && !((data.hairStyles && data.hairStyles[b] || []).find((h) => h.id === c.hairStyle) || {}).earHidden) { const L1 = fb(`${b}_ear_${c.ear}`); if (L1) layers.ear = L1; }
     for (const [slot, id] of [["tatArm", c.tatArm], ["tatLeg", c.tatLeg]]) { if (!id) continue; const L2 = fb(`${b}_tat_${id}`); if (L2) layers[slot] = L2; }

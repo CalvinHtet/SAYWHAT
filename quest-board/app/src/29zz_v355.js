@@ -9,7 +9,9 @@
    Muted, inline, looping, paused off screen and while the page is hidden (29zz_v213.js's observer); the poster only for anyone who asked
    for reduced motion, like the banners. An ally without a loop file keeps the still. Cal decides from this between wide cards and
    full-screen 9:16 cutscenes. */
-var V355IDS=["mara","nova","rafe","sable","theo"];
+/* Cal 12-13 (via APPROVALS): Theo's card shows no real letters. His still is clean (ROOMS c7d85b7c); the 12-07 loop still shows
+   "THEO" and ticket text, so it is left out and the still shows until a new loop exists. */
+var V355IDS=["mara","nova","rafe","sable"];
 function v355Url(n){try{var D=QBLoft.data;return D&&D.arthash&&D.arthash[n]?D.loft.artBase+n+"?h="+D.arthash[n]:null}catch(e){return null}}
 function v355Vid(id,cls){var u=v355Url("ui_team_"+id+"_loop.mp4");if(!u)return "";
   var ps=(window.QBART&&QBART["ui_team_"+id+"_loop.webp"])||v355Url("ui_team_"+id+"_loop.webp")||(window.QBART&&QBART["ui_team_"+id+".webp"])||"";

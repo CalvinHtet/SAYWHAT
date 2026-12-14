@@ -12,7 +12,7 @@ var V312ROWS=[
   ["gx_hh_pearltear","a_acc","Pearl Tear Line",1600,"A curved line of small pearls under both eyes sweeping to the temple, a gold fleck at each end.","hh_pearltear"],
   ["gx_hh_emberpaint","a_acc","Ember Crack Paint",1600,"Thin ember-orange lava cracks edged in black from the jaw up to the eye, a crimson glow at the eye.","hh_emberpaint"],
   ["gx_hh_devilliner","a_acc","Devil Point Liner",1600,"Black liner flicked into long points toward the temples, a crimson lower line and a small crimson diamond.","hh_devilliner"],
-  ["gx_hh_feathermask","a_acc","Gilded Feather Mask",1800,"A pearl-white satin eye mask with gold piping round the eyes and gold feather fans on the cheekbones.","hh_feathermask"],
+  ["gx_hh_feathermask","a_acc","Gilded Feather Mask",1800,"A champagne-gold satin eye mask with gold piping round the eyes and gold feather fans on the cheekbones.","hh_feathermask"],
   ["gx_hh_featherchoker","a_acc","Feather Drop Choker",1800,"A pearl-white satin band set with pearls, a gold feather pendant at the throat.","hh_featherchoker"],
   ["gx_hh_feathercollar","a_acc","Gold Feather Collar",2000,"A flat collar of overlapping polished gold feathers on the collarbones, a pearl at the centre.","hh_feathercollar"],
   ["gx_hh_shard","a_acc","Obsidian Shard Pendant",1800,"A heavy blackened-iron chain and a faceted obsidian shard with a glowing crimson core.","hh_shard"],

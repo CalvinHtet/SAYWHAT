@@ -321,7 +321,10 @@
     /* Bind one layer to the skeleton once. Weights come from geometry, so a new
        item needs no authoring: it just has to be painted on the rest pose. */
     bind(im, path, bodyId, view, slot, armsUp, skirt, coarse) {
-      const key = [path, bodyId, view, slot.id, armsUp ? "up" : "", skirt ? "skirt" : "", coarse ? "coarse" : ""].join("|");
+      // rig.json upperArmOnly: a short sleeve hanging past the elbow follows the upper arm alone, not the forearm.
+      const up = this.cfg.rig.upperArmOnly, file = String(path).split("/").pop();
+      if (slot.bones !== "*" && up && (up.arts || []).some((a) => file.startsWith(bodyId + "_" + a + "_"))) slot = { ...slot, upperOnly: true, bones: slot.bones.filter((b) => !/^fa[NF]$/.test(b)) };
+      const key = [path, bodyId, view, slot.id, slot.bones.length, armsUp ? "up" : "", skirt ? "skirt" : "", coarse ? "coarse" : ""].join("|");
       if (sharedBindings.has(key)) return sharedBindings.get(key);
       // A sheer piece (items.json "sheer", look.js layer.sheer): its see-through cells bind as solid cloth (bindLayer).
       const made = this.bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse, !!(sheerPaths && sheerPaths.has(path)));
@@ -358,7 +361,7 @@
       const one = shapes.length === 1 ? shapes[0].id : null;
       // A skirt is one piece: every point follows both thighs evenly, so mid-stride the hem swings between the legs instead
       // of splitting down the middle like culottes (QA on v_tulle, b58bf48). It is drawn with the hips, over both legs.
-      const parts = !skirt && new Set(shapes.map((sh) => this.limbOf[sh.id])).size > 1 ? await this.partMap(im, shapes, slot.id === "body" ? null : await this.bodyParts(bodyId, view)) : null;
+      const parts = !skirt && new Set(shapes.map((sh) => this.limbOf[sh.id])).size > 1 ? await this.partMap(im, shapes, slot.id === "body" ? null : await this.bodyParts(bodyId, view), slot.upperOnly ? slot.id + "+up" : slot.id) : null;
       // Distance through the art itself, so a shirt corner beside the forearm
       // only follows that arm if the shirt really reaches it. Loose pieces that
       // touch no bone fall back to straight-line distance.
@@ -510,7 +513,7 @@
       return made;
     }
 
-    async partMap(im, shapes, body) {
+    async partMap(im, shapes, body, slotId) {
       const [W, H] = this.cfg.rig.canvas, step = 6, w = Math.ceil(W / step), h = Math.ceil(H / step);
       const c = document.createElement("canvas");
       c.width = w; c.height = h;
@@ -562,6 +565,68 @@
       await pause();
       spread(() => true);
       await pause();
+      // A boxy top lies over the bare hanging arm, so the body map gives a thin strip of its side to the arm, and on a raised
+      // arm that strip hung off it in specks (QA e1995c71, gx_o_tee). Only for rig.json upperArmOnly tops (slotId "top+up"):
+      // arm art narrower than about 5 cells that joins the trunk goes to the trunk; the sleeve itself is far wider.
+      if (slotId === "top+up") {
+        const R = 2, N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+        const arms = new Set(shapes.map((sh) => this.limbOf[sh.id]).filter((l) => l !== 1));
+        const inArm = (i) => opaque[i] && arms.has(label[i]);
+        const core = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) core[i] = inArm(i) ? 1 : 0;
+        const grow = (keep) => {
+          const prev = core.slice();
+          for (let i = 0; i < w * h; i++) {
+            if (keep ? !prev[i] : prev[i] || !inArm(i)) continue;
+            const x = i % w, y = (i - x) / w;
+            let hit = false;
+            for (const [dx, dy] of N8) {
+              const nx = x + dx, ny = y + dy, n = ny * w + nx;
+              const same = nx >= 0 && ny >= 0 && nx < w && ny < h && prev[n] && label[n] === label[i];
+              if (keep ? !same : same) { hit = true; break; }
+            }
+            if (hit) core[i] = keep ? 0 : 1;
+          }
+        };
+        for (let k = 0; k < R; k++) grow(true);
+        for (let k = 0; k < R; k++) grow(false);
+        const queue = [];
+        for (let i = 0; i < w * h; i++) if (opaque[i] && label[i] === 1) queue.push(i);
+        for (let q = 0; q < queue.length; q++) {
+          const i = queue[q], x = i % w, y = (i - x) / w;
+          for (const [dx, dy] of N8) {
+            const nx = x + dx, ny = y + dy, n = ny * w + nx;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+            if (inArm(n) && !core[n]) { label[n] = 1; queue.push(n); }
+          }
+        }
+        await pause();
+      }
+      // A shoe is one solid piece on one foot. The body map gives the empty space past the bare near toe to the far foot, so
+      // the tip of the near shoe was labelled far and flew off between the feet in dance (QA e1995c71, most shoes; ROOMS
+      // traced it). Each separate blob of a shoe layer goes wholly to the limb most (85%+) of it already has.
+      if (slotId === "shoes" || slotId === "shoesOver") {
+        const seen = new Uint8Array(w * h), stack = new Int32Array(w * h);
+        for (let s0 = 0; s0 < w * h; s0++) {
+          if (!opaque[s0] || seen[s0]) continue;
+          const blob = [], count = {};
+          let top = 0;
+          stack[top++] = s0; seen[s0] = 1;
+          while (top) {
+            const i = stack[--top], x = i % w, y = (i - x) / w;
+            blob.push(i); count[label[i]] = (count[label[i]] || 0) + 1;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nx = x + dx, ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+              const n = ny * w + nx;
+              if (opaque[n] && !seen[n]) { seen[n] = 1; stack[top++] = n; }
+            }
+          }
+          // Two shoes drawn touching make one blob split about evenly: that one keeps its labels.
+          const main = +Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+          if (count[main] >= blob.length * 0.85) for (const i of blob) label[i] = main;
+        }
+      }
       // Where two limbs share solid art, like trouser legs joined at the seam, each also keeps
       // a thin strip of the other. Otherwise they part with a hole between them.
       const also = new Uint8Array(w * h);

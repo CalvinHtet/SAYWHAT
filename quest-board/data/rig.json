@@ -474,7 +474,7 @@
    },
    "body": {
     "sleeves": true,
-    "cap": 2
+    "cap": 9
    }
   },
   "arms": [
@@ -538,5 +538,15 @@
   "smk_ropecollar": "neckOver",
   "gd_lacecollar": "neckOver",
   "gd_silkbow": "neckOver"
+ },
+ "upperArmOnly": {
+  "_note": "QA e1995c71 (LEAD 12-13): short sleeves cut so wide they hang past the elbow in the stand pose. Their top layer follows the upper arms only (rig.js bind), so the lower half of the sleeve no longer follows the forearm and stretches into a long sleeve on a raised arm; a thin strip of the top's side over the bare arm goes to the trunk. Art names (items gar).",
+  "arts": [
+   "o_tee",
+   "kp_camp",
+   "km_camp",
+   "kp_sailor",
+   "oak_polo"
+  ]
  }
 }

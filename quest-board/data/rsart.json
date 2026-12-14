@@ -1947,6 +1947,38 @@
 "h": 280,
 "w": 136
 },
+"trx_gauntlet_amber": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_cobalt": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_crimson": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_gauntlet": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_mq": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_pearl": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_verdant": {
+"h": 280,
+"w": 126
+},
+"trx_gauntlet_violet": {
+"h": 280,
+"w": 126
+},
 "trx_mq": {
 "h": 280,
 "w": 137
