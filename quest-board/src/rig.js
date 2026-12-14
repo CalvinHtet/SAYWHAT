@@ -713,7 +713,7 @@
       }
       const ra = a.root || {}, rb = b.root || {};
       return {
-        view: a.view, flip: a.flip, ground: a.ground, swap: t < 0.5 ? a.swap : b.swap, painted: t < 0.5 ? a.painted : b.painted, seq: t < 0.5 ? a.seq : b.seq, armsUp: !!(a.armsUp || b.armsUp), coarse: !!(a.coarse && b.coarse), bones,
+        view: a.view, flip: a.flip, ground: a.ground, swap: t < 0.5 ? a.swap : b.swap, painted: t < 0.5 ? a.painted : b.painted, seq: t < 0.5 ? a.seq : b.seq, underHead: t < 0.5 ? a.underHead : b.underHead, armsUp: !!(a.armsUp || b.armsUp), coarse: !!(a.coarse && b.coarse), bones,
         root: { x: num(ra.x, rb.x, 0), y: num(ra.y, rb.y, 0), r: num(ra.r, rb.r, 0) },
       };
     }
@@ -733,7 +733,7 @@
         bones[id] = { r: at("r", 0), l: at("l", 1), w: at("w", 1) };
       }
       const root = (name) => field((k) => (k.root || {})[name], 0);
-      return { view: k1.view, flip: k1.flip, ground: k1.ground, swap: t < 0.5 ? k1.swap : k2.swap, painted: t < 0.5 ? k1.painted : k2.painted, seq: t < 0.5 ? k1.seq : k2.seq, armsUp: !!(k1.armsUp || k2.armsUp), coarse: !!(k1.coarse && k2.coarse), bones, root: { x: root("x"), y: root("y"), r: root("r") } };
+      return { view: k1.view, flip: k1.flip, ground: k1.ground, swap: t < 0.5 ? k1.swap : k2.swap, painted: t < 0.5 ? k1.painted : k2.painted, seq: t < 0.5 ? k1.seq : k2.seq, underHead: t < 0.5 ? k1.underHead : k2.underHead, armsUp: !!(k1.armsUp || k2.armsUp), coarse: !!(k1.coarse && k2.coarse), bones, root: { x: root("x"), y: root("y"), r: root("r") } };
     }
 
     /* Frame f of a clip. Clips are data in poses.json. A loop of three or more keys follows
@@ -866,6 +866,16 @@
         const at = rest.findIndex(([i, g]) => i === ti && g === lastGroup[ti]);
         rest.splice(at + 1, 0, ...moved);
         order.splice(0, order.length, ...rest);
+      }
+      // pose.underHead (data/poses.json): slots that stay under the head and hair even when the pose's own order puts their group
+      // after it. peaceBack draws the near-arm group after the head so the raised hand shows over long hair, and neckOver shares that
+      // group, so 22 neck pieces lay over her hair at the shoulder blades (QA 99c62534). Their entries move to just before the head.
+      if (pose.underHead && pose.underHead.length) {
+        const head = rig.drawOrder.findIndex((bs) => bs.indexOf("head") >= 0);
+        const under = ([i]) => pose.underHead.indexOf(slots[i].s.id) >= 0;
+        const moved = order.filter(under), rest = order.filter((e) => !under(e));
+        const at = rest.findIndex(([, g]) => g === head);
+        if (moved.length && at >= 0) { rest.splice(at, 0, ...moved); order.splice(0, order.length, ...rest); }
       }
       // An overTop bottom (look.js puts overalls and suspenders in pantsOver) would still draw its legs in the leg groups, before
       // the trunk group, so the top's hem would land on its thighs (QA, a199020). Its leg groups move to just after its own bib, and

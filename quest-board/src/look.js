@@ -68,7 +68,9 @@
       } else if (slot === "backAcc" && set.back) {
         // QA e17f9be2: from behind, wings belong on top of the back and the hair; their back view draws in the last slot
         layers.backAcc = { front: set.front };
-        layers.backAccTop = { back: set.back };
+        // ROOMS / QA 99c62534: a cape lies under long hair from behind, so it draws in backAccMid, just before the hair (rig.backUnderHair)
+        const under = global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.backUnderHair;
+        layers[under && (under.arts || []).includes(item.art) ? "backAccMid" : "backAccTop"] = { back: set.back };
       } else {
         layers[slot] = set;
       }

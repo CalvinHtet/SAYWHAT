@@ -407,6 +407,13 @@
    ]
   },
   {
+   "id": "backAccMid",
+   "bones": [
+    "spine"
+   ],
+   "group": 5
+  },
+  {
    "id": "hair",
    "bones": [
     "head"
@@ -547,6 +554,12 @@
    "km_camp",
    "kp_sailor",
    "oak_polo"
+  ]
+ },
+ "backUnderHair": {
+  "_note": "Back accessories that from behind lie UNDER long hair (capes), drawn in backAccMid just before the hair; wings and the rest stay in backAccTop, over it (QA e17f9be2). ROOMS / QA 99c62534 12-13: the cape drew over her hair from behind.",
+  "arts": [
+   "hh_cape"
   ]
  }
 }

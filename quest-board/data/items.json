@@ -2148,8 +2148,7 @@
   "slot": "neck"
  },
  "nc_tagchain": {
-  "slot": "neck",
-  "frontOnly": true
+  "slot": "neck"
  },
  "nc_pearls": {
   "slot": "neck"
