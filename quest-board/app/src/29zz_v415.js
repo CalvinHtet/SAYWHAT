@@ -8,7 +8,7 @@
      coins (lvCrate). Scratch cards and the save conversion come in the next part (V415.on stays false until then).
    - Not boxes: anything a crawl pays (windfalls, strongboxes, finds, Claim All stay in the Crawls tab, Cal 12-15), XP, relics, clothes.
    - The box: S.rbox = {v, n, list:[{id, src, t, c, d}]}; opening adds c to S.coins (not to S.earnedC again). Nothing expires. */
-var V415={on:false};
+var V415={on:true};/* on from v2.72 (QA PASS fdbd98a7, Cal 12-15 yes) */
 function rbState(){if(!S.rbox||typeof S.rbox!=="object"||!Array.isArray(S.rbox.list))S.rbox={v:1,n:0,list:[]};return S.rbox}
 function rbOn(){return !!(V415.on&&S&&S.created)}
 function rbAdd(src,t,c){c=Math.round(+c||0);if(c<=0)return null;var R=rbState(),b={id:"rb"+(++R.n)+"_"+Date.now().toString(36),src:src,t:t,c:c,d:typeof today==="function"?today():""};R.list.push(b);return b}

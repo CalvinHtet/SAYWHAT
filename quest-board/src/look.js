@@ -51,6 +51,16 @@
     // whose mouth opens or moves (the card's smile, cry, angry, shock, love, wink; the stretch's yawn) they floated over the teeth. Those
     // faces draw pierce_open (app/src/29zz_v400.js): the same piece for a brow or nose stud, nothing for one of these.
     if (layers.pierce && !PRC_MOUTH.has(c.pierce)) layers.pierce_open = layers.pierce;
+    // Cal 12-15 (option B, "I want it to follow the face"): each face that moves the mouth draws pierce_<face> (app/src/29zz_v400.js):
+    // <b>_prc_<id>_<face>_front.webp, the piece moved to the same place on that face's lip (baked by rigtest/lead/prc416, p7's two rings
+    // each with its own corner); a brow or nose piece, the septum ring (p3) and the nose chain (p12) stay where they are; without the
+    // file (p6 on cry, where the open mouth leaves no lip above it; p6, p8 and p11 on the yawn, QA b325a819: under the nose / on the jaw and collar) nothing is drawn.
+    if (layers.pierce) for (const f of ["smile", "cry", "angry", "shock", "love", "wink", "yawn"]) {
+      const art = `${b}_prc_${c.pierce}_${f}_front.webp`;
+      if (hasArt(art)) layers["pierce_" + f] = { front: art };
+      // QA b325a819 (MED, rule 20): the septum ring and the nose chain hang into or across the open mouths (smile, cry, angry; QA 071da98b: shock, love, wink too): hidden there, kept on idle, troubled and yawn
+      else if (!PRC_MOUTH.has(c.pierce) || ((c.pierce === "p3" || c.pierce === "p12") && !["smile", "cry", "angry", "shock", "love", "wink"].includes(f))) layers["pierce_" + f] = layers.pierce;
+    }
     // Earrings sit over the hair; a style whose hair covers the ear (creator hairStyles earHidden) hides them (QA 12-02).
     if (c.ear && !((data.hairStyles && data.hairStyles[b] || []).find((h) => h.id === c.hairStyle) || {}).earHidden) { const L1 = fb(`${b}_ear_${c.ear}`); if (L1) layers.ear = L1; }
     for (const [slot, id] of [["tatArm", c.tatArm], ["tatLeg", c.tatLeg]]) { if (!id) continue; const L2 = fb(`${b}_tat_${id}`); if (L2) layers[slot] = L2; }

@@ -14,7 +14,8 @@ function v415bRoll(){var o=scRoll(),B=o.map(scBase),m=B[0]===B[1]&&B[1]===B[2];
 function v415bBox(t){var r=v415bRoll();S.earnedC=(S.earnedC||0)+r.c;var b=rbAdd("sc",t,r.c);if(b&&r.g)b.g=r.g;return b}
 /* today's card */
 function v415bDaily(){var c=scState();if(c.done||scTasks()<SCNEED||!zxOpen("wheel"))return false;
-  if(c.out&&(c.pick||[]).length){scPay(c);return true}/* half scratched: paid as before */
+  if(c.out&&(c.pick||[]).length){var c0=S.coins;scPay(c);var got=S.coins-c0;/* half scratched: paid as before (QA fdbd98a7 NIT: with a line, so the coins do not just appear) */
+    try{setTimeout(function(){pop("+"+got.toLocaleString("en-US")+" coins: the scratch card you started")},900)}catch(e){}return true}
   var b=v415bBox("Daily card");c.done=1;c.rb=b?b.id:1;c.res="In a Reward Box";S.wheel=today();S.wheelRes=c.res;S.wheelAt=Date.now();
   try{setTimeout(function(){pop("+1 Reward Box: today’s card")},900)}catch(e){}return true}
 /* banked free cards */
@@ -76,10 +77,10 @@ var v415bMenu=v407Open;v407Open=function(b){var i=-1;V407ROWS.forEach(function(r
 /* the letter for saves that were there before the switch */
 var V415LETTER={id:"rbox415",from:"Cal",d:"",subj:"Reward Boxes",coins:0,body:'<ul class="wl">'
   +'<li>Surprise rewards now come as Reward Boxes: Daily Quest chests, streak chests, lucky finds, level chests and the daily card. The same coins are inside. Open them from the top of your Today card or the menu.</li>'
-  +'<li>Your saved scratch cards are Reward Boxes now, waiting for you.</li>'
+  +'<li>Your saved scratch cards are Reward Boxes now, waiting for you. A card you had started was paid out.</li>'
   +'<li>Streak freezes are now called Streak Shields. You keep every one.</li>'
   +'<li>Each level-up now gives +1 to a stat, the one furthest from its cap first. Training no longer gives stat points; the ones you have stay.</li>'
   +'<li>Crawl rewards stay in the Crawls tab, as before.</li></ul>'};
 INBOXGEN.push(function(){try{if(!rbOn())return [];var R=rbState();if(!R.conv)return [];var I=ibState(),join=I.at.welcome||today();return join<R.conv?[Object.assign({},V415LETTER,{d:R.conv})]:[]}catch(e){return []}});
-htabCss("qb-v415b-css",".rbwin .rbx{margin:2px 0 6px;font-weight:600;color:#f6dc8e}#v407menu [data-v407row=\"rb\"] .rbic{width:20px;height:20px;flex:none}");
+htabCss("qb-v415b-css","@media (max-width:360px){.rbrow b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rbrow{gap:10px;padding:10px}.rbrow .rbic{width:34px;height:34px}}"+".rbwin .rbx{margin:2px 0 6px;font-weight:600;color:#f6dc8e}#v407menu [data-v407row=\"rb\"] .rbic{width:20px;height:20px;flex:none}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV415b={tick:v415bTick,cap:v415bCap,words:v415bW,letter:V415LETTER};
