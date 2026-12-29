@@ -200,8 +200,13 @@ function lfRoomLight(C,uid,t,out){
     var gid=id("lh"+i);defs+='<radialGradient id="'+gid+'"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".55" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>';
     return '<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="'+(r*U*.95).toFixed(1)+'" ry="'+(r*U*.5).toFixed(1)+'" fill="url(#'+gid+')" opacity="'+k.toFixed(2)+'"/><circle cx="'+pz[0].toFixed(1)+'" cy="'+pz[1].toFixed(1)+'" r="'+(r*U*.45).toFixed(1)+'" fill="url(#'+gid+')" opacity="'+(k*.8).toFixed(2)+'"/>'}).join("")};
   if(L.mul!=="#ffffff"){
-    defs+='<mask id="'+id("am")+'" maskUnits="userSpaceOnUse" x="-4000" y="-3000" width="10000" height="8000"><rect x="-4000" y="-3000" width="10000" height="8000" fill="#fff"/>'+(L.dark>.12?hole(lights):"")+'</mask>';
-    amb='<g clip-path="url(#'+id("hx")+')" pointer-events="none" style="mix-blend-mode:multiply"><rect x="-4000" y="-3000" width="10000" height="8000" fill="'+(out?L.mul:lfMix(L.mul,"#a69fc4",L.dark*.62))+'" mask="url(#'+id("am")+')"/></g>';
+    /* 12-29 (Cal: "it is taking a long time to load the Loft tab"): the box was 10,000 x 8,000 with a mask the same size for every room,
+       and Safari paints a mask at its full size: about 450 ms of each redraw of a building. The box is now the outline it is cut to (hx),
+       and by day, when the mask had no lamp holes and was plain white, there is no mask. Same picture. */
+    var hb=hexIn.map(function(p){return p[0]}),hv=hexIn.map(function(p){return p[1]}),bx=Math.floor(Math.min.apply(0,hb))-4,by=Math.floor(Math.min.apply(0,hv))-4,
+      box='x="'+bx+'" y="'+by+'" width="'+(Math.ceil(Math.max.apply(0,hb))+4-bx)+'" height="'+(Math.ceil(Math.max.apply(0,hv))+4-by)+'"',holes=L.dark>.12?hole(lights):"";
+    if(holes)defs+='<mask id="'+id("am")+'" maskUnits="userSpaceOnUse" '+box+'><rect '+box+' fill="#fff"/>'+holes+'</mask>';
+    amb='<g clip-path="url(#'+id("hx")+')" pointer-events="none" style="mix-blend-mode:multiply"><rect '+box+' fill="'+(out?L.mul:lfMix(L.mul,"#a69fc4",L.dark*.62))+'"'+(holes?' mask="url(#'+id("am")+')"':'')+'/></g>';
   }
   /* lamp glows (screen) */
   if(L.dark>.1||L.golden>.2){lights.forEach(function(q,i){var p=lfP(q[0],q[1],q[2]||60),pf=lfP(q[0],q[1],0),r=q[4]||3,k=lfCl((q[5]||.6)*(.25+L.dark*1.05),0,1)*(q[3]==="none"?0:1);

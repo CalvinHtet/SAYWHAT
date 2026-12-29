@@ -16,7 +16,7 @@ var v85Av=v55Av;v55Av=function(){var h=v85Av.apply(this,arguments);
 /* keep the header's live picture once it is drawn */
 function v85Save(im){try{if(!im.isConnected||!/^blob:|^data:image\/(png|webp)/.test(im.currentSrc||im.src)||!im.naturalWidth||im.getAttribute("data-v85")==="1"&&!im.dataset.hy)return;
     var k=v85Key(im);if(k===V85SAVED)return;var w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,360/h),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);var d=c.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");
+    c.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);var d=c.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(d))d=c.toDataURL("image/png");
     if(d.length>400000)return;localStorage.setItem(V85K,JSON.stringify({k:k,d:d,t:Date.now()}));V85SAVED=k}catch(e){}}
 document.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.classList&&t.classList.contains("calp")&&t.closest&&t.closest(".strip .avbtn")&&t.dataset.hy)setTimeout(function(){v85Save(t)},400)},true);
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV185={get:v85Get,clear:function(){try{localStorage.removeItem(V85K)}catch(e){}V85SAVED=""}};

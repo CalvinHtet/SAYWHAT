@@ -14,7 +14,8 @@
 function v90Warm(){try{if(typeof IF_AC==="undefined")return;if(!IF_AC)IF_AC=new (window.AudioContext||window.webkitAudioContext)();
     if(!QBSND_NZ){var ac=IF_AC,n=Math.floor(ac.sampleRate*.25),d;QBSND_NZ=ac.createBuffer(1,n,ac.sampleRate);d=QBSND_NZ.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}}catch(e){}}
 /* a browser allows the audio system to start only after a tap: it is made at the first tap, while idle, before any purchase */
-(function(){var done=0;function go(){if(done)return;done=1;var f=function(){v90Warm()};if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1500});else setTimeout(f,300)}
+/* 12-29: not right after that tap, when it is usually a tab switch being drawn (the audio system takes up to 0.2 s to start): 2.5 s later */
+(function(){var done=0;function go(){if(done)return;done=1;setTimeout(function(){if(window.requestIdleCallback)requestIdleCallback(v90Warm,{timeout:1500});else v90Warm()},2500)}
   ["pointerdown","keydown"].forEach(function(t){document.addEventListener(t,go,{capture:true,once:true,passive:true})})})();
 var v90Snd=qbSnd;qbSnd=function(){var a=arguments,self=this;requestAnimationFrame(function(){setTimeout(function(){v90Snd.apply(self,a)},0)})};
 /* 3: a Shop page's other categories load in the background */
