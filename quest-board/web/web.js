@@ -123,6 +123,23 @@
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   var inApp = (function (ua) { var m = /(Instagram|FBAN|FBAV|FB_IAB|Messenger|Snapchat|musical_ly|TikTok|Bytedance|LinkedInApp|Line\/|KAKAOTALK|Twitter|Pinterest|GSA\/)/.exec(ua || "");
     if (!m) return ""; var n = m[1]; return /FBAN|FBAV|FB_IAB/.test(n) ? "Facebook" : /musical_ly|Bytedance/.test(n) ? "TikTok" : n === "GSA/" ? "the Google app" : n.replace(/\/$/, "").replace("App", ""); })(navigator.userAgent);
+  /* sign-in attempts on this device (localStorage "qb-sitry"): which way was tried last and when, and which way came back empty.
+     A home-screen app starts with redirect (it has no popups), a browser tab with the popup; a way that came back without a
+     signed-in player is skipped next time, so nobody is sent round the same failing loop twice. */
+  var SIK = "qb-sitry";
+  function siGet() { try { return JSON.parse(localStorage.getItem(SIK) || "{}") || {}; } catch (e) { return {}; } }
+  function siSet(o) { try { localStorage.setItem(SIK, JSON.stringify(o)); } catch (e) {} }
+  function siMethod() { var o = siGet(), first = standalone ? "redirect" : "popup", other = first === "redirect" ? "popup" : "redirect"; return o.bad === first ? other : first; }
+  function siMark(how) { var o = siGet(); o.m = how; o.t = Date.now(); siSet(o); }
+  function siBad(how) { var o = siGet(); o.bad = how; delete o.t; siSet(o); }
+  function siClear() { try { localStorage.removeItem(SIK); } catch (e) {} }
+  function siFail(m, e) {
+    var c = (e && e.code) || "error";
+    m.textContent = /web-storage-unsupported/.test(c) ? "This browser is blocking the storage sign-in needs (private browsing, or cookies turned off). Turn that off, or open the game in Safari or Chrome."
+      : /network-request-failed/.test(c) ? "No connection to Google. Check the internet and try again."
+      : /unauthorized-domain/.test(c) ? "Sign-in isn't set up for this web address. Open the game from its usual link."
+      : "Sign-in did not finish (" + c + "). Try again.";
+  }
   function signInScreen(msg) {
     var el = document.getElementById("qbsignin");
     if (!el) {
@@ -146,12 +163,21 @@
           try { navigator.clipboard.writeText(u).then(ok, function () { m.textContent = u; }); } catch (e) { m.textContent = u; }
         });
       } else el.querySelector("#qbsigninbtn").addEventListener("click", function () {
-        var p = new firebase.auth.GoogleAuthProvider(), a = firebase.auth();
-        el.querySelector("#qbsigninmsg").textContent = "";
-        /* a home-screen app has no popups: it signs in by leaving and coming back */
-        (standalone ? a.signInWithRedirect(p) : a.signInWithPopup(p)).catch(function (e) {
-          if (e && /popup/.test(e.code || "")) return a.signInWithRedirect(p);
-          el.querySelector("#qbsigninmsg").textContent = "Sign-in did not finish (" + ((e && e.code) || "error") + "). Try again.";
+        var p = new firebase.auth.GoogleAuthProvider(), a = firebase.auth(), m = el.querySelector("#qbsigninmsg");
+        p.setCustomParameters({ prompt: "select_account" });
+        m.textContent = "";
+        /* Cal 12-29: friends were sent round Google's sign-in again and again. Any popup error with "popup" in its code (also
+           popup-closed-by-user, which phones report even when the sign-in went through) sent the page straight to Google a second
+           time by redirect. Now only a blocked popup switches to redirect; and the method that came back empty on this device
+           last time is not tried first again (siTry). */
+        var how = siMethod();
+        siMark(how);
+        (how === "redirect" ? a.signInWithRedirect(p) : a.signInWithPopup(p)).then(function () { siClear(); }, function (e) {
+          var c = (e && e.code) || "error";
+          if (/popup-blocked|operation-not-supported/.test(c) && how !== "redirect") { siMark("redirect"); return a.signInWithRedirect(p).catch(function (e2) { siFail(m, e2); }); }
+          /* the window closed: if it signed in anyway the auth listener takes over in a moment, so wait before saying anything */
+          if (/popup-closed-by-user|cancelled-popup-request/.test(c)) { setTimeout(function () { if (!a.currentUser) { siBad(how); m.textContent = "The Google window closed before sign-in finished. Tap Sign in with Google to try again."; } }, 3500); return; }
+          siFail(m, e);
         });
       });
     }
@@ -160,8 +186,14 @@
   var signedIn = started.then(function () {
     return new Promise(function (done) {
       var a = firebase.auth();
-      a.getRedirectResult().catch(function (e) { signInScreen("Sign-in did not finish (" + ((e && e.code) || "error") + "). Try again."); });
+      /* back from a redirect: a result with no player (or an error) marks redirect as the way that fails on this device */
+      var tried = siGet(), fresh = tried.m === "redirect" && tried.t && Date.now() - tried.t < 10 * 60 * 1000;
+      a.getRedirectResult().then(function (r) {
+        if (r && r.user) { siClear(); return; }
+        if (fresh && !a.currentUser) { siBad("redirect"); signInScreen("That sign-in didn't come back to the game. Tap Sign in with Google again: it will open in a window this time."); }
+      }, function (e) { if (fresh) siBad("redirect"); signInScreen(); var m = document.getElementById("qbsigninmsg"); if (m) siFail(m, e); });
       a.onAuthStateChanged(function (u) {
+        if (u) siClear();
         /* fast start (app/src/30_app_b.js): if someone other than the last player on this phone signed in, the last player's Board stays
            hidden until this player's own save has loaded (QA on 9821a64: it showed for about 250 ms) */
         if (u) { try { var lu = localStorage.getItem("qb-lastuid"); if (lu && lu !== u.uid) { document.documentElement.classList.add("qb-switch"); localStorage.removeItem("qb-lastuid"); } } catch (e) {}

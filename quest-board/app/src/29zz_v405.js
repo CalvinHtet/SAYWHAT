@@ -6,7 +6,9 @@
      opens the first of its pair that is open; a pair with only one open opens that one; a pair with none open is left out.
    - Inside: a two-way switch under the page's top row flips between the pair (Outlet Mall | The Vault ...). The pages themselves, their
      items and prices do not change. Return goes to the Shop's front (29zz_v404.js). */
-var V405DOORS=[{id:"clothes",name:"Clothes",ks:["street","vault"]},{id:"looks",name:"Looks",ks:["stylist","parlor"]},{id:"extras",name:"Extras",ks:["pets","iface"]}];
+var V405DOORS=[{id:"clothes",name:"Clothes",ks:["street","vault"]},{id:"looks",name:"Looks",ks:["stylist","parlor"]},/* Cal 12-29: "I want the pet shop and the interface upgrades to be different initial tabs just like how we have clothes, and then tattoo
+   parlor, etc.": Extras splits into its own Pet Store and Interface doors (four doors, still one screen) */
+ {id:"pets",name:"Pet Store",ks:["pets"],sub:"Companions and pet clothes"},{id:"iface",name:"Interface",ks:["iface"],sub:"Themes, frames, titles and effects"}];
 var V405NAME={street:"Outlet Mall",vault:"The Vault",stylist:"Stylist",parlor:"Tattoo Parlor",pets:"Pet Store",iface:"Interface"};
 var V405OPEN={};
 /* QA 12-15 LOW: straight into a Shop page (a brand splash, a sale link) the front has not been drawn yet: work it out the same way */
@@ -20,7 +22,7 @@ var v405Home0=v59Home;v59Home=function(h){var out=v405Home0.apply(this,arguments
       var bang=ks.some(function(k){return !!old[k].querySelector(".qs-flnew")});
       var pics=ks.map(function(k){var st=old[k].getAttribute("style")||"";return '<span class="v405pic v405-'+k+'"'+(st?' style="'+st.replace(/"/g,"&quot;")+'"':'')+'></span>'}).join("");
       return '<button type="button" class="v405door v405-'+D.id+'" data-shub="'+ks[0]+'"><span class="v405pics n'+ks.length+'">'+pics+'</span>'
-        +'<span class="v405lab"><b>'+D.name+(bang?'<i class="qs-flnew" aria-label="New">!</i>':'')+'</b><span class="v405sub">'+ks.map(function(k){return V405NAME[k]}).join(" &middot; ")+'</span></span></button>'}).join("");
+        +'<span class="v405lab"><b>'+D.name+(bang?'<i class="qs-flnew" aria-label="New">!</i>':'')+'</b><span class="v405sub">'+(D.sub||ks.map(function(k){return V405NAME[k]}).join(" &middot; "))+'</span></span></button>'}).join("");
     grid.classList.add("v405grid");grid.innerHTML=html;out=d.innerHTML}catch(e){}return out};
 /* the switch inside a page */
 function v405Seg(){try{if(typeof SHUB==="undefined"||SHUB==="home")return "";var cur=SHUB==="street"&&typeof shubOf==="function"?shubOf():SHUB,D=v405Pair(cur);if(!D)return "";
@@ -30,7 +32,7 @@ var v405Shop0=shopHtml;shopHtml=function(){var h=v405Shop0.apply(this,arguments)
   try{var s=v405Seg();if(s){var d=document.createElement("div");d.innerHTML=h;var top=d.querySelector(".p2top")||d.querySelector(".v265top,.v300top,.v296top,.v287top,.v268top,header.qs-top"),q=d.querySelector(".qshop")||d.firstElementChild;
       if(top)top.insertAdjacentHTML("afterend",s);else if(q)q.insertAdjacentHTML("afterbegin",s);h=d.innerHTML}}catch(e){}return h};
 htabCss("qb-v405-css",".qshop.v264home .v405grid{display:flex!important;flex-direction:column;gap:12px;margin:0}"
-  +".v405door{position:relative;display:block;width:100%;height:clamp(150px,calc((100svh - 330px)/3),210px);padding:0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#141829;color:#fff;text-align:left;cursor:pointer}"
+  +".v405door{position:relative;display:block;width:100%;height:clamp(88px,calc((100svh - 330px)/4),190px);padding:0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#141829;color:#fff;text-align:left;cursor:pointer}"
   +".v405door:active{transform:scale(.99)}.v405door:focus-visible{outline:2px solid #7cf0ff;outline-offset:2px}"
   +".v405pics{position:absolute;inset:0;display:flex}.v405pic{flex:1;background:#141829 center/cover no-repeat}.v405pics.n2 .v405pic+.v405pic{border-left:2px solid rgba(10,12,22,.9)}"
   +".v405lab{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(180deg,rgba(8,10,20,0),rgba(8,10,20,.88) 55%)}"

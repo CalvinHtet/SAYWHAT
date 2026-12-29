@@ -41,7 +41,16 @@ function v411Bty(card,sec){if(!sec)return;var rr=sec.querySelector(".row .note")
     if(chips.length){var cr=document.createElement("div");cr.className="v411chips";chips.forEach(function(e){cr.appendChild(e)});left.appendChild(cr)}
     if(x)out.appendChild(x);out.appendChild(left);if(act)out.appendChild(act);wr.appendChild(out)});if(!wr.children.length)wr.remove();
   sec.remove()}
+/* Cal 12-15 later: "Change the board back to how it was organize before. It's too organized and compact now with no indication on the
+   categories": the Today card is off (the category lists with their headings and 29zz_v163's Priority list are back). Kept for a later yes. */
+var V411={board:false};
 function v411Board(){try{if(typeof view!=="undefined"&&view!=="board")return;var app=document.getElementById("app");if(!app)return;
+    /* Cal 12-15 after the revert: "change the exp gain and the 2x to the new board style as well": the category lists keep their
+       headings but their rows (and Completed's) get the Today card's row look: plain "40 EXP", the 2x under it, one-line names */
+    if(!V411.board){app.querySelectorAll("section.cluster,.donebox").forEach(v411Rows);
+      /* the bounty too: its own small card in the Today card's bounty look ("+120 EXP · 2,000 (coin) · Reroll") */
+      var bs=app.querySelector("section.bty");if(bs&&!bs.closest(".v411")){var bc=document.createElement("section");bc.className="card panel v411 v411btc";bs.parentNode.insertBefore(bc,bs);v411Bty(bc,bs)}
+      return}
     var cls=[].slice.call(app.querySelectorAll("section.cluster")).filter(function(c){return !c.closest(".donebox")});
     var dbox=app.querySelector(".donebox");if(dbox)v411Rows(dbox);
     /* QA 09ce65ae LOW: with every task done (or none yet) the card still draws (6 of 6, full bar, the bounty), after the green box */
@@ -92,5 +101,9 @@ htabCss("qb-v411-css",
   +".v411 .v411bt>button.btn{flex:0 0 auto;min-height:44px;padding:8px 14px}.v411 .v411bt .bq-x{position:absolute;top:2px;right:4px}.v411 .v411bt.on{padding-right:30px}"
   +".v411coin{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff1b8,#e8b33e 60%,#b07a1c);vertical-align:-2px}"
   +".v411xps{display:none!important}@media (max-width:370px){.v411{padding:14px 8px 12px}.q.v411r .qmain{padding:6px 4px 6px 6px;gap:6px}.q.v411r .tags{display:none!important}.q.v411r .v411xps{display:inline!important}.q.v411r .sub .v411xp.v411xps{display:inline-flex!important}.q.v411r .sub .v411xp{font-size:12px}.q.v411r .sub .v411mult{margin-left:4px;font-size:11px}.v411 .v411bt{flex-wrap:wrap}.v411 .v411bt>button.btn{flex:1 1 100%}}"
+  +".cluster .q.v411r{min-height:56px}.v411.v411btc{padding:4px 12px 12px}"
+  /* Cal 12-15: "make the category banners smaller and not take up such a big row" (was 62 px tall with 10 px padding) */
+  +"#app .cluster header.hasart{min-height:40px;padding:4px 10px;align-items:center;background-position:0 0,50% 40%}#app .cluster header.v94h.hasart .note{align-self:center}#app .cluster header.hasart .label{margin:0}"
+  +"#app .cluster header.v94h .qedit.v94{min-height:32px;padding:4px 12px}"
   +".strip .coinpill{background:transparent!important;border-color:transparent!important;box-shadow:none!important}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV411={run:v411Board,order:function(){return [].slice.call(document.querySelectorAll("#app .v411 .q .qmain[data-id]")).map(function(m){return m.dataset.id})}};

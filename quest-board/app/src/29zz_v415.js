@@ -24,7 +24,7 @@ var v415Modal=modal;modal=function(h){try{if(V415DQ&&typeof h==="string"&&/class
       var mi=/\+1 INT: [^<]*/.exec(h);if(mi){sp.int=Math.max(0,sp.int-1);var hc=econScaled(300);c+=hc;S.earnedC=(S.earnedC||0)+hc;h=h.replace(mi[0],"")}
       var mc=/<p class="dg-buff">\+([\d,]+) coins<\/p>/.exec(h);if(mc){c+=+mc[1].replace(/,/g,"");h=h.replace(mc[0],"")}
       S.coins=Math.max(0,S.coins-(c-(mi?econScaled(300):0)));rbAdd("dq",lab,c);try{persist()}catch(e){}
-      h=h.replace(/<h3>\+[\d,]+ coins<\/h3>/,'<h3 class="rbgot">+1 Reward Box</h3><p class="note">Open it from the Today card, whenever you like.</p>')}}catch(e){}
+      h=h.replace(/<h3>\+[\d,]+ coins<\/h3>/,'<h3 class="rbgot">+1 Reward Box</h3><p class="note">Open it from the top of your Board, whenever you like.</p>')}}catch(e){}
   return v415Modal.apply(this,arguments)};
 /* streak chests: the coins (XP x5) go in a box; the XP is paid at once as before */
 var v415Credit=creditStreak;creditStreak=function(){var had={};try{Object.keys(S.chests||{}).forEach(function(k){had[k]=1})}catch(e){}var r=v415Credit.apply(this,arguments);
@@ -57,14 +57,17 @@ function rbWin(open){var old=document.querySelector("#layer .rbm");if(old)old.re
     if(a==="next"){var f=rbState().list[0];if(f){var o2=rbOpen(f.id);if(o2)rbWin(o2)}return}
     if(a==="all"){var tot=0,n=0;rbState().list.slice().forEach(function(x){var o3=rbOpen(x.id);if(o3){tot+=o3.c;n++}});try{qbSnd("chest")}catch(x){}rbWin({c:tot,t:n+" boxes opened"})}})}
 /* the row at the top of the Today card while you hold any */
-function rbRow(){try{if(!rbOn())return;var R=rbState(),n=R.list.length,card=document.querySelector("#app .v411");if(!card||!n)return;if(card.querySelector(".rbrow"))return;
+function rbRow(){try{if(!rbOn())return;var R=rbState(),n=R.list.length,card=document.querySelector("#app .v411:not(.v411btc)");if(!n)return;
+    /* the Today card is off (Cal 12-15): the row gets its own small card above the first category */
+    if(!card){if(document.querySelector("#app .rbrow"))return;var app=document.getElementById("app"),at=app&&app.querySelector("section.cluster,section.allclear,section.bty");if(!at||(typeof view!=="undefined"&&view!=="board"))return;card=document.createElement("section");card.className="card panel v415rbc";at.parentNode.insertBefore(card,at)}
+    if(card.querySelector(".rbrow"))return;
     var r=document.createElement("button");r.type="button";r.className="rbrow";r.setAttribute("data-rb","win");
     var src=R.list.slice(-2).map(function(b){return b.t}).reverse().join(" and ");
     r.innerHTML=V415BOX+'<span class="rbtx"><b>'+n+' Reward Box'+(n>1?'es':'')+'</b><small>From '+esc(src)+(n>2?' and more':'')+'</small></span><span class="rbgo">Open ›<i class="nbang">!</i></span>';
     var l=card.querySelector(".v411list");card.insertBefore(r,l||null)}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('.rbrow[data-rb="win"]');if(!b)return;e.preventDefault();rbWin()},true);
 var v415Render=render;render=function(){var r=v415Render.apply(this,arguments);rbRow();return r};
-htabCss("qb-v415-css",".rbrow{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(241,207,114,.14),rgba(241,207,114,.04));border:1px solid rgba(241,207,114,.45);color:inherit;text-align:left;font:inherit;cursor:pointer;min-height:56px}"
+htabCss("qb-v415-css",".v415rbc{padding:8px 10px}.v415rbc .rbrow{margin:0}"+".rbrow{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(241,207,114,.14),rgba(241,207,114,.04));border:1px solid rgba(241,207,114,.45);color:inherit;text-align:left;font:inherit;cursor:pointer;min-height:56px}"
   +".rbrow .rbic{width:40px;height:40px;flex:none}.rbrow .rbtx{min-width:0;flex:1}.rbrow b{display:block;font:700 16px/1.2 system-ui,-apple-system,sans-serif;color:#f6dc8e}.rbrow small{display:block;font:500 12px/1.3 system-ui,-apple-system,sans-serif;color:#cdbf98;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
   +".rbrow .rbgo{position:relative;margin-left:auto;font:700 15px system-ui,-apple-system,sans-serif;color:#f1cf72;padding:10px 10px 10px 4px;white-space:nowrap}.rbrow .rbgo .nbang{position:absolute;right:-6px;top:-4px}"
   +".rbwin .rbi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);text-align:left}.rbwin .rbi .rbic{width:44px;height:44px;flex:none}.rbwin .rbi b{display:block;font-size:15px}.rbwin .rbi small{display:block;font-size:12px;opacity:.75;margin-top:2px}"
