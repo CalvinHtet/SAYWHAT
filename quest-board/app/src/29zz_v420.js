@@ -105,6 +105,8 @@ htabCss("qb-v420-css",".v420ed{display:flex;align-items:center;justify-content:s
   +".q.v411r .qpri small.v420pl{display:block!important;font-size:9px;letter-spacing:0;text-transform:none}"
   /* one coin number: the same face everywhere, the Shop's pages included */
   +".coinpill,.coinpill b,.qs-coin,.qs-coin b,.lfhud .coinlive,.lfhud .coinlive b,.qs-btn:has(>i.coin),.v411meta,.gbmain{font-family:\"DM Sans\",system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0}"
+  /* QA 12-29 LOW: the inbox's "Claim all" coin touched the dot and the number */
+  +"[data-v283=claim]>i.coin{margin:0 4px}"
   +".coinpill b,.qs-coin b,.lfhud .coinlive b{font-weight:700}.qs-btn:has(>i.coin){font-weight:700;font-size:15px}"
   +".qs-cd{font-size:12px!important;color:#fff!important;opacity:1!important;background:rgba(8,10,20,.72);padding:4px 9px;border-radius:10px;line-height:1.2;text-align:center;text-wrap:balance;text-shadow:none!important}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV420={cfg:V420,isNew:v420New,iface:v420Iface,coins:v420Coins,st:v420St};
