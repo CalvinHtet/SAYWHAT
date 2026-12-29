@@ -16,6 +16,9 @@ function v88Sync(){return document.documentElement.classList.contains("qb-sync")
 /* the tapped control, named by its data attributes so it can be found again after the screen is redrawn */
 function v88Sel(el){var s=el.tagName.toLowerCase();[].forEach.call(el.attributes,function(a){if(/^data-/.test(a.name)&&!/^data-(v88|hy|v85|v67k)/.test(a.name))s+='['+a.name+'="'+(window.CSS&&CSS.escape?CSS.escape(a.value):a.value.replace(/"/g,'\\"'))+'"]'});return s}
 function v88Mark(sel,on,el0){try{if(sel)[].forEach.call(document.querySelectorAll(sel),function(el){el.classList.toggle("v88q",on)});else if(el0)el0.classList.toggle("v88q",on)}catch(e){}}
+/* QA on 7dddf7d5 (MED): when the browser's own click came, stamped before this file can stop it; 29zz_v421.js presses a button that was
+   redrawn mid-press only when none did. Without this a task ticked while syncing was queued, then pressed again and taken off the queue. */
+var V421CL=-1e9;window.addEventListener("click",function(e){if(e.isTrusted)V421CL=performance.now()},true);
 window.addEventListener("click",function(e){if(!v88Sync())return;var t=e.target;if(!t||!t.closest)return;
   if(t.closest(V88LOOK))return;
   var el=t.closest("button,[data-act],label,[role=button]");if(!el)return;

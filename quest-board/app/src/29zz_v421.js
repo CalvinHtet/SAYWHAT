@@ -31,8 +31,7 @@ document.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"||
 /* the browser's own click for the same press, where one still comes */
 window.addEventListener("click",function(e){if(e.isTrusted&&e.detail!==0&&performance.now()-V421.at<450&&e.target&&e.target.closest&&e.target.closest(".nav")){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* ---- any other button replaced mid-press by an identical one ---- */
-var V421B=null,V421CL=-1e9;
-window.addEventListener("click",function(e){if(e.isTrusted)V421CL=performance.now()},true);
+var V421B=null;/* V421CL, the browser's last click, is stamped in 29zz_v188.js, ahead of the sync guard there */
 function v421Find(q){var el=document.elementFromPoint(q.x,q.y),b=el&&el.closest&&el.closest("button,[data-act]");return b&&!b.disabled&&v88Sel(b)===q.sel&&b.textContent===q.txt?b:null}
 function v421Lift(q,x,y){if(q.el.isConnected||!v421Near(q,x,y))return;var t=performance.now();
   setTimeout(function(){if(V421CL>=t-30)return;var b=v421Find(q);if(b){V421.saved++;b.click()}},90)}
