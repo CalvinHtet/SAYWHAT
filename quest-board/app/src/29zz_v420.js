@@ -64,9 +64,9 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
     pop("Priority on: it moves to the top. Tap again for !! or !!!")}catch(x){}},true);
 
 /* 7. Edit tasks on its own line */
-function v420Edit(){try{if(view!=="board")return;var b=document.querySelector("#app section.cluster > header .qedit.v94");if(!b)return;var c=b.closest("section.cluster");
+function v420Edit(){try{if(view!=="board")return;var b=document.querySelector("#app section.cluster > header .qedit.v94")||document.querySelector("#app .qhead .qedit");if(!b)return;var c=b.closest("section.cluster")||b.closest(".qhead");
     var n=(S.quests||[]).filter(function(q){return visQ(q)&&!S.done[q.id]}).length,d=document.createElement("div");d.className="v420ed";d.innerHTML='<span>Your tasks <b>'+n+'</b></span>';
-    b.classList.remove("v94");var h=c.querySelector("header");if(h)h.classList.remove("v94h");d.appendChild(b);c.parentNode.insertBefore(d,c)}catch(e){}}
+    b.classList.remove("v94");var h=c.querySelector("header");if(h)h.classList.remove("v94h");d.appendChild(b);c.parentNode.insertBefore(d,c);if(c.classList.contains("qhead"))c.remove()}catch(e){}}
 
 /* 5. one way to write coins, and 7 / 8 in the room windows */
 function v420Fmt(root){try{root.querySelectorAll("i.coin").forEach(function(i){var n=i.nextSibling;if(n&&n.nodeType===3&&!n.nodeValue.trim())n=n.nextSibling;if(!n)return;
@@ -83,7 +83,10 @@ function v420Watch(){var l=document.getElementById("layer");if(!l||l._v420)retur
 var v420Render=render;render=function(){var r=v420Render.apply(this,arguments);v420Watch();v420Edit();v420Rows();var a=document.getElementById("app");if(a){v420Fmt(a);v420Style(a)}return r};
 
 /* 6. the story: a new player who joins late in a month starts with the next one */
-var v420Ch=v74Ch;v74Ch=function(m){try{if(v416New()&&loaded){var j=ibState().at.welcome||today();if(m===j.slice(0,7)&&+j.slice(8,10)>V420.lateDay)return null}}catch(e){}return v420Ch.apply(this,arguments)};
+/* QA 6bd8f499 MED: a player who joined on v2.73 already has this month's chapter and its letter, so the rule is only for characters made on
+   this version or later (S.v416new holds the version they joined on; 100 is a local build) */
+function v420Join(){var n=+(S&&S.v416new)||0;return n>=2740||(n>0&&APPV<2000&&n===APPV)}
+var v420Ch=v74Ch;v74Ch=function(m){try{if(v420Join()&&loaded){var j=ibState().at.welcome||today();if(m===j.slice(0,7)&&+j.slice(8,10)>V420.lateDay)return null}}catch(e){}return v420Ch.apply(this,arguments)};
 
 /* 8. the login calendar's day 7, and the Stylist */
 var v420V92=v92Html;v92Html=function(){var h=v420V92.apply(this,arguments);try{var a=v92Coins(6),b=v92Coins(2);h=h.replace(a.toLocaleString()+"</b><em>+ "+b.toLocaleString("en-US")+" coins</em>",(a+b).toLocaleString("en-US")+"</b>")}catch(e){}return h};
@@ -96,9 +99,9 @@ function v420Style(root){try{if(view!=="shop"||SHUB!=="stylist")return;root.quer
 
 htabCss("qb-v420-css",".v420ed{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 8px;min-height:36px;font-weight:700;font-size:15px}.v420ed b{opacity:.65;font-weight:600;margin-left:4px}"
   +".v420ed .qedit{min-height:36px;padding:6px 14px;white-space:nowrap}"
-  +".v420c{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:14px;font-weight:600;color:#cdbf98;white-space:nowrap}.v420c .coin{width:10px;height:10px;flex:none;margin:0}.v420c.v411xps{display:none}.q.done .v420c{opacity:.6}"
+  +".v420c{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:14px;font-weight:600;color:#cdbf98;white-space:nowrap}.v420c .coin{width:10px;height:10px;flex:none;margin:0 0 0 1px}.v420c.v411xps{display:none}.q.done .v420c{opacity:.6}"
   +".q.v411r .tags{flex-basis:58px;width:58px}"
-  +"@media (max-width:370px){.v420c.v411xps{display:inline-flex;margin-left:5px;vertical-align:-1px}}"
+  +"@media (max-width:370px){.v420c.v411xps{display:inline-flex;margin:0 5px;vertical-align:-1px}.v420c.v411xps .coin{margin:0 1px 0 4px}}"
   +".q.v411r .qpri small.v420pl{display:block!important;font-size:9px;letter-spacing:0;text-transform:none}"
   /* one coin number: the same face everywhere, the Shop's pages included */
   +".coinpill,.coinpill b,.qs-coin,.qs-coin b,.lfhud .coinlive,.lfhud .coinlive b,.qs-btn:has(>i.coin),.v411meta,.gbmain{font-family:\"DM Sans\",system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0}"
