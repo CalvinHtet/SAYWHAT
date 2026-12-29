@@ -783,7 +783,7 @@ function areaIcon(k){
    hideout:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
    shop:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
    trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M9 20h6"/>',
-   hall:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+   /* Cal 12-29: Town was a shield; now two buildings */hall:'<path d="M3 21V9h7v12"/><path d="M10 21V4h10v17"/><path d="M2 21h20"/><path d="M14 8h2M14 12h2M14 16h2M6 13h1M6 17h1"/>',
    /* Cal 11-25: "The scratch card logo is still a wheel": a card with scratch strokes across it and the coin that scratches it (the area's key stays "wheel") */
    wheel:'<rect x="2.5" y="4" width="17" height="13" rx="2.5"/><path d="M6.5 13.5l5-6M10 14l5-6M13.5 14l2.5-3"/><circle cx="18" cy="17.5" r="3.5" fill="var(--bg,#0b0813)"/><circle cx="18" cy="17.5" r=".6" fill="currentColor"/>',
    train:'<path d="M7 12h10"/><rect x="3.5" y="7" width="3.5" height="10" rx="1"/><rect x="17" y="7" width="3.5" height="10" rx="1"/><path d="M2 10v4M22 10v4"/>',
@@ -816,7 +816,7 @@ function stockCard(n,i){
 }
 function stripHtml(){
   var rk=RANKS[rankIdx()], t=eqItem("title");
-  return '<div class="vline mono">'+pnVer(APPV)+' &middot; <span id="savest">'+saveLbl()+'</span></div><div class="strip"><div class="who"><button class="avbtn" data-act="char" aria-label="Your character">'+'<span class="calfull">'+calImg(lookOf(),"idle",86,"")+'</span>'+'</button><div><span class="brand">'+(ART.logo_board?'<img class="blogo" src="'+ART.logo_board+'" alt="">':'<i></i>')+esc((S.char&&S.char.name)||"Quest Board")+'</span>'+(t?'<div class="ttl"><span class="ttlx '+t[0]+'">'+esc(ifTitle(t))+'</span></div>':'')+'</div></div><span class="right"><span class="coinpill" aria-label="'+S.coins+' coins"><i class="coin"></i>'+S.coins+'</span>'+(typeof kdBtn==="function"?kdBtn():'')+(typeof ibBtn==="function"?ibBtn():'')+'<span class="rankpill">'+(ART["rank_"+rk.l]?'<img class="rkimg" src="'+ART["rank_"+rk.l]+'" alt="Rank '+rk.l+'">':'<b>'+rk.l+'</b>')+''+esc(tierName(S.gates.length))+'</span></span>'+'</div>';
+  return '<div class="vline mono">'+pnVer(APPV)+' &middot; <span id="savest">'+saveLbl()+'</span></div><div class="strip"><div class="who"><button class="avbtn" data-act="char" aria-label="Your character">'+'<span class="calfull">'+calImg(lookOf(),"idle",86,"")+'</span>'+'</button><div><span class="brand">'+(ART.logo_board?'<img class="blogo" src="'+ART.logo_board+'" alt="">':'<i></i>')+esc((S.char&&S.char.name)||"Quest Board")+'</span>'+(t?'<div class="ttl"><span class="ttlx '+t[0]+'">'+esc(ifTitle(t))+'</span></div>':'')+'</div></div><span class="right"><span class="coinpill" aria-label="'+S.coins+' coins"><i class="coin"></i>'+Math.floor(S.coins||0).toLocaleString("en-US")+'</span>'+(typeof kdBtn==="function"?kdBtn():'')+(typeof ibBtn==="function"?ibBtn():'')+'<span class="rankpill">'+(ART["rank_"+rk.l]?'<img class="rkimg" src="'+ART["rank_"+rk.l]+'" alt="Rank '+rk.l+'">':'<b>'+rk.l+'</b>')+''+esc(tierName(S.gates.length))+'</span></span>'+'</div>';
 }
 function nxLvl(){var lv=effLvl(),m=99;AREAS.forEach(function(a){if(lv<a[2]&&a[2]<m)m=a[2]});return m}
 /* QA 2026-11-09: below level 10 one area opens per day (29h_unlocks.js), so once today's is used a waiting area opens tomorrow,

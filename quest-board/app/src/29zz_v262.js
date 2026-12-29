@@ -17,7 +17,7 @@ try{QBINFO.meter=["Town meter",[V262METER]]}catch(e){}
 function v262Labels(root){try{root=root||document;
     [].forEach.call(root.querySelectorAll(".zx-back"),function(b){var t=b.closest(".v268top")?"Return":"Return to Board";if(b.textContent!==t)b.textContent=t});
     [].forEach.call(root.querySelectorAll(".shub-back"),function(b){if(b.textContent!=="Return")b.textContent="Return"});
-    [].forEach.call(root.querySelectorAll(".ibback"),function(b){if(b.textContent!=="Return to Inbox")b.textContent="Return to Inbox"})}catch(e){}}
+    [].forEach.call(root.querySelectorAll(".ibback"),function(b){if(b.textContent!=="\u2190 Back"){b.textContent="\u2190 Back";b.setAttribute("aria-label","Back to Inbox")}})}catch(e){}}
 var v262Render=render;render=function(){var r=v262Render.apply(this,arguments);v262Labels();return r};
 try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes&&ms[i].addedNodes.length){v262Labels();return}}}).observe(document.getElementById("layer")||document.body,{childList:true,subtree:true})}catch(e){}
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV262={labels:v262Labels,meter:V262METER};

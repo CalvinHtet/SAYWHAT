@@ -28,7 +28,7 @@ var v273Strip=stripHtml;stripHtml=function(){var h=v273Strip.apply(this,argument
 function v273Frac(){try{var L=effLvl(),a=cum(L),b=cum(L+1);if(!(b>a))return 1;return Math.max(0,Math.min(1,((+S.xp||0)-a)/(b-a)))}catch(e){return 0}}
 function v273Ring(){var f=v273Frac(),r=41.3,C=2*Math.PI*r;return '<svg class="v273xp" viewBox="0 0 100 100" aria-label="'+Math.round(f*100)+'% to the next level" role="img"><circle class="v273t" cx="50" cy="50" r="'+r+'"/><circle class="v273f" cx="50" cy="50" r="'+r+'" stroke-dasharray="'+(C*f).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 50 50)"/></svg>'}
 function v273Settings(){try{closeModals()}catch(e){}var kd=false;try{kd=typeof kdOn==="function"&&kdOn()}catch(e){}
-  var m=modal('<div class="card box2 v273set"><span class="label">Settings</span><h2 style="font-size:26px">Settings</h2><div class="v273list">'
+  var m=modal('<div class="card box2 v273set"><h2 style="font-size:26px">Settings</h2><div class="v273list">'
     +'<button type="button" class="btn ghost" data-v246="open">'+(typeof V246ICON!=="undefined"?V246ICON:"")+'<span>Give feedback</span></button>'
     +(kd?'<button type="button" class="btn ghost" data-kd="open"><b class="v273plus">+</b><span>Kind words for coins</span></button>':'')
     +'<button type="button" class="btn ghost" data-act="tourreplay"><span>Replay tutorial</span></button>'

@@ -22,7 +22,7 @@ try{TOURS.forEach(function(t){if(t.id!=="banner")return;t.steps=t.steps.map(func
     t.steps.forEach(function(st){var d=Object.getOwnPropertyDescriptor(st,"x");if(d&&!d.get&&typeof st.x==="string")st.x=st.x.replace(/your profile/g,"your player card")})})}catch(e){}
 /* 5. The Daily Quest tour (tourtest) waited for a Board card that moved into the sigil screen: it points at the sigil. */
 try{TOURS.forEach(function(t){if(t.id!=="dq")return;t.ready=function(){var on=false;try{on=!!dqHtml()}catch(e){}/* not on a calm first day (29zy_tour.js) */return on&&view==="board"&&!!tourVis(".v238sig")};
-    t.steps=[{sel:".v238sig",t:"New: the Daily Quest",x:"A goal for today, inside your sigil. Fill its bar with your tasks and a chest opens with a reward. It starts fresh every morning."},
+    t.steps=[{sel:".v238sig",t:"New: the Daily Quest",x:"A goal for today, inside your emblem. Fill its bar with your tasks and a chest opens with a reward. It starts fresh every morning."},
       {sel:".v238sig",t:"How it works",x:"Inside, tap the i on any card to read its rules. The screens keep just your numbers."}]})}catch(e){}
 /* 6. While the save syncs (sync158), the sigil, the cog and the preview's Exit open at once, like the other screens that change nothing. */
 try{V88LOOK+=',.v238sig,[data-v273="set"],[data-v270x],[data-v297],[data-v282tab]'}catch(e){}
@@ -32,7 +32,7 @@ try{(ROOMHELP.crawls.pts||[]).forEach(function(p){if(p[0]==="Mind the danger")p[
 /* 9. The freeze tip (v112) pointed at your card, which opens the player card; your freezes are on the sigil screen. */
 try{TOURS.forEach(function(t){if(t.id!=="freeze")return;var st=t.steps[0];if(!st)return;
     t.ready=function(){return view==="board"&&(S.freezes||0)>0&&!!tourVis(".v238sig")};
-    t.steps=[{sel:".v238sig",get t(){return st.t},get x(){return String(st.x).replace(/Tap your (card|level bar)[^.]*\./,"Tap your sigil to see how many you have.")}}]})}catch(e){}
+    t.steps=[{sel:".v238sig",get t(){return st.t},get x(){return String(st.x).replace(/Tap your (card|level bar)[^.]*\./,"Tap your emblem to see how many you have.")}}]})}catch(e){}
 /* QA (v2.30 sweep, rule 20): in the Closet the category chips stuck about 300 px down, over the cards: v81Stick (29zz_v257.js) left room
    for a sticky strip, but the Closet's strip does not stick. There they stick at the top, under the sell bar when it is showing. */
 var v304Stick=v81Stick;v81Stick=function(){var r=v304Stick.apply(this,arguments);try{var q=document.querySelector(".qshop.v280"),n=q&&q.querySelector(".v81cats");if(n){var top=6;

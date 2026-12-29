@@ -8,9 +8,9 @@
    - Taps go through it the whole time (pointer-events none); it sits above windows, under nothing, and respects the notch. */
 var V414=null,V414MS=2500;
 function v414Draw(){var g=V414;if(!g)return;var parts=[];
-  if(g.xp)parts.push('<span>+'+g.xp.toLocaleString("en-US")+'<small>EXP</small></span>');
+  if(g.xp)parts.push('<span>+'+g.xp.toLocaleString("en-US")+'<small>XP</small></span>');
   if(g.cn)parts.push('<span>+'+g.cn.toLocaleString("en-US")+'<i class="gbcoin" aria-label="coins"></i></span>');
-  g.el.innerHTML='<div class="gbmain">'+(parts.join('<span class="gbsep">&middot;</span>')||'<span>+0<small>EXP</small></span>')+'</div>'+(g.b.length?'<div class="gbsub">'+g.b.map(esc).join(" &middot; ")+'</div>':'')}
+  g.el.innerHTML='<div class="gbmain">'+(parts.join('<span class="gbsep">&middot;</span>')||'<span>+0<small>XP</small></span>')+'</div>'+(g.b.length?'<div class="gbsub">'+g.b.map(esc).join(" &middot; ")+'</div>':'')}
 qToast=function(xp,cn,roll,tags){
   try{var b=qtBonus(roll||1,tags||[]).slice(0,2);xp=Math.max(0,Math.round(+xp||0));cn=Math.max(0,Math.round(+cn||0));
     if(!xp&&!cn)return;/* QA e0698a77 NIT: nothing gained, no banner */
@@ -23,7 +23,7 @@ qToast=function(xp,cn,roll,tags){
     try{var H=document.documentElement;H.style.setProperty("--gbh",Math.ceil(me.el.getBoundingClientRect().height)+"px");H.classList.add("gbnon")}catch(e){}
     me.t1=setTimeout(function(){me.el.classList.remove("in");document.documentElement.classList.remove("gbnon")},V414MS+350);
     me.t2=setTimeout(function(){me.el.remove();if(V414===me)V414=null},V414MS+350+400);
-  }catch(e){try{pop("+"+xp+" EXP  +"+cn+" coins")}catch(x){}}};
+  }catch(e){try{pop("+"+xp+" XP  +"+cn+" coins")}catch(x){}}};
 htabCss("qb-v414-css",".gbn{position:fixed;left:0;right:0;top:0;z-index:9000;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 12px;"
   +"background:linear-gradient(180deg,rgba(12,14,28,.97),rgba(16,20,40,.94));border-bottom:1px solid #6b5a30;box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center;"
   +"transform:translateY(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.gbn.in{transform:none}"

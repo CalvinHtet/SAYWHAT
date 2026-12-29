@@ -5,7 +5,7 @@
      the level). It replaces the faint ring around the sigil (29zz_v273.js), so progress shows once.
    - The coin pill leaves the sigil column and sits under the profile banner on the left. */
 function v376Bar(){var L=1,f=0,left=0,g=null;try{L=effLvl();f=v273Frac();g=gated();left=Math.max(0,Math.ceil(cum(L+1)-(+S.xp||0)))}catch(e){}
-  var t=g!==null?"Level trial ready":(L>=MAXL?"Max level":left.toLocaleString()+" XP to Lvl "+(L+1));if(g!==null||L>=MAXL)f=1;
+  var t=g!==null?"Level trial ready":(L>=MAXL?"Max level":left.toLocaleString()+" XP to level "+(L+1));if(g!==null||L>=MAXL)f=1;
   return '<div class="v376xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(f*100)+'" aria-label="'+esc(t)+'"><i><b style="width:'+(f*100).toFixed(1)+'%"></b></i><small>'+esc(t)+'</small></div>'}
 var v376Strip=stripHtml;stripHtml=function(){var h=v376Strip.apply(this,arguments);
   try{if(h.indexOf("v245wrap")<0||h.indexOf("v376xp")>=0)return h;var d=document.createElement("div");d.innerHTML=h;var W=d.querySelector(".v245wrap");if(!W)return h;

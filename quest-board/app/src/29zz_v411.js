@@ -16,7 +16,7 @@
    Done on the drawn Board only: no task, bounty or category data changes. Mock 3's line "Finish all 5 for today's Daily Quest
    bonus" is not built: the Daily Quest is an XP goal, not every task. */
 var V411CL=null;function v411Cl(c){try{if(!V411CL){V411CL={};CLUSTERS.forEach(function(x,i){V411CL[x[0]]=i})}return c in V411CL?V411CL[c]:99}catch(e){return 99}}
-function v411Xp(c){var n=c.textContent.trim(),t=document.createElement("span");t.className="v411xp";t.innerHTML=esc(n)+'<small>EXP</small>';c.replaceWith(t)}
+function v411Xp(c){var n=c.textContent.trim(),t=document.createElement("span");t.className="v411xp";t.innerHTML=esc(n)+'<small>XP</small>';c.replaceWith(t)}
 function v411Rows(root){root.querySelectorAll(".q").forEach(function(r){if(r.classList.contains("v411r"))return;r.classList.add("v411r");
     r.querySelectorAll(".tags .chip.xp").forEach(v411Xp);
     r.querySelectorAll(".tags .chip.mult").forEach(function(c){var t=document.createElement("span");t.className="v411mult";t.textContent=c.textContent.trim();c.replaceWith(t)});
@@ -31,7 +31,7 @@ function v411Bty(card,sec){if(!sec)return;var rr=sec.querySelector(".row .note")
   [].slice.call(sec.querySelectorAll(".bty-card")).forEach(function(c){var row=c.querySelector(".bty-row"),out=document.createElement("div");out.className="v411bt "+c.className.replace(/\bbty-card\b/,"");
     var x=c.querySelector(".bq-x"),lab=c.querySelector(".label"),nm=c.querySelector("b"),meta=[],chips=[],act=null;
     if(row){[].slice.call(row.children).forEach(function(e){
-      if(e.matches(".chip.xp"))meta.push('<span>'+esc(e.textContent.replace(/\s*XP\s*$/,""))+' EXP</span>');
+      if(e.matches(".chip.xp"))meta.push('<span>'+esc(e.textContent.replace(/\s*XP\s*$/,""))+' XP</span>');
       else if(e.matches(".chip.coin2")){var n=(+e.textContent.replace(/[^\d]/g,"")||0).toLocaleString("en-US");meta.push('<span>'+n+' <i class="v411coin" aria-label="coins"></i></span>')}
       else if(e.matches('[data-act="bqroll"]')){e.className="v411link";if(/^Reroll$/.test(e.textContent.trim())&&/\d+ reroll/.test(rr))e.textContent="Reroll ("+rr.match(/\d+/)[0]+" left)";meta.push(e)}
       else if(!act&&e.matches("button.btn"))act=e;else if(e.matches(".chip"))chips.push(e);else meta.push(e)})}

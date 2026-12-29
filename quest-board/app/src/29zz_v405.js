@@ -6,9 +6,9 @@
      opens the first of its pair that is open; a pair with only one open opens that one; a pair with none open is left out.
    - Inside: a two-way switch under the page's top row flips between the pair (Outlet Mall | The Vault ...). The pages themselves, their
      items and prices do not change. Return goes to the Shop's front (29zz_v404.js). */
-var V405DOORS=[{id:"clothes",name:"Clothes",ks:["street","vault"]},{id:"looks",name:"Looks",ks:["stylist","parlor"]},/* Cal 12-29: "I want the pet shop and the interface upgrades to be different initial tabs just like how we have clothes, and then tattoo
+var V405DOORS=[{id:"clothes",name:"Clothes",ks:["street","vault"],sub:"This week&rsquo;s brands and mixed picks"},{id:"looks",name:"Looks",ks:["stylist","parlor"],sub:function(){return v405Open("parlor")?"Hair, eyes, makeup and tattoos":"Hair, eyes and makeup"}},/* Cal 12-29: "I want the pet shop and the interface upgrades to be different initial tabs just like how we have clothes, and then tattoo
    parlor, etc.": Extras splits into its own Pet Store and Interface doors (four doors, still one screen) */
- {id:"pets",name:"Pet Store",ks:["pets"],sub:"Companions and pet clothes"},{id:"iface",name:"Interface",ks:["iface"],sub:"Themes, frames, titles and effects"}];
+ {id:"pets",name:"Pet Store",ks:["pets"],sub:"Companions and pet clothes"},{id:"iface",name:"Interface",ks:["iface"],sub:function(){return sysHas()?"Banners, themes, frames and effects":"Banners for your player card"}}];
 var V405NAME={street:"Outlet Mall",vault:"The Vault",stylist:"Stylist",parlor:"Tattoo Parlor",pets:"Pet Store",iface:"Interface"};
 var V405OPEN={};
 /* QA 12-15 LOW: straight into a Shop page (a brand splash, a sale link) the front has not been drawn yet: work it out the same way */
@@ -18,11 +18,11 @@ var v405Home0=v59Home;v59Home=function(h){var out=v405Home0.apply(this,arguments
   try{var d=document.createElement("div");d.innerHTML=out;var grid=d.querySelector(".shub-grid");if(!grid)return out;var old={};
     [].forEach.call(grid.querySelectorAll(".shub-sq[data-shub]"),function(b){old[b.getAttribute("data-shub")]=b});
     var open={};Object.keys(old).forEach(function(k){open[k]=1});V405OPEN=open;
-    var html=V405DOORS.map(function(D){var ks=D.ks.filter(function(k){return old[k]});if(!ks.length)return "";
+    var html=V405DOORS.map(function(D){var ks=D.ks.filter(function(k){return old[k]});if(!ks.length||(D.id==="iface"&&!v420Iface()))return "";
       var bang=ks.some(function(k){return !!old[k].querySelector(".qs-flnew")});
       var pics=ks.map(function(k){var st=old[k].getAttribute("style")||"";return '<span class="v405pic v405-'+k+'"'+(st?' style="'+st.replace(/"/g,"&quot;")+'"':'')+'></span>'}).join("");
       return '<button type="button" class="v405door v405-'+D.id+'" data-shub="'+ks[0]+'"><span class="v405pics n'+ks.length+'">'+pics+'</span>'
-        +'<span class="v405lab"><b>'+D.name+(bang?'<i class="qs-flnew" aria-label="New">!</i>':'')+'</b><span class="v405sub">'+(D.sub||ks.map(function(k){return V405NAME[k]}).join(" &middot; "))+'</span></span></button>'}).join("");
+        +'<span class="v405lab"><b>'+D.name+(bang?'<i class="qs-flnew" aria-label="New">!</i>':'')+'</b><span class="v405sub">'+((typeof D.sub==="function"?D.sub():D.sub)||ks.map(function(k){return V405NAME[k]}).join(" &middot; "))+'</span></span></button>'}).join("");
     grid.classList.add("v405grid");grid.innerHTML=html;out=d.innerHTML}catch(e){}return out};
 /* the switch inside a page */
 function v405Seg(){try{if(typeof SHUB==="undefined"||SHUB==="home")return "";var cur=SHUB==="street"&&typeof shubOf==="function"?shubOf():SHUB,D=v405Pair(cur);if(!D)return "";

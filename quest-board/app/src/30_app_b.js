@@ -17,7 +17,7 @@ function baseHtml(){
   var hud='<div class="lfhud mono"><span class="coinlive" data-c="'+coinShown()+'"><i class="coin"></i>&nbsp;<b>'+coinShown().toLocaleString()+'</b></span>'/* Cal 11-25: "I just want to see the coins on the building page": no "+" or mailbox here (both are on the Board) */+'</div>'/* Cal 11-25: "Remove the n/hr" */+(function(){/* Cal, 2026-11-06: "it still says collect coins when I have nothing left to collect": the button offers only what
     today's share still pays (payRoom); coins past it wait in the rooms, shown as a quiet note, not a Collect button */
     var can=Math.min(tot,typeof payRoom==="function"?payRoom():tot);return can>=1?'<button class="btn lfcol" data-act="rall"><i class="coin"></i>&nbsp;Collect '+can+'</button>':tot>=1?'<span class="lfcol lfwait mono">'+tot+' waiting &middot; finish a quest</span>':''})();
-  if(LFBSEL!=null)hud+='<div class="lfbtop"><button class="btn ghost" data-act="bldout" aria-label="Back to the street">&larr; Street</button><b>'+esc(BLD[LFBSEL].name)+'</b></div>';/* Cal 11-25: the building's Goals live in the Board's one Goals button (29zz_v167.js), not here */
+  if(LFBSEL!=null)hud+='<div class="lfbtop"><button class="btn ghost" data-act="bldout" aria-label="Back to the street">&larr; Back</button><b>'+esc(BLD[LFBSEL].name)+'</b></div>';/* Cal 11-25: the building's Goals live in the Board's one Goals button (29zz_v167.js), not here */
   return lfHtml().replace('<div class="lfctl">',hud+'<div class="lfctl">');
 }
 var DROP=null;
@@ -365,7 +365,7 @@ function markActive(){
       var pc=pz?0:econScaled((typeof ECON!=="undefined"&&ECON.chestNone)||300);
       /* owned at once; before the Closet it waits "(saved for later)", as the Wheel's prize does (LEAD 11-11) */
       if(pz)S.owned[pz[0]]=true;else{S.coins+=pc;S.earnedC+=pc}persist();
-      var m=modal('<div class="card box2 adv"><span class="label">Weekly quest complete</span><h2>Weekly Warrior</h2><p class="note">4 proven workouts this week.'+(wb.mult>1?' Week '+(wwPrev()+1)+' in a row: x'+wb.mult+' coins.':'')+'</p><div class="reward reveal">+'+wb.xp+' XP</div><div class="reward reveal" style="animation-delay:.5s">+'+wb.coins+' coins</div>'+(pz?'<div class="reward reveal" style="animation-delay:1s">Prize: '+esc(pz[2])+(hasRoom("closet")?' (in your Closet)':' (saved for later)')+'</div>':'<div class="reward reveal" style="animation-delay:1s">Prize: +'+pc+' coins (you own every piece on offer)</div>')+'<button class="btn big" id="wwok">Claim</button></div>');
+      var m=modal('<div class="card box2 adv"><span class="label">Weekly quest complete</span><h2>Weekly Warrior</h2><p class="note">4 workouts this week.'+(wb.mult>1?' Week '+(wwPrev()+1)+' in a row: x'+wb.mult+' coins.':'')+'</p><div class="reward reveal">+'+wb.xp+' XP</div><div class="reward reveal" style="animation-delay:.5s">+'+wb.coins+' coins</div>'+(pz?'<div class="reward reveal" style="animation-delay:1s">Prize: '+esc(pz[2])+(hasRoom("closet")?' (in your Closet)':' (saved for later)')+'</div>':'<div class="reward reveal" style="animation-delay:1s">Prize: +'+pc+' coins (you own every piece on offer)</div>')+'<button class="btn big" id="wwok">Claim</button></div>');
       var b=m.querySelector("#wwok");b.onclick=function(){m.remove();grantXp(wb.xp,wb.coins,"fitness");burst(innerWidth/2,innerHeight/3,40)};
     },2200);
   }
@@ -377,7 +377,7 @@ function weekDots(){
 }
 function weekStrip(){
   var n=weekCount(),paid=S.weekPaid&&S.weekPaid[wkKey()],wb=weekBonus();
-  return '<section class="card wstrip" data-act="nav" data-v="train"><div><span class="label">Weekly Warrior</span><div class="note">'+(paid?'Claimed this week. Training sessions still pay XP.':n+'/4 proven workouts. Pays +'+wb.xp+' XP, +'+wb.coins+' coins and a prize')+'</div><div class="note wwmul">'+esc(wwLine(paid))+'</div></div>'+weekDots()+'</section>';
+  return '<section class="card wstrip" data-act="nav" data-v="train"><div><span class="label">Weekly Warrior</span><div class="note">'+(paid?'Claimed this week. Training sessions still pay XP.':n+' of 4 workouts this week. Pays +'+wb.xp+' XP, +'+wb.coins+' coins and a prize')+'</div><div class="note wwmul">'+esc(wwLine(paid))+'</div></div>'+weekDots()+'</section>';
 }
 function exSuggest(id){if(EX[id]&&EX[id][5])return cexSuggest(id);
   var E=EX[id],lg=((S.gymlog&&S.gymlog[id])||[]).filter(function(x){return !E[4]||x.w>0}),last=lg[lg.length-1];
@@ -524,7 +524,7 @@ function cexHtml(){var ps=cexPlans();
 function trainHtml(){cexSync();
   var n=weekCount(),paid=S.weekPaid&&S.weekPaid[wkKey()],wb=weekBonus();
   var h='<section class="card panel trhead"><div class="row" style="justify-content:space-between"><h3 class="label lbi">Training'+qbI("train")+'</h3><span class="chip '+(paid?"":"xp")+'">'+(paid?"Weekly bonus claimed":n+"/4 this week")+'</span></div>'+weekDots()
-   +(paid?'':'<p class="note">4 proven workouts: <b style="color:var(--gold)">+'+wb.xp+' XP, +'+wb.coins+' coins</b></p>')+'<p class="note">'+esc(wwLine(paid))+'</p></section>';/* QA (c7051f3): the next-week multiplier stays on the card *//* Cal 2026-11-16: the rules are behind the (i) */
+   +(paid?'':'<p class="note">4 workouts this week: <b style="color:var(--gold)">+'+wb.xp+' XP, +'+wb.coins+' coins</b></p>')+'<p class="note">'+esc(wwLine(paid))+'</p></section>';/* QA (c7051f3): the next-week multiplier stays on the card *//* Cal 2026-11-16: the rules are behind the (i) */
   if(!S.wk||!wkList().length){
     /* Cal, 2026-11-09: "Remove the scheduled today workout border. I might do different things on different days" */
     /* Cal: "If people don't have access to the gym, they can collapse the gym workout plans and add their own" */
@@ -1160,7 +1160,7 @@ function mults(q,o){
 function payXp(q,r){r.hx=Math.max(1,Math.round(q.xp*r.m));r.xp=Math.ceil(r.hx*r.vb);r.cx=Math.max(1,Math.round(q.xp*(r.cm||1)));return r}
 
 var SAVEOK=0,SAVEERR="";function saveLbl(){/* the fast start: the device copy is on screen and the online save is on its way (QA: "this device only" read as not saving) */if(!loaded&&typeof FAST!=="undefined"&&FAST)return "syncing…";if(saveMode!=="cloud")return "this device only"+(window.__qbBootErr?" ("+String(window.__qbBootErr).replace(/[<>]/g,"").slice(0,80)+")":"");if(SAVEERR)return "NOT SAVING ("+SAVEERR+")";if(!SAVEOK)return "cloud save";var d=new Date(SAVEOK);return "saved "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")}
-var DOC="player/state", ownerView=false, APPV=2730, saveMode="local", newerSeen=false, saveWarned=false;
+var DOC="player/state", ownerView=false, APPV=2740, saveMode="local", newerSeen=false, saveWarned=false;
 async function checkInbox(){
   if(!db||!ownerView||!loaded)return;
   try{var sn=await db.doc("inbox/owner").get();if(!sn.exists)return;var it=(sn.data().items)||[],n=0;if(!S.inbox||typeof S.inbox!=="object")S.inbox={};
