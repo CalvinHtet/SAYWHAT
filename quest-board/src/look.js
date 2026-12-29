@@ -68,6 +68,7 @@
     // Cal 11-25 (QA's accessory sweep): data/rig.json slotMap draws a few pieces in another slot than their items.json one
     // (headphones over the arms, wings behind the body, wide sunglasses under the hair).
     const SMAP = (global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.slotMap) || {};
+    const MOH = global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.maskOverHair;
     for (let [slot, item] of Object.entries(c.equipped || {})) {
       if (item && SMAP[item.art] && typeof SMAP[item.art] === "string") slot = SMAP[item.art];
       const set = item.frontOnly ? frontOnly(b, item.art) : views(b, item.art);
@@ -81,6 +82,10 @@
         // ROOMS / QA 99c62534: a cape lies under long hair from behind, so it draws in backAccMid, just before the hair (rig.backUnderHair)
         const under = global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.backUnderHair;
         layers[under && (under.arts || []).includes(item.art) ? "backAccMid" : "backAccTop"] = { back: set.back };
+      } else if (slot === "mask" && set.back && MOH && MOH.arts.includes(item.art) && !(MOH.notHair || []).includes(b + "_" + c.hairStyle)) {
+        // QA clothes batch 3 / ROOMS 12-29: a tied band goes round the outside of the hair, so from behind it draws over it (slot maskBack); the front stays under the fringe
+        layers.mask = { front: set.front };
+        layers.maskBack = { back: set.back };
       } else {
         layers[slot] = set;
       }
@@ -102,7 +107,7 @@
     // A helmet that covers the whole face (SAYMØRE's Halo Mask, data/rig.json faceCover) hides glasses and face pieces, which
     // would otherwise draw on top of it; pieces in keepAsleep stay on in the sleeping pose (Cal: the SAYMØRE figure stays masked).
     const R = (global.QBDATA && global.QBDATA.rig) || {}, hatArt = c.equipped && c.equipped.hat && c.equipped.hat.art;
-    if (hatArt && (R.faceCover || []).indexOf(hatArt) >= 0) { delete layers.glasses; delete layers.glassesUnder; delete layers.mask; }
+    if (hatArt && (R.faceCover || []).indexOf(hatArt) >= 0) { delete layers.glasses; delete layers.glassesUnder; delete layers.mask; delete layers.maskBack; }
     if (hatArt && layers.hat && (R.keepAsleep || []).indexOf(hatArt) >= 0) layers.hat.keepAsleep = true;
     // A revealing top (items.json "bare", ROOMS dff4465; Cal 11-18: "lingerie, a sexy crop top ... seductive and revealing") is worn
     // over the bare base: her base has a painted grey tank that would show under it; <b>_base_bare_* paints that tank as skin (shorts
@@ -163,6 +168,12 @@
     if (c.equipped && c.equipped.pants && c.equipped.pants.wide && layers.shoesOver) {
       layers.shoes = layers.shoesOver;
       delete layers.shoesOver;
+    }
+    // Tights, fishnets and stirrup leggings reach the foot, so the shoe goes over them (rig.json legwear; QA clothes batch 2, 12-29).
+    const pantsArt = c.equipped && c.equipped.pants && c.equipped.pants.art;
+    if (pantsArt && layers.shoes && ((R.legwear || {}).arts || []).includes(pantsArt)) {
+      layers.shoesOver = layers.shoes;
+      delete layers.shoes;
     }
     return lift ? { body: b, skin, layers, lift } : { body: b, skin, layers };
   }

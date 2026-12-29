@@ -426,6 +426,12 @@
    ]
   },
   {
+   "id": "maskBack",
+   "bones": [
+    "head"
+   ]
+  },
+  {
    "id": "ear",
    "bones": [
     "head"
@@ -554,7 +560,53 @@
    "km_camp",
    "kp_sailor",
    "oak_polo",
-   "oc_tee"
+   "oc_tee",
+   "rl_pittee"
+  ]
+ },
+ "sleeveSeam": {
+  "_note": "QA clothes batch 1 (LEAD 12-29): on these bodies a top's sleeve is split from its trunk along the garment's drawn seam (rig.js partMap); not the arts in skip (body_art), whose print the split smears. line = cost of crossing a drawn line, arm/trunk = how much of each bone's radius is certain, clear/far = how many arm radii from an arm cloth over / off the bare trunk is trunk; not within `beside` radii of the arm down to `under` radii below the wrist, where the drawn seam decides (the far arm lies partly under the trunk's cloth, so it claims less of it: armFar, forearmFar, clearFar, besideFar). web/webOut = mesh steps the fold behind that seam may stretch with the hand by the body / out or up; webInset = px inside the seam its cloth is taken from; rim = px inside the bare trunk's edge where the far arm's seam still decides.",
+  "bodies": [
+   "m",
+   "f"
+  ],
+  "skip": [],
+  "line": 40,
+  "arm": 0.35,
+  "armFar": 0.1,
+  "forearm": 1,
+  "forearmFar": 0.35,
+  "trunk": 0.7,
+  "clear": 1.9,
+  "clearFar": 0.5,
+  "far": 2.6,
+  "beside": 3.4,
+  "besideFar": 2.4,
+  "rim": 12,
+  "under": 2.5,
+  "web": 10,
+  "webOut": 2.5,
+  "webInset": 8
+ },
+ "legwear": {
+  "_note": "QA clothes batch 2 (LEAD 12-29): bottoms painted down to the foot; look.js draws the shoe over them. Art names (items gar).",
+  "arts": [
+   "v_fishnet",
+   "smk_shorts",
+   "sv_leggings"
+  ]
+ },
+ "maskOverHair": {
+  "_note": "Masks tied round the outside of the hair: from behind their band and knot draw over it, in the maskBack slot (QA clothes batch 3 / ROOMS 12-29). Art names. Not with the styles in notHair (body_style): that hair covers the side of the face too, and the mask floated on it.",
+  "arts": [
+   "o_spray",
+   "smk_resp",
+   "smk_ventmask"
+  ],
+  "notHair": [
+   "f_h1",
+   "f_h2",
+   "f_h4"
   ]
  },
  "backUnderHair": {

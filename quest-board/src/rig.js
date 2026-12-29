@@ -76,6 +76,8 @@
 
   // Work that doesn't depend on a canvas is shared, so a second rig never repeats it.
   const sharedImages = new Map(), sharedBindings = new Map(), sharedBodyParts = new Map();
+  // Tops found to have no sleeves (render, below): rig.sleeveSeam has nothing to split on them, and split anyway a strap rode up with the arm.
+  const noSleeve = new Set();
   const sheerPaths = new Set();/* art paths of sheer pieces (items.json "sheer"): bound as solid cloth, see bindLayer */
 
   /* Walk outward from a bone through opaque cells only. */
@@ -202,6 +204,65 @@
       return p;
     }
 
+    /* rig.sleeveSeam: is this top split along its own seam on this body? Every top on the listed bodies but the ones in skip. */
+    seamTop(path, bodyId) {
+      const c = this.cfg.rig.sleeveSeam, file = String(path).split("/").pop();
+      return !!(c && (c.bodies || []).includes(bodyId) && !noSleeve.has(path) && !(c.skip || []).some((a) => file.startsWith(a + "_")));
+    }
+
+    /* The bare arm's cells (and the bare torso's shoulder caps, which ride the arms too) that lie under a top's sleeve at rest. Both follow the same arm, so the sleeve hides them in every
+       pose; drawn, they only peeked out along its seam and folds. Kept per top on the arm mesh. */
+    underSleeve(arms, top, topPath, jn, torso) {
+      const kept = arms.under || (arms.under = new Map());
+      if (kept.has(topPath)) return kept.get(topPath);
+      const hid = new Set(), P = top.parts, [W, H] = this.cfg.rig.canvas;
+      const covered = (t) => {
+        const upper = t.every((v) => !v.b0.startsWith("fa")), hand = t.some((v) => v.b0.startsWith("hn") || (v.b1.startsWith("hn") && v.w > 0.1));
+        // The bare trunk's cells that bend with an arm even a little (its sides and armpits): pulled out by a raised arm, they showed as
+        // shreds of tank or skin beside the top.
+        const side = torso && t.some((v) => /^(ua|fa)/.test(v.b0) || (/^(ua|fa)/.test(v.b1) && v.w > 0));
+        if (!side && (hand || !t.some((v) => /^(ua|fa)/.test(v.b0)))) return false;
+        const xs = t.map((v) => v.u * W / 6), ys = t.map((v) => v.v * H / 6);
+        const x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)) - 1, y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys)) - 1;
+        let all = 0, on = 0, sleeve = 0;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          if (x < 0 || y < 0 || x >= P.w || y >= P.h) continue;
+          all++;
+          if (!P.solid[y * P.w + x]) continue;
+          on++;
+          if (P.label[y * P.w + x] !== 1) sleeve++;
+        }
+        // The forearm hides only under its own sleeve, so a hand or wrist resting over a coat's hem keeps showing. The upper arm hides
+        // under any cloth when the sleeve is long; under a short one only the shoulder does: the tee's trunk also covers the inner
+        // side of the resting arm, and hiding that bit a piece out of the raised arm (QA 12-29).
+        if (side) return all > 0 && on >= all * 0.5;
+        if (!upper) {
+          if (all > 0 && sleeve >= all * 0.75) return true;
+          // inside a long sleeve the inner elbow also lies against the trunk's cloth: hidden down to where the sleeve ends
+          const z = t[0].b0.slice(-1), e = jn["elbow" + z], w = jn["wrist" + z];
+          if (!(reach[z] > 0) || !e || !w) return false;
+          const L = (w[0] - e[0]) ** 2 + (w[1] - e[1]) ** 2, far = Math.max(...t.map((v) => ((v.u * W - e[0]) * (w[0] - e[0]) + (v.v * H - e[1]) * (w[1] - e[1])) / L));
+          return all > 0 && on >= all * 0.5 && far <= reach[z];
+        }
+        const cap = t.every((v) => Math.min(...["shoulderN", "shoulderF"].filter((j) => jn[j]).map((j) => Math.hypot(v.u * W - jn[j][0], v.v * H - jn[j][1]))) < 110);
+        return all > 0 && (long || cap) && on >= all * 0.5;
+      };
+      // How far down each forearm its own sleeve reaches (0 the elbow, 1 the wrist); a sleeve past the elbow is a long one.
+      const reach = { N: 0, F: 0 };
+      if (P) for (const z of ["N", "F"]) {
+        const e = jn["elbow" + z], w = jn["wrist" + z];
+        if (!e || !w) continue;
+        for (let k = 0.05; k <= 1.001; k += 0.05) {
+          const l = P.label[Math.round((e[1] + (w[1] - e[1]) * k) / 6) * P.w + Math.round((e[0] + (w[0] - e[0]) * k) / 6)];
+          if (l && l !== 1) reach[z] = k;
+        }
+      }
+      const long = Math.max(reach.N, reach.F) > 0.2;
+      if (P) for (const tris of [...arms.groups, ...arms.seams.flat().map((z) => z[1])]) for (const t of tris) if (covered(t)) hid.add(t);
+      kept.set(topPath, hid);
+      return hid;
+    }
+
     /* How much of the bare arms (look.js skinArms) a top covers at rest, 0..1, from both pictures' alpha at a small size; cached
        per pair. A sleeved top bends its sleeves with weights the rigid arms layer does not share, so under one the skin would peek
        out along the sleeve's edge and through its folds (LEAD's hoodie check); there the single full base is used instead. */
@@ -286,13 +347,13 @@
           gl.activeTexture(gl.TEXTURE1);
           gl.bindTexture(gl.TEXTURE_2D, partTex);
           gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, parts.w, parts.h, 0, gl.RG, gl.UNSIGNED_BYTE, parts.pixels);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, parts.pw, parts.ph, 0, gl.RG, gl.UNSIGNED_BYTE, parts.pixels);
           for (const n of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, n, gl.NEAREST);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           gl.activeTexture(gl.TEXTURE0);
         }
-        return { tex, partTex, groups: bound.groups, seams: bound.seams };
+        return { tex, partTex, groups: bound.groups, seams: bound.seams, parts };
       })();
       this.meshes.set(key, made);
       return made;
@@ -323,8 +384,10 @@
     bind(im, path, bodyId, view, slot, armsUp, skirt, coarse) {
       // rig.json upperArmOnly: a short sleeve hanging past the elbow follows the upper arm alone, not the forearm.
       const up = this.cfg.rig.upperArmOnly, file = String(path).split("/").pop();
-      if (slot.bones !== "*" && up && (up.arts || []).some((a) => file.startsWith(bodyId + "_" + a + "_"))) slot = { ...slot, upperOnly: true, bones: slot.bones.filter((b) => !/^fa[NF]$/.test(b)) };
-      const key = [path, bodyId, view, slot.id, slot.bones.length, armsUp ? "up" : "", skirt ? "skirt" : "", coarse ? "coarse" : ""].join("|");
+      if (slot.id === "top" && this.seamTop(path, bodyId)) slot = { ...slot, seam: true };
+      else if (slot.id === "top" && slot.bones !== "*" && noSleeve.has(path)) slot = { ...slot, trunkOnly: true }; // an edge lying over the resting arm rode away with it, in specks
+      else if (slot.bones !== "*" && up && (up.arts || []).some((a) => file.startsWith(bodyId + "_" + a + "_"))) slot = { ...slot, upperOnly: true, bones: slot.bones.filter((b) => !/^fa[NF]$/.test(b)) };
+      const key = [path, bodyId, view, slot.id, slot.bones.length, armsUp ? "up" : "", skirt ? "skirt" : "", coarse ? "coarse" : "", slot.seam ? "seam" : slot.trunkOnly ? "trunk" : ""].join("|");
       if (sharedBindings.has(key)) return sharedBindings.get(key);
       // A sheer piece (items.json "sheer", look.js layer.sheer): its see-through cells bind as solid cloth (bindLayer).
       const made = this.bindLayer(im, bodyId, view, slot, armsUp, skirt, coarse, !!(sheerPaths && sheerPaths.has(path)));
@@ -361,7 +424,7 @@
       const one = shapes.length === 1 ? shapes[0].id : null;
       // A skirt is one piece: every point follows both thighs evenly, so mid-stride the hem swings between the legs instead
       // of splitting down the middle like culottes (QA on v_tulle, b58bf48). It is drawn with the hips, over both legs.
-      const parts = !skirt && new Set(shapes.map((sh) => this.limbOf[sh.id])).size > 1 ? await this.partMap(im, shapes, slot.id === "body" ? null : await this.bodyParts(bodyId, view), slot.upperOnly ? slot.id + "+up" : slot.id) : null;
+      const parts = !skirt && new Set(shapes.map((sh) => this.limbOf[sh.id])).size > 1 ? await this.partMap(im, shapes, slot.id === "body" ? null : await this.bodyParts(bodyId, view), slot.seam ? slot.id + "+seam" : slot.trunkOnly ? slot.id + "+trunk" : slot.upperOnly ? slot.id + "+up" : slot.id, bodyId, view) : null;
       // Distance through the art itself, so a shirt corner beside the forearm
       // only follows that arm if the shirt really reaches it. Loose pieces that
       // touch no bone fall back to straight-line distance.
@@ -376,6 +439,10 @@
       // px over the shoulder joints a cell of trunk art follows the trunk only, below `armsAbove` a cell of sleeve follows
       // its arm only, and any piece below the first line stretched past `cap` cells is left out (it is the armpit). Otherwise, with an arm overhead, the side of a shirt
       // is dragged up with it and smears from the armpit to the hip.
+      // rig.sleeveSeam (partMap): a top split along its own seam bends each piece, a sleeve or the trunk, by that piece's own bones only
+      // (pieceVertex below), in every pose. Cells shared between the two tore the sleeves of a raised arm, and an open front's hanging
+      // panel followed the arm (QA clothes batch 1, 12-29).
+      const seamed = !!parts && !!(slot.seam || slot.trunkOnly);
       const ap = armsUp && rig.armpit && rig.armpit.slots[slot.id] ? { ...rig.armpit, ...rig.armpit.slots[slot.id] } : null;
       const armLimbs = new Set(ap ? ap.arms.map((id) => this.limbOf[id]) : []);
       const shoulderY = ap ? Math.max(...ap.joints.map((j) => bv.joints[j][1])) : Infinity;
@@ -413,10 +480,31 @@
         }
         if (other !== best) {
           // Shoulders move far, so they get a wide band: fabric stretches there instead of tearing.
-          const band = Math.max(rig.bones[best].blend || rig.blend, rig.bones[other].blend || rig.blend);
+          // Not the elbow: with the shoulder's band the whole forearm was still part upper arm when the wrist took over, and that jump
+          // cut a notch out of the bent arm (every bare or short-sleeved arm in the dance, QA 12-29).
+          const elbow = this.limbOf[best] !== 1 && this.limbOf[best] === this.limbOf[other];
+          const band = elbow ? rig.blend : Math.max(rig.bones[best].blend || rig.blend, rig.bones[other].blend || rig.blend);
           w = 0.5 * smooth(1 - (otherD - bestD) / band);
         }
         return (verts[k] = { x, y, u: x / W, v: y / H, b0: best, b1: other, w });
+      };
+
+      // The same point as part of one limb (seamed tops): weighed between that limb's bones alone, by plain distance, so neighbouring
+      // cells always agree and nothing tears or drags across the seam.
+      const pieceVerts = new Map();
+      const pieceVertex = (cx, cy, limb) => {
+        const k = (cy * (cols + 1) + cx) * 16 + limb;
+        if (pieceVerts.has(k)) return pieceVerts.get(k);
+        const x = cx * step, y = cy * step;
+        let best = null, bestD = Infinity, other = null, otherD = Infinity;
+        for (const sh of shapes) {
+          if (this.limbOf[sh.id] !== limb) continue;
+          const d = segDist(x, y, sh.a, sh.b) - sh.r;
+          if (d < bestD) { other = best; otherD = bestD; best = sh.id; bestD = d; } else if (d < otherD) { other = sh.id; otherD = d; }
+        }
+        const v = { x, y, u: x / W, v: y / H, b0: best, b1: other || best, w: other ? 0.5 * smooth(1 - (otherD - bestD) / rig.blend) : 0 };
+        pieceVerts.set(k, v);
+        return v;
       };
 
       // Bones that bend together: a joint, or a limb where it meets any part of the trunk.
@@ -433,6 +521,7 @@
         }
         return false;
       };
+      const web = (rig.sleeveSeam && rig.sleeveSeam.web) || 0;
       const seams = rig.drawOrder.map(() => new Map());
       const follow = (v, bone) => ({ ...v, b0: bone, b1: bone, w: 0 });
       const closest = (limb, x, y) => {
@@ -454,6 +543,35 @@
           // cells count as solid cloth.
           const loose = !sheer && alpha[(cy * cols + cx) * 4 + 3] < 230 ? 1 : 0;
           const mx = (cx + 0.5) * step, my = (cy + 0.5) * step;
+          if (seamed) {
+            // One texel more than the cell, and no speck too small: every pixel belongs to a piece that is drawn (cut to its own pixels).
+            for (const limb of parts.limbsIn(cx * step - 6, cy * step - 6, step + 12, 0)) {
+              const seam = seams[slot.group != null ? slot.group : groupOf[closest(limb, mx, my)]];
+              if (!seam.has(limb)) seam.set(limb, []);
+              for (const tri of tris) { const t = tri.map(([dx, dy]) => pieceVertex(cx + dx, cy + dy, limb)); t.loose = 0; seam.get(limb).push(t); }
+            }
+            // The fold between a sleeve and the trunk: along their seam the same cells once more, each corner with the piece it lies on,
+            // drawn behind both. With the hands on the hips the two part a little and the background showed there in ragged holes
+            // (QA 12-29, both stretches). How far it may stretch is up to the pose (webReach, render).
+            if (web && slot.seam && loose === 0) {
+              const near = parts.limbsIn(cx * step - 6, cy * step - 6, step + 12, 0), arm = near.find((limb) => limb !== 1);
+              if (arm && near.includes(1)) {
+                const seq = rig.drawSequence[view], ga = groupOf[closest(arm, mx, my)], gt = groupOf[closest(1, mx, my)];
+                const g = slot.group != null ? slot.group : seq.indexOf(ga) < seq.indexOf(gt) ? ga : gt;
+                // It shows the body's cloth from just inside the seam (webInset px): the seam's own drawn line smeared into dark streaks.
+                const mid = shapes.find((sh) => sh.id === "spine"), dir = mid && (mid.a[0] + mid.b[0]) / 2 < mx ? -1 : 1;
+                let ux = mx;
+                for (let i = 0; i < 24 && parts.at(ux, my) !== 1; i++) ux += dir * 2;
+                ux += dir * rig.sleeveSeam.webInset;
+                for (const tri of tris) {
+                  const t = tri.map(([dx, dy]) => ({ ...pieceVertex(cx + dx, cy + dy, parts.at((cx + dx) * step, (cy + dy) * step) === 1 ? 1 : arm), u: ux / W }));
+                  t.loose = 0; t.web = closest(arm, mx, my).slice(-1);
+                  groups[g].push(t);
+                }
+              }
+            }
+            continue;
+          }
           const here = parts ? parts.limbsIn(cx * step, cy * step, step).map((limb) => [limb, closest(limb, mx, my)]) : [];
           for (const tri of tris) {
             const corners = tri.map(([dx, dy]) => vertex(cx + dx, cy + dy));
@@ -513,7 +631,24 @@
       return made;
     }
 
-    async partMap(im, shapes, body, slotId) {
+    // The bare trunk's alpha (basetorso art) at partMap's step, kept per body and view; null when there is no such picture.
+    torsoAlpha(bodyId, view, w, h) {
+      const file = `${bodyId}_basetorso_${view}.webp`, key = "torsoAlpha|" + file;
+      if (sharedImages.has(key)) return sharedImages.get(key);
+      const made = !this.hasArt(file) ? Promise.resolve(null) : this.image(file).then((im) => {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0, w, h);
+        const d = g.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) o[i] = d[i * 4 + 3];
+        return o;
+      }, () => null);
+      sharedImages.set(key, made);
+      return made;
+    }
+
+    async partMap(im, shapes, body, slotId, bodyId, view) {
       const [W, H] = this.cfg.rig.canvas, step = 6, w = Math.ceil(W / step), h = Math.ceil(H / step);
       const c = document.createElement("canvas");
       c.width = w; c.height = h;
@@ -565,9 +700,173 @@
       await pause();
       spread(() => true);
       await pause();
+      // rig.sleeveSeam (QA clothes batch 1, 12-29): a long sleeve is much wider than the bare arm it takes its limb from, so half of it
+      // stayed with the trunk and a raised arm tore it lengthwise. Here the split follows the garment's own drawn seam: labels grow
+      // from the middle of each arm and of the trunk, and crossing a drawn line (a jump in brightness) costs far more than cloth.
+      // Limbs grown through the art from certain pixels (seed), where crossing a drawn line costs `line` times more than plain colour:
+      // the split between two pieces then settles on the outline drawn between them.
+      const growFrom = async (line, seed) => {
+        const n = w * h, lum = new Float32Array(n), cost = new Float32Array(n), dist = new Float32Array(n).fill(Infinity), own = new Uint8Array(n);
+        for (let i = 0; i < n; i++) lum[i] = opaque[i] ? (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) : -1;
+        for (let i = 0; i < n; i++) {
+          if (!opaque[i]) continue;
+          const x = i % w;
+          let lo = lum[i], hi = lum[i];
+          for (const j of [x ? i - 1 : i, x < w - 1 ? i + 1 : i, i >= w ? i - w : i, i < n - w ? i + w : i]) if (lum[j] >= 0) { if (lum[j] < lo) lo = lum[j]; if (lum[j] > hi) hi = lum[j]; }
+          // Contrast is measured against the cloth's own brightness, so a black hoodie's faint seam counts like a white shirt's.
+          cost[i] = 1 + line * Math.min(1, (hi - lo) / (hi + 24) * 2);
+        }
+        // A bucket queue: distances rounded down to whole steps are close enough at this grain.
+        const buckets = [];
+        const add = (i, d, limb) => { if (d < dist[i]) { dist[i] = d; own[i] = limb; (buckets[d | 0] || (buckets[d | 0] = [])).push(i); } };
+        await seed(add);
+        for (let d = 0; d < buckets.length; d++) {
+          const b = buckets[d];
+          if (!b) continue;
+          for (let q = 0; q < b.length; q++) {
+            const i = b[q], x = i % w;
+            if ((dist[i] | 0) !== d) continue;
+            if (x) { const j = i - 1; if (opaque[j]) add(j, dist[i] + cost[j], own[i]); }
+            if (x < w - 1) { const j = i + 1; if (opaque[j]) add(j, dist[i] + cost[j], own[i]); }
+            if (i >= w) { const j = i - w; if (opaque[j]) add(j, dist[i] + cost[j], own[i]); }
+            if (i < n - w) { const j = i + w; if (opaque[j]) add(j, dist[i] + cost[j], own[i]); }
+          }
+        }
+        return own;
+      };
+      const seamCfg = this.cfg.rig.sleeveSeam;
+      let backing = null, backTa = null, fine = false;
+      const apart = new Uint8Array(w * h);
+      if (seamCfg && slotId === "top+seam") {
+        const n = w * h, own = await growFrom(seamCfg.line, async (add) => {
+          backTa = await this.torsoAlpha(bodyId, view, w, h);
+          const ta = backTa;
+        // The hanging panel of an open front is cloth no trunk bone reaches: art over the bare trunk and clear of both arms, or far
+        // from them anywhere, is trunk.
+        const mid = shapes.map((s) => ({ s, limb: this.limbOf[s.id], reach: s.r * (this.limbOf[s.id] === 1 ? seamCfg.trunk : s.id === "faN" ? seamCfg.forearm : s.id === "faF" ? seamCfg.forearmFar : s.id === "uaF" ? seamCfg.armFar : seamCfg.arm) }));
+        const trunk = mid.filter((m) => m.limb === 1), midX = trunk.reduce((q, m) => q + (m.s.a[0] + m.s.b[0]) / 2, 0) / (trunk.length || 1);
+        // Below the hem of a cropped top (rows where nothing of it lies over the middle of the bare trunk) all of it is sleeve: a puffed
+        // sleeve with no line drawn down its inside lost that half to the trunk, and it hung at the hip (hh_cloudknit, her).
+        const below = new Uint8Array(h);
+        if (ta) for (let y = 0; y < h; y++) {
+          let x0 = -1, x1 = -1;
+          for (let x = 0; x < w; x++) if (ta[y * w + x] > 128) { if (x0 < 0) x0 = x; x1 = x; }
+          if (x1 - x0 < 8) continue;
+          const pad = (x1 - x0) * 0.2;
+          let cloth = 0;
+          for (let x = Math.ceil(x0 + pad); x <= x1 - pad; x++) cloth += opaque[y * w + x];
+          if (!cloth && y * step > trunk.reduce((q, m) => q + (m.s.a[1] + m.s.b[1]) / 2, 0) / (trunk.length || 1)) below[y] = 1;
+        }
+        for (let i = 0; i < n; i++) {
+          if (!opaque[i]) continue;
+          const x = (i % w) * step, y = Math.floor(i / w) * step;
+          let arm = Infinity, by = null;
+          for (const m of mid) {
+            const d = segDist(x, y, m.s.a, m.s.b);
+            if (m.limb !== 1 && d / m.s.r < arm) { arm = d / m.s.r; by = m.s; }
+            if (d < m.reach && !(m.limb === 1 && below[(y / step) | 0])) add(i, 0, m.limb);
+          }
+          if (by && below[(y / step) | 0]) { add(i, 0, this.limbOf[by.id]); continue; }
+          // The far edge of a puffed sleeve, on the arm's outer side, is the sleeve's however far out it is: called trunk, it stayed
+          // behind as a sliver when the arm moved (her puffer and doublet from behind).
+          if (by && y < Math.max(by.a[1], by.b[1])) {
+            const t = Math.max(0, Math.min(1, (y - by.a[1]) / (by.b[1] - by.a[1] || 1))), ax = by.a[0] + (by.b[0] - by.a[0]) * t;
+            if ((x - ax) * (ax - midX) > 0) continue;
+          }
+          // Beside the arm, down to the cuff, distance says little: a wide sleeve's lower inner corner is far from the arm and can lie over
+          // the bare trunk's edge. Called trunk, it stayed at the hip as a knob of cuff while the arm was up (QA on h_blouson, h_rugby,
+          // nc_hoodie, nc_puffer; sm_jersey's orange cuff). There the drawn seam alone decides.
+          // (The far arm: only outside the bare trunk or within `rim` px of its edge. Deeper in lie pockets and lapels, which went up with it.)
+          const farBy = by && /F$/.test(by.id), out = farBy ? Math.sign((by.a[0] + by.b[0]) / 2 - midX) * Math.round(seamCfg.rim / step) : 0;
+          const deep = farBy && ((ta && ta[i] > 128 && ta[i + out] > 128) || (by.id === "uaF" && y < (by.a[1] + by.b[1]) / 2));
+          if (by && arm < ((!farBy ? seamCfg.beside : deep ? 0 : seamCfg.besideFar) || 0) && y < Math.max(by.a[1], by.b[1]) + by.r * seamCfg.under) continue;
+          if (arm > (ta && ta[i] > 128 ? (farBy ? seamCfg.clearFar : seamCfg.clear) : seamCfg.far)) add(i, 0, 1);
+        }
+        await pause();
+        });
+        const ta = backTa;
+        for (let i = 0; i < n; i++) if (own[i]) label[i] = own[i]; else if (!opaque[i]) label[i] = 0;
+        // The grown split is a little rough: smooth each arm's edge (majority of the 5 x 5 texels around), twice.
+        for (let pass = 0; pass < 2; pass++) {
+          const prev = label.slice();
+          for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+            const i = y * w + x;
+            if (!opaque[i]) continue;
+            let same = 0, all = 0, other = 0;
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+              const j = i + dy * w + dx;
+              if (!opaque[j]) continue;
+              all++;
+              if (prev[j] === prev[i]) same++; else other = prev[j];
+            }
+            if (same * 2 < all) label[i] = other;
+          }
+        }
+        // A thin hook of trunk beside a sleeve, off the bare trunk, is the inner edge of its cuff: it stuck out at the hip with the arm up
+        // (o_wind, gd_velvethoodie, nc_robe). Thin: no block of 2 * R + 1 texels fits in it. Reached from the sleeve only, so a coat's own tips stay.
+        if (ta) {
+          const R = 3, core = new Uint8Array(n), keep = new Uint8Array(n), queue = [];
+          for (let y = R; y < h - R; y++) for (let x = R; x < w - R; x++) {
+            let all = 1;
+            for (let dy = -R; dy <= R && all; dy++) for (let dx = -R; dx <= R; dx++) { const j = (y + dy) * w + x + dx; if (!opaque[j] || label[j] !== 1) { all = 0; break; } }
+            core[y * w + x] = all;
+          }
+          for (let y = R; y < h - R; y++) for (let x = R; x < w - R; x++) if (core[y * w + x]) for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) keep[(y + dy) * w + x + dx] = 1;
+          for (let i = 0; i < n; i++) if (opaque[i] && label[i] > 1) queue.push(i);
+          for (let q = 0; q < queue.length; q++) {
+            const i = queue[q], x = i % w;
+            for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+              if (j < 0 || j >= n || !opaque[j] || label[j] !== 1 || keep[j] || ta[j] > 8) continue;
+              label[j] = label[i]; queue.push(j);
+            }
+          }
+        }
+        // A scrap of trunk cut off from the rest (a ragged cuff's outer point) goes to the sleeve it touches: left as trunk it hung in the
+        // air by the hip while the arm was up (QA on sl_scraphood, him). A panel of an open front is far bigger than a twentieth of the trunk.
+        {
+          const seen = new Uint8Array(n), stack = [], bits = [];
+          for (let i0 = 0; i0 < n; i0++) {
+            if (seen[i0] || !opaque[i0] || label[i0] !== 1) continue;
+            const bit = [], by = {};
+            stack.push(i0); seen[i0] = 1;
+            while (stack.length) {
+              const i = stack.pop(), x = i % w;
+              bit.push(i);
+              for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+                if (j < 0 || j >= n || !opaque[j]) continue;
+                if (label[j] !== 1) by[label[j]] = (by[label[j]] || 0) + 1;
+                else if (!seen[j]) { seen[j] = 1; stack.push(j); }
+              }
+            }
+            bits.push([bit, by]);
+          }
+          const most = Math.max(0, ...bits.map((b) => b[0].length));
+          for (const [bit, by] of bits) {
+            const to = Object.keys(by).sort((q, z) => by[z] - by[q])[0];
+            if (to && bit.length < most / 20) for (const i of bit) label[i] = +to;
+          }
+        }
+        fine = true;
+        // Cloth behind the lifted sleeve: where sleeve art lies over the bare trunk, the trunk keeps a copy of it (also, below), or
+        // the trunk's skin shows in the gap the sleeve leaves.
+        {
+          if (ta) {
+            backing = new Uint8Array(n);
+            const R = 2;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+              if (ta[y * w + x] <= 8) continue;
+              for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h) backing[ny * w + nx] = 1; }
+            }
+          }
+        }
+        spread(() => true);
+        await pause();
+      }
       // A boxy top lies over the bare hanging arm, so the body map gives a thin strip of its side to the arm, and on a raised
       // arm that strip hung off it in specks (QA e1995c71, gx_o_tee). Only for rig.json upperArmOnly tops (slotId "top+up"):
       // arm art narrower than about 5 cells that joins the trunk goes to the trunk; the sleeve itself is far wider.
+      // A top without sleeves is all trunk (bind, above).
+      if (slotId === "top+trunk") for (let i = 0; i < w * h; i++) if (opaque[i]) label[i] = 1;
       if (slotId === "top+up") {
         const R = 2, N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
         const arms = new Set(shapes.map((sh) => this.limbOf[sh.id]).filter((l) => l !== 1));
@@ -606,7 +905,7 @@
       // the tip of the near shoe was labelled far and flew off between the feet in dance (QA e1995c71, most shoes; ROOMS
       // traced it). Each separate blob of a shoe layer goes wholly to the limb most (85%+) of it already has.
       if (slotId === "shoes" || slotId === "shoesOver") {
-        const seen = new Uint8Array(w * h), stack = new Int32Array(w * h);
+        const seen = new Uint8Array(w * h), stack = new Int32Array(w * h), touching = [];
         for (let s0 = 0; s0 < w * h; s0++) {
           if (!opaque[s0] || seen[s0]) continue;
           const blob = [], count = {};
@@ -622,18 +921,94 @@
               if (opaque[n] && !seen[n]) { seen[n] = 1; stack[top++] = n; }
             }
           }
-          // Two shoes drawn touching make one blob split about evenly: that one keeps its labels.
           const main = +Object.keys(count).sort((a, b) => count[b] - count[a])[0];
-          if (count[main] >= blob.length * 0.85) for (const i of blob) label[i] = main;
+          if (count[main] >= blob.length * 0.85) for (const i of blob) label[i] = main; else touching.push(blob);
         }
+        // Two shoes drawn touching make one blob, and the body map can cut it in the wrong place (the tip of gx_km_sandal's near shoe
+        // on her went with the far foot, QA 12-29). Try a few splits and keep, for each blob, the one with the shortest cut, where
+        // cutting along a drawn line counts a quarter of cutting through plain shoe.
+        if (touching.length) {
+          const lumAt = (i) => px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+          const cut = (blob, lab) => {
+            let sum = 0;
+            for (const i of blob) for (const j of [i + 1, i + w]) {
+              if (j >= w * h || (j === i + 1 && j % w === 0) || !opaque[j] || lab[j] === lab[i]) continue;
+              let lo = 255, hi = 0;
+              for (const k of [i, j, i - 1, i - w, j + 1, j + w]) if (k >= 0 && k < w * h && opaque[k]) { const l = lumAt(k); if (l < lo) lo = l; if (l > hi) hi = l; }
+              sum += 1 - 0.75 * Math.min(1, (hi - lo) / (hi + 24) * 2);
+            }
+            return sum;
+          };
+          const tries = [];
+          for (const line of [14, 4, 0]) tries.push(await growFrom(line, async (add) => {
+            for (const blob of touching) for (const i of blob) {
+              const x = (i % w) * step, y = Math.floor(i / w) * step;
+              for (const sh of shapes) if (/^(sn|ft)/.test(sh.id) && segDist(x, y, sh.a, sh.b) < sh.r * 0.35) add(i, 0, this.limbOf[sh.id]);
+            }
+          }));
+          for (const blob of touching) {
+            let best = null, low = cut(blob, label);
+            for (const t of tries) { if (blob.some((i) => !t[i])) continue; const c = cut(blob, t); if (c < low) { low = c; best = t; } }
+            for (const i of blob) { if (best) label[i] = best[i]; apart[i] = 1; }
+          }
+        }
+      }
+      // Trousers and footwear are wider than the bare legs they take their limbs from, so a thin strip along the inside of one leg
+      // was labelled as the other leg: it hung in the air between his legs in the dance, and left black chips in tall boot cuffs
+      // (QA clothes batch 2, 12-29: gx_o_snap, gx_sv_puffer, gx_bb_cuffboot). Leg art narrower than about 5 cells goes to whichever
+      // leg it touches most. Its own thick part keeps thin hems and toe tips, which touch only that.
+      if (/^(pants|pantsOver|shoes|shoesOver)$/.test(slotId || "")) {
+        const R = 2, N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+        const legs = new Set(shapes.map((sh) => this.limbOf[sh.id]).filter((l) => l !== 1));
+        const inLeg = (i) => opaque[i] && legs.has(label[i]);
+        const core = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) core[i] = inLeg(i) ? 1 : 0;
+        const pass = (keep) => {
+          const prev = core.slice();
+          for (let i = 0; i < w * h; i++) {
+            if (keep ? !prev[i] : prev[i] || !inLeg(i)) continue;
+            const x = i % w, y = (i - x) / w;
+            for (const [dx, dy] of N8) {
+              const nx = x + dx, ny = y + dy, n = ny * w + nx;
+              const same = nx >= 0 && ny >= 0 && nx < w && ny < h && prev[n] && label[n] === label[i];
+              if (keep ? !same : same) { core[i] = keep ? 0 : 1; break; }
+            }
+          }
+        };
+        for (let k = 0; k < R; k++) pass(true);
+        for (let k = 0; k < R; k++) pass(false);
+        const seen = new Uint8Array(w * h), moves = [];
+        for (let s0 = 0; s0 < w * h; s0++) {
+          if (seen[s0] || core[s0] || !inLeg(s0)) continue;
+          const own = label[s0], blob = [s0], touch = {};
+          seen[s0] = 1;
+          for (let q = 0; q < blob.length; q++) {
+            const i = blob[q], x = i % w, y = (i - x) / w;
+            for (const [dx, dy] of N8) {
+              const nx = x + dx, ny = y + dy, n = ny * w + nx;
+              if (nx < 0 || ny < 0 || nx >= w || ny >= h || !inLeg(n)) continue;
+              if (core[n]) touch[label[n]] = (touch[label[n]] || 0) + 1;
+              else if (label[n] === own && !seen[n]) { seen[n] = 1; blob.push(n); }
+            }
+          }
+          const to = Object.keys(touch).map(Number).sort((p, q) => touch[q] - touch[p])[0];
+          if (to && to !== own && touch[to] > (touch[own] || 0)) moves.push([blob, to]);
+        }
+        for (const [blob, to] of moves) for (const i of blob) label[i] = to;
+        await pause();
       }
       // Where two limbs share solid art, like trouser legs joined at the seam, each also keeps
       // a thin strip of the other. Otherwise they part with a hole between them.
       const also = new Uint8Array(w * h);
+      // (Not between two shoes split on their outline: the strip would be a crumb of the other shoe.)
+      // Nor between trouser legs below the middle of the thigh: legs that part there show what is behind them, and the strip hung
+      // between her legs as black dashes in the dance (QA clothes batch 2, 12-29: gx_smk_wrappants, gx_y_pcamo).
+      const thighs = /^pants/.test(slotId || "") ? shapes.filter((sh) => /^th/.test(sh.id)) : [];
+      const partY = thighs.length ? Math.max(...thighs.map((sh) => (sh.a[1] + sh.b[1]) / 2)) / step : Infinity;
       for (let pass = 0; pass < 3; pass++) {
         const prev = also.slice();
         for (let i = 0; i < w * h; i++) {
-          if (!opaque[i] || label[i] === 1 || also[i]) continue;
+          if (!opaque[i] || label[i] === 1 || also[i] || apart[i] || i / w > partY) continue;
           const x = i % w, y = (i - x) / w;
           for (let dy = -1; dy <= 1 && !also[i]; dy++) for (let dx = -1; dx <= 1; dx++) {
             const nx = x + dx, ny = y + dy;
@@ -645,21 +1020,50 @@
           }
         }
       }
+      if (backing) for (let i = 0; i < w * h; i++) if (backing[i] && opaque[i] && label[i] !== 1) also[i] = 1;
       const pixels = new Uint8Array(w * h * 2);
       for (let i = 0; i < w * h; i++) { pixels[i * 2] = label[i]; pixels[i * 2 + 1] = also[i]; }
+      // The part picture is read without smoothing, so a split drawn at this coarse step showed as stairs along a lifted sleeve. For
+      // these tops it is drawn three times finer, each arm's edge interpolated between the coarse texels.
+      let pw = w, ph = h, fpix = pixels;
+      if (fine) {
+        const K = 3;
+        pw = w * K; ph = h * K; fpix = new Uint8Array(pw * ph * 2);
+        await pause();
+        for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
+          const i = cy * w + cx, l0 = label[i], a0 = also[i];
+          let plain = true;
+          for (let dy = -1; dy <= 1 && plain; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const x = cx + dx, y = cy + dy;
+            if (x >= 0 && y >= 0 && x < w && y < h && label[y * w + x] !== l0) { plain = false; break; }
+          }
+          for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) {
+            const o = ((cy * K + ky) * pw + cx * K + kx) * 2;
+            fpix[o] = l0; fpix[o + 1] = a0;
+            if (plain) continue;
+            const fx = cx + (kx + 0.5) / K - 0.5, fy = cy + (ky + 0.5) / K - 0.5, x0 = Math.max(0, Math.floor(fx)), y0 = Math.max(0, Math.floor(fy));
+            const x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), tx = Math.max(0, fx - x0), ty = Math.max(0, fy - y0);
+            const near = [[label[y0 * w + x0], (1 - tx) * (1 - ty)], [label[y0 * w + x1], tx * (1 - ty)], [label[y1 * w + x0], (1 - tx) * ty], [label[y1 * w + x1], tx * ty]];
+            let bw = -1;
+            for (const [l] of near) { let v = 0; for (const [m, z] of near) if (m === l) v += z; if (v > bw) { bw = v; fpix[o] = l; } }
+          }
+        }
+      }
       const at = (x, y) => label[Math.min(h - 1, Math.floor(y / step)) * w + Math.min(w - 1, Math.floor(x / step))];
-      const limbsIn = (x, y, size) => {
+      const limbsIn = (x, y, size, least = 1) => {
         const count = {};
         const x1 = Math.min(w, Math.ceil((x + size) / step)), y1 = Math.min(h, Math.ceil((y + size) / step));
-        for (let ty = Math.floor(y / step); ty < y1; ty++) for (let tx = Math.floor(x / step); tx < x1; tx++) {
+        for (let ty = Math.max(0, Math.floor(y / step)); ty < y1; ty++) for (let tx = Math.max(0, Math.floor(x / step)); tx < x1; tx++) {
           if (!opaque[ty * w + tx]) continue;
           const here = [label[ty * w + tx], also[ty * w + tx]];
           for (const limb of here) if (limb) count[limb] = (count[limb] || 0) + 1;
         }
         // A speck of another limb is not worth a copy of the cell: it would only stretch.
-        return Object.keys(count).filter((limb) => count[limb] > 1).map(Number);
+        return Object.keys(count).filter((limb) => count[limb] > least).map(Number);
       };
-      return { w, h, label, pixels, at, limbsIn };
+      const solid = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) solid[i] = px[i * 4 + 3] > 230 ? 1 : 0;
+      return { w, h, label, pixels: fpix, pw, ph, at, limbsIn, solid };
     }
 
     /* Forward kinematics: world matrix per bone for a pose. */
@@ -772,9 +1176,15 @@
       // Bare arms as their own layer only under a top that leaves them bare (armsCover above; rig.armsCoverMax, share of the arms
       // a top may hide). Otherwise the full base, as before the split. Decided on the front view, so a look is the same both ways.
       const AL = look.layers;
+      let sleeved = false, seamed = false;
       if (AL.skinArms && AL.body && AL.body.full) {
         const top = AL.top && AL.top.front, cover = top ? await this.armsCover(top, AL.skinArms.front) : 0;
-        if (cover > (rig.armsCoverMax != null ? rig.armsCoverMax : 0.25)) {
+        // Not where the sleeve is split along its own seam (rig.sleeveSeam): the whole sleeve lifts off the side there, and the full
+        // base's arm skin, half of it bound to the trunk, showed as a bare strip beside the top.
+        sleeved = cover > (rig.armsCoverMax != null ? rig.armsCoverMax : 0.25);
+        if (top && !sleeved) for (const v of [top, AL.top.back]) if (v) noSleeve.add(v);
+        seamed = !!top && this.seamTop(top, look.body);
+        if (!seamed && cover > (rig.armsCoverMax != null ? rig.armsCoverMax : 0.25)) {
           const layers = { ...AL, body: AL.body.full };
           delete layers.skinArms;
           look = { ...look, layers };
@@ -850,6 +1260,19 @@
         return r;
       };
 
+      // How many mesh steps the fold between a sleeve and the trunk may stretch (rig.sleeveSeam web, bindLayer): `web` with the hand in
+      // front of the body or at the hip, down to `webOut` as the hand moves out or up, where a longer fold spread like a bat's wing.
+      const seamCfg = rig.sleeveSeam, reachOf = {};
+      const webReach = (z) => {
+        if (z in reachOf) return reachOf[z];
+        const J = this.cfg.bodies[look.body][view].joints, w = J["wrist" + z], sh = J["shoulder" + z], mid = J.pelvis || J.hip || [W / 2 / k, 0];
+        if (!w || !sh) return (reachOf[z] = seamCfg.webOut);
+        const at = (p, b) => skin({ x: p[0], y: p[1], b0: b, b1: b, w: 0 }), pw = at(w, "fa" + z), ps = at(sh, "spine"), pm = at([(J.shoulderN[0] + J.shoulderF[0]) / 2, mid[1] || sh[1]], "spine");
+        const rest = Math.abs(w[0] - (J.shoulderN[0] + J.shoulderF[0]) / 2) * k, out = Math.abs(pw[0] - pm[0]) / rest;
+        const t = pw[1] < ps[1] ? 1 : Math.max(0, Math.min(1, (out - 1.05) / 0.25));
+        return (reachOf[z] = seamCfg.web + (seamCfg.webOut - seamCfg.web) * t);
+      };
+
       gl.uniform1i(this.u.uTex, 0);
       gl.uniform1i(this.u.uPart, 1);
       // (Bracers in the "arms" slot move with it the same way, so a painted top never hides them.)
@@ -897,6 +1320,17 @@
           if (at2 >= 0) { keep.splice(at2 + 1, 0, ...take); order.splice(0, order.length, ...keep); }
         }
       }
+      // Tall footwear over slim trousers: the trousers' hip cells draw in the trunk's turn, after both boots, and showed as square black
+      // chips in the boot cuffs (QA clothes batch 2, 12-29: gx_bb_cuffboot, gx_sv_puffer). The boots move to just after them, far boot
+      // first. Not with a skirt (it covers the boot top), overalls (handled above) or painted trousers.
+      const pi = slots.findIndex((x) => x.s.id === "pants"), bo = slots.findIndex((x) => x.s.id === "shoesOver");
+      if (pi >= 0 && bo >= 0 && !slots[pi].l.skirt && !flats[pi] && !flats[bo]) {
+        const trunk = rig.drawOrder.findIndex((bs) => bs.indexOf("pelvis") >= 0), tAt = seq.indexOf(trunk);
+        const boot = ([i, g]) => i === bo && seq.indexOf(g) < tAt;
+        const moved = order.filter(boot), rest = order.filter((e) => !boot(e));
+        const at = rest.findIndex(([i, g]) => i === pi && g === trunk);
+        if (at >= 0) { rest.splice(at + 1, 0, ...moved); order.splice(0, order.length, ...rest); }
+      }
       // LEAD 11-28 (QA 23dfa067): the bare body's trunk (his grey shorts, the belly) is drawn before the leg groups, so it never
       // lands on a trouser leg. In the trunk's own turn it came after every slot's thighs, and where the two meshes bend a little
       // apart at the hip crease the shorts showed on the trousers as a grey saw-tooth. Anything drawn before the legs stays first
@@ -930,6 +1364,8 @@
             gl.drawArrays(gl.TRIANGLES, 0, 6);
             return;
           }
+          const topAt = (sleeved && seamed && (s.id === "skinArms" || s.id === "body")) || (!sleeved && s.id === "body" && l.paintBase) ? slots.findIndex((x) => x.s.id === "top") : -1;
+          const hid = topAt >= 0 && !flats[topAt] ? this.underSleeve(meshes[i], meshes[topAt], slots[topAt].l[view], this.cfg.bodies[look.body][view].joints, s.id === "body") : null;
           const m = meshes[i], batches = [[-1, m.groups[g]], ...m.seams[g]];
           if (batches.every(([, tris]) => !tris.length)) return;
           // A hat can sit higher than it was painted, to keep its brim off the eyes.
@@ -957,6 +1393,7 @@
             const data = new Float32Array(tris.length * 12);
             let n = 0;
             for (const t of tris) {
+              if (hid && hid.has(t)) continue;
               const p = t.map(skinned);
               // Solid fabric may stretch freely; loose triangles past the limit are skipped.
               // rig.slotStretch: a higher limit for one slot outside arms-up poses. The bare body's edge cells where an arm meets the trunk
@@ -973,8 +1410,8 @@
                 const far = (a, b, rest) => Math.hypot(a[0] - b[0], a[1] - b[1]) > rest * rig.solidStretch * rig.meshStep * k;
                 if (far(p[0], p[1], 1) || far(p[1], p[2], 1.42) || far(p[2], p[0], 1)) continue;
               }
-              if (t.cap) {
-                const far = (a, b, rest) => Math.hypot(a[0] - b[0], a[1] - b[1]) > rest * t.cap * rig.meshStep * k;
+              if (t.cap || t.web) {
+                const cap = t.web ? webReach(t.web) : t.cap, far = (a, b, rest) => Math.hypot(a[0] - b[0], a[1] - b[1]) > rest * cap * rig.meshStep * k;
                 if (far(p[0], p[1], 1) || far(p[1], p[2], 1.42) || far(p[2], p[0], 1)) continue;
               }
               t.forEach((v, i) => { data[n++] = p[i][0]; data[n++] = p[i][1] - up; data[n++] = v.u; data[n++] = v.v; });

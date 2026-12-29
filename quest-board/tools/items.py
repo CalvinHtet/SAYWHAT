@@ -66,7 +66,7 @@ for art, meta in items.items():
                         alpha = alpha.copy()
                         alpha[int(meta["clipTop"] * alpha.shape[0]):] = False
                     up = meta.get("lift", {}).get(b, 0) / alpha.shape[0]
-                    meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha)]
+                    meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha, meta.get("clipLowestRun", False))]
 
 
 def smooth(a, b, x):

@@ -9,7 +9,18 @@ import numpy as np
 COLUMNS = 64  # must match CLIP_COLUMNS in src/rig.js
 
 
-def trim_line(hat):
+def trim_line(hat, lowest_run=False):
+    """lowest_run (items.json "clipLowestRun": true, ROOMS 12-29): in a column where the hat has a gap over 40 px, follow the LOWEST
+    run of hat instead of the first, so a piece above the crown (ab_lurebucket's lure) does not lift the line and let the hair between
+    it and the crown show. Opt-in per hat only: as a default it changed 94 of 104 hats and stripped the hair from the face opening of
+    every hood and balaclava (shots/rooms/1229_fix/clip_lowest_run_*.jpg)."""
+    if lowest_run:
+        hat = hat.copy()
+        for x in np.nonzero(hat.any(axis=0))[0]:
+            rows = np.nonzero(hat[:, x])[0]
+            gaps = np.nonzero(np.diff(rows) > 40)[0]
+            if len(gaps):
+                hat[:rows[gaps[-1]] + 1, x] = False
     h, w = hat.shape
     bottom = np.full(w, -1.0)
     for x in np.nonzero(hat.any(axis=0))[0]:

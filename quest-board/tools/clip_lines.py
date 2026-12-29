@@ -46,7 +46,7 @@ for art, meta in items.items():
             if not alpha.any():
                 continue
             up = meta.get("lift", {}).get(b, 0) / alpha.shape[0]
-            meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha)]
+            meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha, meta.get("clipLowestRun", False))]
     n += 1
 text = json.dumps(items, indent=1)
 # the same layout as tools/items.py: each trim line on one row
