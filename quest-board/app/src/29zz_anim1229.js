@@ -261,4 +261,114 @@ function anStarsCanvas(L){var c=document.createElement("canvas");L.appendChild(c
 var anStarsFx=applyFx;applyFx=function(){var r=anStarsFx.apply(this,arguments);anStarsSync();return r};
 htabCss("qb-anim-stars-css","#anstars{position:fixed;inset:0;z-index:0;pointer-events:none}#anstars canvas{position:absolute;inset:0;width:100%;height:100%}"
   +"body.anstars-on #deco.bg_stars{background-image:none;animation:none}");
-if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbAnim={xp:ANXP,url:animUrl,map:ANIMV,bursts:ANIMB,scene:function(id){ifScene(id)},burst:function(x,y,n){burst(x,y,n)},ready:function(k){return animBReady(ANIMB[k||"def"])},modal:function(h){return modal(h)},rain:ANRAIN,close:function(){closeModals()}};
+/* ---------- 8. Level-up entrance (audit 3: "no flash, number slam or anticipation on the biggest recurring moment") ----------
+   CSS only, on the level-up window (the modal holding #lvok): the level number slams in (.34 s, overshoot), a soft gold ring opens
+   behind it once, and one glint crosses the picture. All of it is done in .7 s, none of it takes taps (the button works at once),
+   no full-screen light (the glint is a narrow band inside the picture, at most 35% white). Reduced motion: none of it. */
+htabCss("qb-anim-lvup-css",".modal:has(#lvok) .lvhero h2{animation:anlvslam .34s cubic-bezier(.2,1.5,.4,1) .06s both}"
+  +".modal:has(#lvok) .lvhero h2::after{content:\"\";position:absolute;left:50%;top:50%;width:1.6em;height:1.6em;margin:-.8em 0 0 -.8em;border-radius:50%;"
+  +"border:2px solid rgba(255,214,140,.85);box-shadow:0 0 18px rgba(255,190,90,.6);pointer-events:none;opacity:0;animation:anlvring .5s ease-out .12s both}"
+  +".modal:has(#lvok) .lvhero h2{position:relative}"
+  +".modal:has(#lvok) .lvhero::after{content:\"\";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,240,210,.35) 48%,rgba(255,255,255,.2) 52%,transparent 65%);"
+  +"background-size:250% 100%;background-repeat:no-repeat;background-position:120% 0;mix-blend-mode:screen;animation:anlvglint .55s ease-out .15s both}"
+  +"@keyframes anlvslam{0%{opacity:0;transform:scale(1.7)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}"
+  +"@keyframes anlvring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.4)}}"
+  +"@keyframes anlvglint{0%{background-position:120% 0}100%{background-position:-20% 0}}"
+  +"@media (prefers-reduced-motion:reduce){.modal:has(#lvok) .lvhero h2,.modal:has(#lvok) .lvhero h2::after,.modal:has(#lvok) .lvhero::after{animation:none!important;opacity:1}.modal:has(#lvok) .lvhero h2::after,.modal:has(#lvok) .lvhero::after{display:none}}");
+/* ---------- 9. Daily Quest chest window (audit 3: "static modal") ----------
+   CSS only on .dqc: the chest picture pops in with a small wobble and a gold glow that settles (.5 s), the line under it (coins, or
+   "+1 Reward Box" while the Reward Box is on: the full reveal then plays when the box is opened) slams in like the level number.
+   Taps are never held; reduced motion: none. */
+htabCss("qb-anim-dqc-css",".dqc .dg-gift,.dqc .dq-hid{animation:andqpop .5s cubic-bezier(.2,1.4,.4,1) both}"
+  +".dqc h3{animation:anlvslam .34s cubic-bezier(.2,1.5,.4,1) .12s both}"
+  +"@keyframes andqpop{0%{opacity:0;transform:scale(.55) rotate(-6deg);filter:drop-shadow(0 0 0 rgba(255,200,90,0))}45%{opacity:1;transform:scale(1.08) rotate(3deg);filter:drop-shadow(0 0 22px rgba(255,200,90,.85))}"
+  +"70%{transform:scale(.98) rotate(-1.5deg)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 8px rgba(255,200,90,.35))}}"
+  +"@media (prefers-reduced-motion:reduce){.dqc .dg-gift,.dqc .dq-hid,.dqc h3{animation:none!important}}");
+/* ---------- 10. Critical hit (audit 3: "the same burst x30; no crit identity") ----------
+   At the tap (the last pointer-down; the screen's middle without one): a gold shock ring and a second thinner one, a "CRIT x1.5"
+   stamp that slams in and rises away, and the tapped task row (found again by its id after the Board redraws) kicks 3 px for .18 s. All done in .65 s, pointer-events none (taps are
+   never held), no full-screen light. Off with the burst effect switched off (fxOn("burst")) and with reduced motion; the toast still
+   says CRITICAL HIT. */
+var ANCRIT={x:null,y:null,t:0,row:null};
+document.addEventListener("pointerdown",function(e){ANCRIT.x=e.clientX;ANCRIT.y=e.clientY;ANCRIT.t=Date.now();var t=e.target&&e.target.closest?e.target.closest("[data-id]"):null;ANCRIT.row=t?t.getAttribute("data-id"):null},true);
+function anCrit(){try{if(ANIMRM||(typeof fxOn==="function"&&!fxOn("burst")))return;
+  var fresh=Date.now()-ANCRIT.t<1500,x=fresh&&ANCRIT.x!=null?ANCRIT.x:innerWidth/2,y=fresh&&ANCRIT.y!=null?ANCRIT.y:innerHeight/2;
+  x=Math.max(70,Math.min(innerWidth-70,x));y=Math.max(60,y);
+  var d=document.createElement("div");d.className="ancrit";d.style.left=x+"px";d.style.top=y+"px";
+  d.innerHTML='<i></i><i></i><b>CRIT <small>\u00d71.5</small></b>';document.body.appendChild(d);setTimeout(function(){d.remove()},700);
+  var id=fresh&&ANCRIT.row;if(id)requestAnimationFrame(function(){var k=document.querySelector('[data-act="toggle"][data-id="'+String(id).replace(/"/g,"")+'"]'),r=k&&k.closest(".q");if(!r)return;r.classList.add("ancritkick");setTimeout(function(){r.classList.remove("ancritkick")},260)})}catch(e){}}
+var anCritDone=ifOnDone;ifOnDone=function(crit){var o=anCritDone.apply(this,arguments);if(crit)anCrit();return o};
+htabCss("qb-anim-crit-css",".ancrit{position:fixed;width:0;height:0;z-index:9500;pointer-events:none}"
+  +".ancrit i{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:3px solid #ffd36b;box-shadow:0 0 14px rgba(255,190,70,.7),inset 0 0 10px rgba(255,210,120,.5);opacity:0;animation:ancring .5s cubic-bezier(.15,.7,.3,1) forwards}"
+  +".ancrit i+i{border-width:1.5px;border-color:#fff3d0;animation-delay:.07s;animation-duration:.55s}"
+  +".ancrit b{position:absolute;left:0;top:-58px;transform:translateX(-50%);white-space:nowrap;font:900 22px/1 var(--font-display,inherit);letter-spacing:.06em;color:#ffe08a;"
+  +"text-shadow:0 0 10px rgba(255,170,40,.85),0 2px 0 #8a4b00,0 3px 6px rgba(0,0,0,.6);animation:ancstamp .65s cubic-bezier(.2,1.4,.4,1) forwards}"
+  +".ancrit b small{font-size:.72em;color:#fff4cf}"
+  +"@keyframes ancring{0%{opacity:.95;transform:scale(.25)}100%{opacity:0;transform:scale(1.9)}}"
+  +"@keyframes ancstamp{0%{opacity:0;transform:translateX(-50%) scale(1.8)}22%{opacity:1;transform:translateX(-50%) scale(1)}70%{opacity:1;transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-26px) scale(.96)}}"
+  +".ancritkick{animation:anckick .18s ease-out}@keyframes anckick{0%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}100%{transform:none}}"
+  +"@media (prefers-reduced-motion:reduce){.ancrit,.ancritkick{animation:none!important;display:none}}");
+/* ---------- 11. Living Legend title glint (audit 1: "constant linear sweep instead of an eased glint") ----------
+   The gold title keeps a still metallic gradient; a narrow white glint crosses it eased (.9 s) and then rests for 2.7 s, like a
+   catch of light, instead of the whole gradient sliding at a constant speed. Reduced motion: the still gold only. */
+htabCss("qb-anim-legend-css","body .ttlx.tt_legend{background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) 160% 0/250% 100% no-repeat,"
+  +"linear-gradient(180deg,#ffe9a3,#d9a441 48%,#9c6b1c 52%,#e8c06a);-webkit-background-clip:text;background-clip:text;color:transparent;animation:anlegend 3.6s ease-in-out infinite}"
+  +"@keyframes anlegend{0%{background-position:160% 0,0 0}25%,100%{background-position:-60% 0,0 0}}"
+  +"@media (prefers-reduced-motion:reduce){body .ttlx.tt_legend{animation:none}}");
+/* ---------- 12. Duel, kudos and renown banners (audit 3: "toast only"; Cal: "the popup notification banners should still slide in from the top") ----------
+   These moments came as the plain message pill above the bottom bar. Now, when the message queue (29zz_v254.js) is about to show one,
+   it becomes a top banner in the gain bar's style (29zz_v414.js, not changed): a small icon, a title and the same line. It slides down in
+   .35 s, stays 2.5 s and slides back up; taps pass through. A win, a kept pact, kudos and a renown rank get a gold edge and one glint;
+   a loss is plain and kind (no gold, no glint). One banner at a time: a new one waits its turn and waits for the gain bar to leave;
+   if a gain bar comes down while one is showing, this one leaves early. At most two (showing + waiting): any more stay as the normal
+   pill. The pill is never shown as well. Every other message is unchanged. Reduced motion: no slide, no glint. */
+var ANMB={q:[],cur:null,run:0,idle:0,quiet:1};
+function anMoment(t){t=String(t||"");var m;
+  if((m=/^Renown (\d+)(?:\. (.+))?$/.exec(t)))return{k:"renown",g:1,h:"Renown "+m[1],l:m[2]||"A new Renown rank"};
+  if(/ liked your note: \+/.test(t))return{k:"kudos",g:1,h:"Kudos",l:t};
+  if(/^You beat |^You won the challenge with /.test(t))return{k:"duel",g:1,h:"Duel won",l:t};
+  if(/ won the challenge(, [\d,]+ to [\d,]+|\. You owe them: .+)?$| won at .+, [\d,]+ to [\d,]+\. You owe /.test(t))return{k:"duel",g:0,h:"Good fight",l:t};
+  if(/^A tie with |^A draw with /.test(t))return{k:"duel",g:0,h:"Dead even",l:t};
+  if((m=/^Gym Pact with .+?: (you both made it|you made it|they made it|neither of you made it)/.exec(t))){var w=/^you/.test(m[1]);return{k:"duel",g:w?1:0,h:w?"Pact kept":"Good fight",l:t}}
+  return null}
+var ANMBIC={duel:'<path d="M5 4l9 9M4 6l2-2M12 15l3-3M19 4l-9 9M20 6l-2-2M12 15l-3-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M6 17l-2 3M18 17l2 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  kudos:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/>',
+  renown:'<path d="M4 17l-1-10 5 4 4-6 4 6 5-4-1 10z" fill="currentColor"/><rect x="4" y="18" width="16" height="2.5" rx="1" fill="currentColor"/>'};
+function anGainUp(){try{return typeof V414!=="undefined"&&V414&&V414.el&&V414.el.isConnected}catch(e){return false}}
+/* QA 19b06eec MEDs (Cal 12-01: every message long enough to read, one at a time): the hold is the message queue's own reading time
+   (v254Dur, 2.4 to 6.5 s by length); banners and pills take turns (the pill queue waits while a banner is up or waiting, and a banner
+   starts only once no pill is showing); a banner a gain bar cut short goes back to the front and plays its full time once the gain
+   bar has gone (up to 3 times). At most two banners per run of messages (a run ends after 1.5 s with neither a banner nor a pill showing); more moments
+   in the same run stay pills, in their turn. */
+function anPillUp(){try{return typeof V254CUR!=="undefined"&&V254CUR&&!V254CUR.done}catch(e){return false}}
+function anMbHold(o){try{return Math.max(2400,typeof v254Dur==="function"?v254Dur(o.h+" "+o.l,0):2500)}catch(e){return 2500}}
+function anMbNext(){if(ANMB.cur)return;if(!ANMB.q.length){if(typeof V254Q!=="undefined"&&V254Q.length)setTimeout(function(){if(!ANMB.cur&&!ANMB.q.length&&!anPillUp()&&V254Q.length)v254Next()},150);else{ANMB.quiet=1;ANMB.idle=Date.now()}return}
+  if(anGainUp()||anPillUp()){setTimeout(anMbNext,200);return}
+  var o=ANMB.q.shift(),el=document.createElement("div");el.className="anmb anmb-"+o.k+(o.g?" good":"");el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.innerHTML='<div class="anmbin"><svg class="anmbic" viewBox="0 0 24 24" aria-hidden="true">'+ANMBIC[o.k]+'</svg><div class="anmbtx"><b></b><span></span></div></div>';
+  el.querySelector("b").textContent=o.h;el.querySelector("span").textContent=o.l;document.body.appendChild(el);
+  var hold=anMbHold(o),me={el:el,done:0,o:o,at:Date.now()};ANMB.cur=me;var H=document.documentElement;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){if(!el.isConnected)return;el.classList.add("in");try{H.style.setProperty("--gbh",Math.ceil(el.getBoundingClientRect().height)+"px");H.classList.add("gbnon")}catch(e){}})});
+  var end=function(cut){if(me.done)return;me.done=1;clearTimeout(me.t);clearInterval(me.w);el.classList.remove("in");if(!anGainUp())H.classList.remove("gbnon");
+    if(cut&&Date.now()-me.at<hold&&(o.re||0)<3){o.re=(o.re||0)+1;ANMB.q.unshift(o)}
+    setTimeout(function(){el.remove();if(ANMB.cur===me)ANMB.cur=null;anMbNext()},ANIMRM?0:400)};
+  me.end=end;me.t=setTimeout(function(){end(false)},hold+350);me.w=setInterval(function(){if(anGainUp())end(true)},200)}
+function anMbInstall(){if(typeof v254Next!=="function"||typeof V254Q==="undefined"||anMbInstall.on)return!!anMbInstall.on;anMbInstall.on=1;
+  var base=v254Next;v254Next=function(){try{var busy=ANMB.cur||ANMB.q.length;if(!busy&&ANMB.quiet&&Date.now()-(ANMB.idle||0)>1500)ANMB.run=0;
+      if(V254Q.length){var o=anMoment(V254Q[0]);if(o&&(ANMB.run||0)<2){V254Q.shift();ANMB.run=(ANMB.run||0)+1;ANMB.q.push(o);busy=1;
+          while(V254Q.length&&ANMB.run<2){var o2=anMoment(V254Q[0]);if(!o2)break;V254Q.shift();ANMB.run++;ANMB.q.push(o2)}}}
+      if(busy){ANMB.quiet=0;try{V254CUR=null}catch(e){}anMbNext();return}}catch(e){}
+    var r=base.apply(this,arguments);try{if(anPillUp())ANMB.quiet=0;else if(!ANMB.quiet){ANMB.quiet=1;ANMB.idle=Date.now()}}catch(e){}return r};return true}
+(function w(n){if(!anMbInstall()&&n<600)setTimeout(function(){w(n+1)},100)})(0);
+htabCss("qb-anim-mb-css",".anmb{position:fixed;left:0;right:0;top:0;z-index:8990;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px;overflow:hidden;"
+  +"background:linear-gradient(180deg,rgba(12,14,28,.97),rgba(16,20,40,.94));border-bottom:1px solid #3d4466;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:translateY(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}"
+  +".anmb.in{transform:none}.anmb.good{border-bottom:1.5px solid #c9a24a;box-shadow:0 6px 18px rgba(0,0,0,.45),0 1px 14px rgba(240,190,80,.25)}"
+  +".anmbin{display:flex;align-items:center;justify-content:center;gap:12px;max-width:520px;margin:0 auto}"
+  +".anmbic{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;color:#aeb6d8;background:rgba(255,255,255,.06);box-sizing:border-box;overflow:visible}"
+  +".anmb.good .anmbic{color:#f6dc8e;background:radial-gradient(circle,rgba(246,200,90,.28),rgba(246,200,90,.06));box-shadow:0 0 0 1px rgba(240,200,110,.45)}"
+  +".anmbtx{min-width:0;text-align:left}.anmbtx b{display:block;font:700 16px/1.2 system-ui,-apple-system,sans-serif;color:#e4e7f5;letter-spacing:.01em}.anmb.good .anmbtx b{color:#f6dc8e}"
+  +".anmbtx span{display:block;margin-top:2px;font:500 12.5px/1.3 system-ui,-apple-system,sans-serif;color:#c3c7dc;overflow-wrap:anywhere}"
+  +".anmb.good::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,235,170,.22) 50%,transparent 60%) 160% 0/250% 100% no-repeat;animation:anmbglint .8s ease-in-out .4s both}"
+  +"@keyframes anmbglint{to{background-position:-60% 0}}"
+  +"@media (prefers-reduced-motion:reduce){.anmb{transition:none}.anmb.good::after{animation:none;display:none}}");
+if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbAnim={xp:ANXP,mb:ANMB,moment:anMoment,mbOn:function(){return!!anMbInstall.on},gain:function(x,c){qToast(x,c,1,[])},crit:function(){anCrit()},critState:ANCRIT,url:animUrl,map:ANIMV,bursts:ANIMB,scene:function(id){ifScene(id)},burst:function(x,y,n){burst(x,y,n)},ready:function(k){return animBReady(ANIMB[k||"def"])},modal:function(h){return modal(h)},rain:ANRAIN,close:function(){closeModals()}};
