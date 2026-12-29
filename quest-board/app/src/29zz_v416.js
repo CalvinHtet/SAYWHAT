@@ -14,7 +14,7 @@
      before they joined stay hidden; patch-note letters already start at the version they joined on (29q_news.js pnFrom). */
 var V416={coins:3500};
 var V416LETTERS=[
-  {id:"catch1",subj:"Catching up 1 of 3: your tasks",lines:[
+  {id:"catch1",subj:"Your tasks (1 of 3)",lines:[
     "Mark a task with up to three ! to keep it at the top of its list.",
     "Tasks can repeat on the days you pick, and even tiny chores pay a little.",
     "Bounties come as 1, 2 and 3-day cards: take two at a time and reroll the rest. Bounty chores need a photo.",
@@ -25,7 +25,7 @@ var V416LETTERS=[
     "A full workout pays 100 XP and 500 coins and counts toward your four a week, and every set you finish pays too.",
     "There is a daily login calendar, and notices for new posts and bounties about to end.",
     "The city follows the seasons."]},
-  {id:"catch2",subj:"Catching up 2 of 3: the Shop and your look",lines:[
+  {id:"catch2",subj:"Shop and looks (2 of 3)",lines:[
     "Brands drop new pieces in the Shop through the week, and the Vault mixes picks from every brand.",
     "The pricier brands come by less often and shine gold.",
     "Everything is tried on before you buy, and anything you only tried on comes off when you leave.",
@@ -33,20 +33,20 @@ var V416LETTERS=[
     "The Stylist has new cuts, colours and eye colours, and the Tattoo Parlor opens new pieces as you level up.",
     "Preview a room upgrade before you buy it. Every upgrade adds a little XP.",
     "Banners open at level 5, some of them move, and your posts keep the banner they went up with.",
-    "Effects and your banner live in your profile.",
+    "Tap your player card to change your banner. Effects are in Settings.",
     "Anything you unlock shows its picture and wears a New mark until you have seen it.",
     "New places explain themselves the first time you open them."]},
-  {id:"catch3",subj:"Catching up 3 of 3: the Loft and the town",lines:[
+  {id:"catch3",subj:"Loft and Town (3 of 3)",lines:[
     "The Loft and Town are open from day one, and the Walk-in Closet is free once your Bedroom is coming along.",
-    "The Shop has all its doors on one screen, and more open as you level up.",
-    "Rooms pay you as you build them up, the Game Room included.",
+    "The Shop has a door for each kind of thing, and more open as you level up.",
+    "The more you build up your Loft rooms, the more XP every quest pays.",
     "Pass your level trial when it comes up to keep levelling.",
     "Build your own workout plans from a big library. Your workout history is always kept.",
     "Challenges open in their own room, and Town board posts keep the look of the day you posted them.",
     "Surprise rewards come as Reward Boxes: Daily Quest chests, streak chests, lucky finds and level chests. Open them from the top of your Board.",
     "Streak Shields keep your streak alive on a day you miss.",
     "Each level-up adds 1 to a stat, the one furthest from its cap first.",
-    "Have an idea? Send it to me from the feedback button in the menu."]}];
+    "Have an idea? Send it to me: open the menu, then Settings, then Give feedback."]}];
 function v416New(){return !!(S&&S.v416new)}
 function v416Mark(){try{if(typeof loaded!=="undefined"&&loaded&&S&&!S.created&&!S.v416new)S.v416new=APPV}catch(e){}}
 var v416Render=render;render=function(){v416Mark();return v416Render.apply(this,arguments)};
