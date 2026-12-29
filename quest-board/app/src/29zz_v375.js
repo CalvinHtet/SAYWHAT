@@ -47,7 +47,7 @@ var V375ROOM={
   restaurant:{sub:"Your first business. Guests eat and pay, even while you're away.",pts:[["Collect","Tap the coin bubble. It holds 8 hours."],["Your quests run the kitchen","No quests, no takings."],["Upgrade it","Gear and staff earn more."]]},
   garden:{sub:"Your own beds, right next door.",pts:[["Water the beds","Tap Water the plants. It lasts a day; rain counts."],["Grow and sell","Tap Sell to turn produce into coins."],["Upgrade it","More beds and tools grow more, faster."]]},
   crawls:{sub:"Your allies live here. Send them into dungeons for coins and rare finds.",pts:[["Send someone","Tap Crawl on a dungeon and pick who goes."],["Claim","They come back on their own. Tap Claim."],["Mind the danger","Above your level, allies can come home hurt."]]},
-  gameroom:{pts:[["Make it fun","Upgrades add games and seats."],["Game nights","It earns coins on its own. Collect them here."],["Room bonus","Every upgrade adds XP, up to +3% on every quest."],["Allies unwind here","They play here between crawls."]]}};
+  gameroom:{pts:[["Make it fun","Upgrades add games and seats."],["Room bonus","Every upgrade adds XP, up to +3% on every quest."],["Allies unwind here","They play here between crawls."]]}};
 function v375Room(k){var H=ROOMHELP[k];if(!H||H.v375)return;var R=V375ROOM[k];if(R){if(R.sub)H.sub=R.sub;if(R.pts)H.pts=R.pts.map(function(p){return p.slice()})}
   (H.pts||[]).forEach(function(p){p[1]=String(p[1]).replace(/(Takings|Coins|Ticket money) builds? up in the room\. (Tap the coin bubble to collect (them|it)|Collect it like the others)\./,"Tap the coin bubble to collect.")});H.v375=1}
 var v375Splash=roomSplash;roomSplash=function(key){try{v375Room(key)}catch(e){}return v375Splash.apply(this,arguments)};
