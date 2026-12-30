@@ -371,4 +371,30 @@ htabCss("qb-anim-mb-css",".anmb{position:fixed;left:0;right:0;top:0;z-index:8990
   +".anmb.good::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,235,170,.22) 50%,transparent 60%) 160% 0/250% 100% no-repeat;animation:anmbglint .8s ease-in-out .4s both}"
   +"@keyframes anmbglint{to{background-position:-60% 0}}"
   +"@media (prefers-reduced-motion:reduce){.anmb{transition:none}.anmb.good::after{animation:none;display:none}}");
+/* ---------- 13. City Skyline and Your Skyline: a painted skyline (audit 1: "clip-art rectangles; looks like a placeholder") ----------
+   The flat SVG rectangles become one painted skyline in three lights (ui_bgcity_day / _dusk / _night.webp, Higgsfield, Cal 12-29), the
+   same rooftops in each: City Skyline shows dusk; Your Skyline follows its own clock (day, dusk, night: L.dark under .15 = day, over .4
+   = night, as its gradient already does). The painting sits in the same strip at the bottom, its sky fading out at the top into the
+   page (or Your Skyline's gradient; that strip was drawn at the top behind the header before, see the CSS note). If the art is missing the old rectangles stay (html.ancity only once all three are found). */
+function anCityArt(n){var f="ui_bgcity_"+n+".webp";try{if(window.QBART&&QBART[f])return QBART[f];var D=QBLoft.data;if(D&&D.arthash&&D.arthash[f])return D.loft.artBase+f+"?h="+D.arthash[f]}catch(e){}return ""}
+function anCitySet(){var H=document.documentElement;if(H.classList.contains("ancity"))return true;var u={};
+  ["day","dusk","night"].forEach(function(n){u[n]=anCityArt(n)});if(!u.day||!u.dusk||!u.night)return false;
+  ["day","dusk","night"].forEach(function(n){H.style.setProperty("--anc-"+n,'url("'+u[n]+'")')});H.classList.add("ancity");return true}
+(function w(n){if(!anCitySet()&&n<120)setTimeout(function(){w(n+1)},1000)})(0);
+if(typeof ifBackdrop==="function"){var anCityBd=ifBackdrop;ifBackdrop=function(){var r=anCityBd.apply(this,arguments);try{anCitySet();var dc=document.getElementById("deco");
+    if(dc&&/\bbg_skyline\b/.test(dc.className)){var L=lfLS();dc.classList.toggle("sk-day",!(L.dark>.15))}}catch(e){}return r}}
+htabCss("qb-anim-city-css","html.ancity .bgx.bg_city{background:var(--anc-dusk) center bottom/cover no-repeat!important;-webkit-mask-image:linear-gradient(to top,#000 58%,transparent);mask-image:linear-gradient(to top,#000 58%,transparent)}"
+  +"html.ancity .bgx.bg_skyline:after{background:var(--anc-dusk) center bottom/cover no-repeat!important;-webkit-mask-image:linear-gradient(to top,#000 58%,transparent);mask-image:linear-gradient(to top,#000 58%,transparent)}"
+  /* old bug: .bgx.bg_skyline:after{inset:0} (index.html) beat .bg_skyline:after{top:auto;bottom:64px}, so Your Skyline's strip was always
+     drawn at the very top, hidden behind the header card; it now sits at the bottom like City Skyline's (previews: bottom 0) */
+  +"html.ancity .bgx.bg_skyline:after{top:auto;bottom:64px;height:200px}html.ancity .if-screen .bg_skyline:after,html.ancity .thumb .bg_skyline:after{bottom:0}"
+  +"html.ancity .bgx.bg_skyline.sk-day:after{background-image:var(--anc-day)!important}html.ancity .bgx.bg_skyline.sk-night:after{background-image:var(--anc-night)!important}");
+/* ---------- 14. Holo Frame foil (audit: "a flat CSS rainbow; reads cheap next to the painted frames") ----------
+   The Holo Frame's ring (section 3) gets a painted holographic foil (ui_holofoil.webp, a seamless tile, Higgsfield 12-29) that drifts
+   one whole tile per 6 s turn, so the loop has no seam, under a soft light sweep that turns as before. Until the tile is found
+   (html.anfoil), and if it never is, the plain rainbow stays. Reduced motion: section 3's rule stops it, foil standing still. */
+(function w(n){var H=document.documentElement,u="";try{u=(window.QBART&&QBART["ui_holofoil.webp"])||"";if(!u){var D=QBLoft.data;if(D&&D.arthash&&D.arthash["ui_holofoil.webp"])u=D.loft.artBase+"ui_holofoil.webp?h="+D.arthash["ui_holofoil.webp"]}}catch(e){}
+  if(u){H.style.setProperty("--anfoil",'url("'+u+'")');H.classList.add("anfoil")}else if(n<120)setTimeout(function(){w(n+1)},1000)})(0);
+htabCss("qb-anim-foil-css","html.anfoil body.fr-holo .v245wrap::before{background:conic-gradient(from var(--anfa),rgba(255,255,255,0) 0deg,rgba(255,255,255,.55) 30deg,rgba(255,255,255,0) 70deg 360deg),var(--anfoil) 0 0/120px 120px repeat;animation:anfoil 6s linear infinite}"
+  +"@keyframes anfoil{from{--anfa:0deg;background-position:0 0,0 0}to{--anfa:360deg;background-position:0 0,120px 120px}}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbAnim={xp:ANXP,mb:ANMB,moment:anMoment,mbOn:function(){return!!anMbInstall.on},gain:function(x,c){qToast(x,c,1,[])},crit:function(){anCrit()},critState:ANCRIT,url:animUrl,map:ANIMV,bursts:ANIMB,scene:function(id){ifScene(id)},burst:function(x,y,n){burst(x,y,n)},ready:function(k){return animBReady(ANIMB[k||"def"])},modal:function(h){return modal(h)},rain:ANRAIN,close:function(){closeModals()}};

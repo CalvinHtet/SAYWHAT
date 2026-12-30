@@ -23,7 +23,7 @@ RECLIP = set(x for x in os.environ.get("RECLIP", "").split(",") if x)
 
 # the hats' clip line lives in tools/cliplib.py (shared with tools/clip_lines.py), so running this never brings the old line back
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cliplib import trim_line  # noqa: E402
+from cliplib import STYLE_HAIR, style_line, trim_line  # noqa: E402
 
 for art, meta in items.items():
     body = "f" if meta.get("femaleOnly") else "m"
@@ -53,6 +53,7 @@ for art, meta in items.items():
         # RECLIP=<art,art> (or RECLIP=all) in the environment, or with tools/clip_lines.py.
         if meta.get("clip") and art not in RECLIP and "all" not in RECLIP:
             continue
+        kept = meta.get("clip") or {}  # items.json "clipKeep": ["f.front", ...]: lines set by hand survive a RECLIP (LEAD 12-30)
         meta["clip"] = {}
         for b in ("m", "f"):
             meta["clip"][b] = {}
@@ -67,6 +68,16 @@ for art, meta in items.items():
                         alpha[int(meta["clipTop"] * alpha.shape[0]):] = False
                     up = meta.get("lift", {}).get(b, 0) / alpha.shape[0]
                     meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha, meta.get("clipLowestRun", False))]
+                    if f"{b}.{view}" in meta.get("clipKeep", []) and kept.get(b, {}).get(view):
+                        meta["clip"][b][view] = kept[b][view]
+                    for key, hname in STYLE_HAIR.items():  # her h3 ponytail leaves the hat with a rounded top (cliplib.style_line)
+                        hp = os.path.join(layers, f"{hname}_{view}.png")
+                        if key.split("_")[0] == b and os.path.exists(hp):
+                            hair = np.asarray(Image.open(hp).convert("RGBA"))[..., 3] > 40
+                            meta["clip"].setdefault(key, {})[view] = style_line(alpha, meta["clip"][b][view], hair, meta.get("lift", {}).get(b, 0))
+        for key in STYLE_HAIR:  # no tail beside the hat (wide brims): the body's line already, so no entry
+            if meta["clip"].get(key) and all(meta["clip"][key].get(v) == meta["clip"][key.split("_")[0]].get(v) for v in meta["clip"][key]):
+                del meta["clip"][key]
 
 
 def smooth(a, b, x):

@@ -89,7 +89,8 @@
       } else {
         layers[slot] = set;
       }
-      if (slot === "hat" && item.clip && item.clip[b]) { layers.hair.clip = item.clip[b]; if (layers.hairFront) layers.hairFront.clip = item.clip[b]; if (layers.hairHi) layers.hairHi.clip = item.clip[b]; }
+      // ROOMS 12-29 (QA, LEAD): a hair style can have its own line on a hat (items.json clip.f_h3, so her ponytail leaves the hat whole); the rest use the body's
+      if (slot === "hat" && item.clip && item.clip[b]) { const cl = item.clip[b + "_" + c.hairStyle] || item.clip[b]; layers.hair.clip = cl; if (layers.hairFront) layers.hairFront.clip = cl; if (layers.hairHi) layers.hairHi.clip = cl; }
       if (item.lift && item.lift[b]) layers[slot].lift = item.lift[b];
       // A long skirt moves as one piece (rig.js bindLayer). The flag lives in data/items.json; read it there too, so every
       // place that equips an item gets it without copying one more field.

@@ -757,6 +757,21 @@
           for (let x = Math.ceil(x0 + pad); x <= x1 - pad; x++) cloth += opaque[y * w + x];
           if (!cloth && y * step > trunk.reduce((q, m) => q + (m.s.a[1] + m.s.b[1]) / 2, 0) / (trunk.length || 1)) below[y] = 1;
         }
+        // ... unless that piece of it, down there, holds no part of the arm: a sash's end or a hem cord is the trunk's. It flew along beside
+        // the hand from behind (QA 12-29: smk_mesh, her al_anorak).
+        const hang = new Uint8Array(n);
+        for (let i0 = 0; i0 < n; i0++) {
+          if (hang[i0] || !opaque[i0] || !below[(i0 / w) | 0]) continue;
+          const bit = [i0];
+          let held = false;
+          hang[i0] = 2;
+          for (let q = 0; q < bit.length; q++) {
+            const i = bit[q], x = i % w;
+            held = held || mid.some((m) => m.limb !== 1 && segDist(x * step, ((i / w) | 0) * step, m.s.a, m.s.b) < m.s.r);
+            for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && opaque[j] && !hang[j] && below[(j / w) | 0]) { hang[j] = 2; bit.push(j); }
+          }
+          if (!held) for (const i of bit) hang[i] = 1;
+        }
         for (let i = 0; i < n; i++) {
           if (!opaque[i]) continue;
           const x = (i % w) * step, y = Math.floor(i / w) * step;
@@ -766,6 +781,7 @@
             if (m.limb !== 1 && d / m.s.r < arm) { arm = d / m.s.r; by = m.s; }
             if (d < m.reach && !(m.limb === 1 && below[(y / step) | 0])) add(i, 0, m.limb);
           }
+          if (hang[i] === 1) { add(i, 0, 1); continue; }
           if (by && below[(y / step) | 0]) { add(i, 0, this.limbOf[by.id]); continue; }
           // The far edge of a puffed sleeve, on the arm's outer side, is the sleeve's however far out it is: called trunk, it stayed
           // behind as a sliver when the arm moved (her puffer and doublet from behind).

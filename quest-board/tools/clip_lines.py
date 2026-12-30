@@ -21,7 +21,7 @@ from PIL import Image
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cliplib import trim_line  # noqa: E402
+from cliplib import STYLE_HAIR, style_line, trim_line  # noqa: E402
 
 
 
@@ -46,7 +46,18 @@ for art, meta in items.items():
             if not alpha.any():
                 continue
             up = meta.get("lift", {}).get(b, 0) / alpha.shape[0]
-            meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha, meta.get("clipLowestRun", False))]
+            # items.json "clipKeep": ["f.front", ...]: lines set by hand stay as they are (LEAD 12-30: gp_bunny's front for her);
+            # the h3 line below is still made from the kept line
+            if f"{b}.{view}" not in meta.get("clipKeep", []):
+                meta["clip"][b][view] = [round(max(0, y - up), 4) for y in trim_line(alpha, meta.get("clipLowestRun", False))]
+            for key, hname in STYLE_HAIR.items():  # her h3 ponytail leaves the hat with a rounded top (cliplib.style_line)
+                hp = os.path.join(layers, f"{hname}_{view}.png")
+                if key.split("_")[0] == b and os.path.exists(hp):
+                    hair = np.asarray(Image.open(hp).convert("RGBA"))[..., 3] > 40
+                    meta["clip"].setdefault(key, {})[view] = style_line(alpha, meta["clip"][b][view], hair, meta.get("lift", {}).get(b, 0))
+    for key in STYLE_HAIR:  # no tail beside the hat (wide brims): the body's line already, so no entry
+        if meta["clip"].get(key) and all(meta["clip"][key].get(v) == meta["clip"][key.split("_")[0]].get(v) for v in meta["clip"][key]):
+            del meta["clip"][key]
     n += 1
 text = json.dumps(items, indent=1)
 # the same layout as tools/items.py: each trim line on one row
