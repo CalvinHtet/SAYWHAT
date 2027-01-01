@@ -29,5 +29,6 @@ var v254Start=dngStart;dngStart=function(){var mine=!V254CAP,got=mine?(V254CAP=[
     try{var into=null,who=null,rest=[];got.forEach(function(t){var a=/^Into (.+)\. Go do your day\.$/.exec(t),b=/^(.+) heads into the dungeon\.$/.exec(t);if(a&&!into)into=a[1];else if(b&&!who)who=b[1];else rest.push(t)});
       if(into&&who)pop(who+" heads into "+into+". Go do your day.");else{if(into)pop("Into "+into+". Go do your day.");if(who)pop(who+" heads into the dungeon.")}
       rest.forEach(function(t){pop(t)})}catch(e){got.forEach(function(t){try{pop(t)}catch(x){}})}}}};
-htabCss("qb-v254-css",".pop.v254{pointer-events:none;line-height:1.35;white-space:normal}");
+/* LEAD 12-31: a long message wrapped in half the screen and turned into a big oval; it now uses the width and has card corners (a short one is still a pill) */
+htabCss("qb-v254-css",".pop.v254{pointer-events:none;line-height:1.35;white-space:normal;width:max-content;max-width:min(86vw,360px);border-radius:22px}");
 if(!(window.QB_WEB&&QB_WEB.noTest))window.__qbV254={pop:function(t){pop(t)},q:function(){return V254Q.slice()},cur:function(){return V254CUR&&!V254CUR.done?V254CUR.txt:null},dur:v254Dur};

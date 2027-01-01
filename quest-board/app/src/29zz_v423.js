@@ -2,11 +2,11 @@
    Cal: "create 5 more brand shops that can rotate in the shop. Right now, the same shops are being rotated in and there is not much variety."
    REDLINE, SALVAGE and BLACKTOP are Street brands, ABYSSAL and OMEN are Boutique ones; ten pieces each (ROOMS and LEAD's helper, HeyGen art).
    - Each brand is held until its own day (V423DAY, a drop day) and then goes first in the line, as every brand that has never dropped does
-     (29zz_v334.js). The days are Mondays and Thursdays (the drop days); after the first two a familiar brand drops between two new ones, and no drop before 01-04 moves.
+     (29zz_v334.js). Since 12-31 a brand drops once a week (29zz_v425.js), so the five come on five Mondays in a row; no drop before 01-04 moves.
    - The page is washed in c[1] and its headings are white, so c[1] is a dark ground and the bright colour is the accent.
    - Prices are the live Street and Boutique ones before the economy's x1.15 (29zzz_econ.js).
    - V423OFF holds a brand whose art has not passed QA: put its id in, and it stays out of the line and the Vault. */
-var V423DAY={rl:"2027-01-04",ab:"2027-01-07",sl:"2027-01-14",om:"2027-01-21",bt:"2027-01-28"},V423OFF={};
+var V423DAY={rl:"2027-01-04",ab:"2027-01-11",sl:"2027-01-18",om:"2027-01-25",bt:"2027-02-01"},V423OFF={};
 var V423BR=[
   {id:"rl",name:"REDLINE",fl:"street",tag:"Fast in the parking lot",c:["#141416","#2c2b26","#f4f1e8"],ac:"#f2d21b",sub:"moto paddock"},
   {id:"ab",name:"ABYSSAL",fl:"boutique",tag:"Glows where the light quits",c:["#0d0f14","#14235c","#2fd8ff"],ac:"#f2a63a",sub:"deep-sea tech"},

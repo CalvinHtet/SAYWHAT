@@ -594,6 +594,14 @@
   "webOut": 2.5,
   "webInset": 8
  },
+ "sleevesUp": {
+  "_note": "Cal 12-31: bracelets, watches, gloves and arm tattoos push a long sleeve up to the elbow (look.js, art <b>_<top>_up_*). Not these: bands worn above the elbow, over the sleeve. Art names (items gar).",
+  "keep": [
+   "hh_wingband",
+   "rg_garters",
+   "v_armband"
+  ]
+ },
  "legwear": {
   "_note": "QA clothes batch 2 (LEAD 12-29): bottoms painted down to the foot; look.js draws the shoe over them. Art names (items gar).",
   "arts": [

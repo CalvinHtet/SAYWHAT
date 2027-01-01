@@ -29,7 +29,7 @@ var v265Shop=shopHtml;shopHtml=function(){var h=v265Shop.apply(this,arguments);
 htabCss("qb-v265-css","body:has(.qshop.v265) .zx-coins{display:none!important}.qshop.v265 .v265r .qs-cd{text-shadow:0 1px 3px rgba(0,0,0,.8)}.qshop.v265 .v265top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0 0 10px;padding-top:max(6px,env(safe-area-inset-top))}"
   +".qshop.v265 .v265l{justify-self:start}.qshop.v265 .v265r{justify-self:end;text-align:right}.qshop.v265 .v265m{justify-self:center;min-width:0}"
   +".qshop.v265 .v265m h1{margin:0;font-size:1.15em;transform:scale(1.15);transform-origin:center top}.qshop.v265 .v265r .qs-cd{display:block;font-size:11px;line-height:1.3;max-width:96px;margin:0}"
-  +".qshop.v265 .v265l .shub-back{min-height:36px;padding:0 14px}.qshop.v265 .v265title{margin:0;font:800 1.3em/1.1 var(--font-head,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--shopfg,#fff);text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap}"
+  +".qshop.v265 .v265l .shub-back{min-height:36px;padding:0 14px;white-space:nowrap}@media (max-width:360px){.qshop.v265 .v265l .shub-back{padding:0 9px}}.qshop.v265 .v265title{margin:0;font:800 1.3em/1.1 var(--font-head,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--shopfg,#fff);text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:nowrap}"
   +".qshop.v265 .qs-mirror{display:flex!important;align-items:center;gap:10px}.qshop.v265 .qs-mirror .qs-worn{flex:1 1 auto;min-width:0;padding-right:0!important;display:flex;align-items:center}"
   +".qshop.v265 .qs-mirror .qs-bask{margin:0!important}.qshop.v265 .qs-mirror .v265coin{flex:none;margin-left:auto}"
   /* no box: see-through, standing on a soft round shadow (the Shop's strip and the pet's card) */

@@ -14,7 +14,8 @@ var V397IC='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="
 function v397Apply(){try{if(typeof view==="undefined"||view!=="shop")return;var nav=document.querySelector(".qshop .v81cats");if(!nav)return;var k=v81Key();
     var bs=[].slice.call(nav.querySelectorAll(".v81c[data-v81]")),hasAll=bs.some(function(b){return b.getAttribute("data-v81")==="All"});
     var acc=bs.filter(function(b){return V397ACC.test((b.getAttribute("data-v81")||"").trim())});
-    var btn=nav.querySelector(".v397acc");if(btn||(hasAll&&acc.length>=2)){
+    /* one accessory section alone gets the icon too when it is called Accessories: the word spilled out of its tab (LEAD 12-31) */
+    var btn=nav.querySelector(".v397acc");if(btn||(hasAll&&(acc.length>=2||(acc.length===1&&/^acc(essories)?$/i.test((acc[0].getAttribute("data-v81")||"").trim()))))){
       if(!btn){btn=document.createElement("button");btn.type="button";btn.className="qs-tab v81c v299ic v397acc";btn.setAttribute("data-v397","acc");btn.setAttribute("aria-label","Accessories");btn.title="Accessories";
         btn.innerHTML=V397IC+'<span class="v397lb">Accessories</span>';nav.insertBefore(btn,acc[0])}
       acc.forEach(function(b){b.remove()});

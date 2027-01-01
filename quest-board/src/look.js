@@ -168,6 +168,12 @@
       layers[`fx_${id}`] = frontOnly(b, `fx_${id}`);
       if (has(`fx_${id}_iris`)) layers[`fx_${id}_iris`] = { ...frontOnly(b, `fx_${id}_iris`), tint: layers.iris.tint };
     }
+    // Sleeves up (Cal 12-31: "a long sleeve with a bracelet or glove looks weird", and the tattoos "we can't really see"): with a piece on
+    // the forearm or an arm tattoo, a long-sleeved top is drawn from <b>_<top>_up_*, the same top with its sleeves pushed up to the elbow
+    // (baked by rigtest/lead/sleevesup.js). data/rig.json sleevesUp.keep: bands above the elbow, which are worn on the sleeve. A top
+    // without that picture (short sleeves, a friend's own clothes) is drawn as before.
+    const eq = c.equipped || {}, topArt = (eq.top && eq.top.art) || c.top, armArt = eq.arms && eq.arms.art;
+    if (layers.top && (layers.tatArm || (armArt && !((R.sleevesUp || {}).keep || []).includes(armArt))) && has(`${topArt}_up`)) layers.top = { ...layers.top, ...views(b, `${topArt}_up`) };
     const lift = pick && /_heel$/.test(pick) ? heelLift : 0;
     // Slim legs tuck into tall footwear; wide legs stack over it, or they stick out around it.
     if (c.equipped && c.equipped.pants && c.equipped.pants.wide && layers.shoesOver) {

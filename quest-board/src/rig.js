@@ -38,6 +38,9 @@
     // Cal 11-26 ("no weird gaps ... natural"): the hair fades out over a short band above the line instead of ending in a hard edge.
     float cl=mix(uClip[ci],uClip[min(ci+1,${CLIP_COLUMNS}-1)],fract(cx)),fe=cl>0.?smoothstep(cl-.018,cl,vUV.y):1.;
     if(fe<=0.){discard;}
+    // LEAD 12-31: the mesh reaches a little past the picture, and there the picture's last row was repeated: a smear of grey lines under
+    // shoes drawn down to the edge of their sheet (her starter sneakers, creepers, platforms). Outside the picture there is nothing to draw.
+    if(vUV.x<0.||vUV.x>1.||vUV.y<0.||vUV.y>1.){discard;}
     if(t.a<.004){discard;}
     vec3 c=t.rgb/t.a;
     float l=dot(c,vec3(.299,.587,.114));
@@ -216,6 +219,46 @@
       const kept = arms.under || (arms.under = new Map());
       if (kept.has(topPath)) return kept.get(topPath);
       const hid = new Set(), P = top.parts, [W, H] = this.cfg.rig.canvas;
+      /* A sleeve that ends on the arm (a tee's hem, a cuff pushed up: look.js, art <b>_<top>_up_*): below its edge the arm is bare and is
+         drawn. Cells hidden there, half under the cuff or lying against the trunk's cloth, left stair-step gaps (LEAD 12-31), on the far
+         arm most of all, which the front view draws in front of the trunk. The edge is read from the sleeve's own cloth, in strips along
+         the arm; beside the sleeve the nearest strip counts. Above the edge everything hides as before. */
+      const hems = {}, hem = (z) => {
+        if (z in hems) return hems[z];
+        const e = jn["elbow" + z], w = jn["wrist" + z], id = this.limbOf["fa" + z];
+        if (!e || !w) return (hems[z] = null);
+        const L = Math.hypot(w[0] - e[0], w[1] - e[1]), ux = (w[0] - e[0]) / L, uy = (w[1] - e[1]) / L, edge = new Map();
+        for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) {
+          const i = y * P.w + x;
+          if (!P.solid[i] || P.label[i] !== id) continue;
+          const dx = x * 6 - e[0], dy = y * 6 - e[1], d = dx * ux + dy * uy, k = Math.round((dy * ux - dx * uy) / 6);
+          if (Math.abs(k) <= 24 && !(edge.get(k) >= d)) edge.set(k, d);
+        }
+        const ks = [...edge.keys()], lo = Math.min(...ks), hi = Math.max(...ks);
+        const at = (k) => { let d = -Infinity; for (let r = 2; d === -Infinity; r++) for (let j = k - r; j <= k + r; j++) if (edge.has(j)) d = Math.max(d, edge.get(j)); return d; };
+        return (hems[z] = ks.length ? { e, ux, uy, lo, hi, at } : null);
+      };
+      const belowHem = (t) => {
+        const v0 = t.find((v) => /^(ua|fa)/.test(v.b0)), m = v0 && hem(v0.b0.slice(-1));
+        if (!m) return false;
+        const P0 = t.map((v) => [v.u * W - m.e[0], v.v * H - m.e[1]]), D = P0.map(([x, y]) => x * m.ux + y * m.uy), S0 = P0.map(([x, y]) => (y * m.ux - x * m.uy) / 6);
+        const k = Math.round(S0.reduce((q, v) => q + v, 0) / t.length), c = Math.max(m.lo, Math.min(m.hi, k));
+        return (k === c ? Math.max(...D) : D.reduce((q, v) => q + v, 0) / t.length) > m.at(c);
+      };
+      /* An open collar: see-through points with the trunk's own cloth on both sides in the row. A chest cell that shows there is drawn;
+         hidden for being half under the lapel, it left a slit of background beside it (QA 12-31: v_robe, kp_blazer, o_vest, v_blazer). */
+      let gapAt = null;
+      const inCollar = (x0, x1, y0, y1) => {
+        if (!gapAt) {
+          gapAt = new Uint8Array(P.w * P.h);
+          for (let y = 0; y < P.h; y++) for (const back of [0, 1]) for (let k = 0, l = 0; k < P.w; k++) {
+            const i = y * P.w + (back ? P.w - 1 - k : k);
+            if (P.solid[i]) l = P.label[i]; else if (l === 1) gapAt[i] |= 1 << back;
+          }
+        }
+        for (let y = Math.max(0, y0); y <= Math.min(P.h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(P.w - 1, x1); x++) if (gapAt[y * P.w + x] === 3) return true;
+        return false;
+      };
       const covered = (t) => {
         const upper = t.every((v) => !v.b0.startsWith("fa")), hand = t.some((v) => v.b0.startsWith("hn") || (v.b1.startsWith("hn") && v.w > 0.1));
         // The bare trunk's cells that bend with an arm even a little (its sides and armpits): pulled out by a raised arm, they showed as
@@ -232,10 +275,11 @@
           on++;
           if (P.label[y * P.w + x] !== 1) sleeve++;
         }
+        if (!side && belowHem(t)) return false;
         // The forearm hides only under its own sleeve, so a hand or wrist resting over a coat's hem keeps showing. The upper arm hides
         // under any cloth when the sleeve is long; under a short one only the shoulder does: the tee's trunk also covers the inner
         // side of the resting arm, and hiding that bit a piece out of the raised arm (QA 12-29).
-        if (side) return all > 0 && on >= all * 0.5;
+        if (side) return all > 0 && on >= all * 0.5 && (on === all || !inCollar(x0, x1, y0, y1));
         if (!upper) {
           if (all > 0 && sleeve >= all * 0.75) return true;
           // inside a long sleeve the inner elbow also lies against the trunk's cloth: hidden down to where the sleeve ends
