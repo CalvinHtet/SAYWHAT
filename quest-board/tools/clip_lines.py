@@ -54,7 +54,7 @@ for art, meta in items.items():
                 hp = os.path.join(layers, f"{hname}_{view}.png")
                 if key.split("_")[0] == b and os.path.exists(hp):
                     hair = np.asarray(Image.open(hp).convert("RGBA"))[..., 3] > 40
-                    meta["clip"].setdefault(key, {})[view] = style_line(alpha, meta["clip"][b][view], hair, meta.get("lift", {}).get(b, 0))
+                    meta["clip"].setdefault(key, {})[view] = style_line(alpha, meta["clip"][b][view], hair, meta.get("lift", {}).get(b, 0), art=art, key=key)
     for key in STYLE_HAIR:  # no tail beside the hat (wide brims): the body's line already, so no entry
         if meta["clip"].get(key) and all(meta["clip"][key].get(v) == meta["clip"][key.split("_")[0]].get(v) for v in meta["clip"][key]):
             del meta["clip"][key]

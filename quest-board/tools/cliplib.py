@@ -57,13 +57,19 @@ def trim_line(hat, lowest_run=False):
 # hat cut flat at the brim's height. Its line: under the hat the body's line (no hair through the crown); past the hat's left edge it
 # meets the hat's outline there and curves down (a quarter ellipse) to the tail's outer edge, so the tail leaves the hat with a
 # rounded top. Uncutting those columns instead left a spike with a straight vertical edge beside the hat (shots/rooms/1229_h3/).
-STYLE_HAIR = {"f_h3": "f_h3"}  # clip key: hair layer name (<layers>/<name>_<view>.png)
+STYLE_HAIR = {"f_h3": "f_h3", "m_h7": "m_h7", "m_fr_victor_hair": "m_fr_victor_hair"}  # clip key: hair layer name (<layers>/<name>_<view>.png); m_h7: his wolf cut tufts (QA 33, LEAD 12-31)
+# A style whose line is made only on some hats (the rest keep the body's line): his Long hair's flat tufts (QA 38, LEAD 12-31, LOW)
+STYLE_ONLY = {"m_fr_victor_hair": {"o_skull", "kp_beanie", "sp_cap", "sm_bandana", "y_bandana", "smk_tails"}}
 STYLE_DROP = 0.6               # the curve drops at least this times the tail's width, so it is round where the brim meets the side
+STYLE_THIN = 55                # px (layer scale): parts sticking up, thinner than about twice this, are not the hat's edge for the curve
 STYLE_KEEP = 0.3               # a side keeps the body's line if that hid under this share of what the curve would
+# Hats that close round the head and neck (LEAD 12-31, QA 33: his h7 tufts stood out beside them): past the hat's edge nothing shows
+# above the hat's lowest row on that side (the collar); the lengths below it may.
+STYLE_CLOSED = {"m_h7": {"o_balaclava", "h_bala", "cr_mohawk"}}  # style key: hats
 
 
 
-def _style_side(hat, line, hair, up, right):
+def _style_side(hat, line, hair, up, right, closed=False):
     h, w = hat.shape
     cols = np.nonzero(hat.any(axis=0))[0]
     edges = np.linspace(0, w, COLUMNS, endpoint=False).astype(int)
@@ -79,6 +85,10 @@ def _style_side(hat, line, hair, up, right):
         outer = range(k)
         xk = edges[k]
     lo_x, hi_x = (xk, w) if right else (0, xk)
+    if closed:  # nothing beside the hat above its collar on this side
+        half = hat[:, w // 2:] if right else hat[:, :w // 2]
+        y_bot = int(np.nonzero(half.any(axis=1))[0].max())
+        return [max(v, round(y_bot / h, 4)) if i in outer or i == k else v for i, v in enumerate(line)]
     y_edge = max(int(np.argmax(hat[:, x])) for x in xs) - up             # the lowest hat top in that column: nothing shows above it
     y_low = max(line[k] * h if line[k] > 0 else y_edge, y_edge)
     band = hair[int(max(0, y_edge)):int(y_low) + 60, xk:] if right else hair[int(max(0, y_edge)):int(y_low) + 60, :xk]
@@ -100,12 +110,41 @@ def _style_side(hat, line, hair, up, right):
     return new
 
 
-def style_line(hat, line, hair, up=0, sides="LR"):
+def style_line(hat, line, hair, up=0, sides="LR", art=None, key=None):
     """hat, hair: alpha masks of the layers (same size); line: the body's line (0..1, after lift); up: the lift in px. Both sides:
     her tail leaves on the left, and on the right a lock by her face leaves the knit beanies (QA, LEAD 12-29)."""
-    if not hat.any():
+    if not hat.any() or (key in STYLE_ONLY and art not in STYLE_ONLY[key]):
         return list(line)
+    body = _hat_body(hat)
     new = list(line)
     for side in sides:
-        new = _style_side(hat, new, hair, up, side == "R")
+        new = _style_side(body, new, hair, up, side == "R", art in STYLE_CLOSED.get(key, ()))
     return new
+
+
+def _hat_body(hat, r=STYLE_THIN):
+    """The hat without parts sticking up (sm_antenna's antenna ball, QA 12-30: the tail's curve started at the ball and stood up
+    as a spike from behind). Eroded by r, the biggest piece kept and grown back by r inside the hat (an opening); of what is
+    left out, only pieces that end above the middle of the hat, reach 1.5r past it and are narrower than 0.4 of the hat
+    are dropped, so brims, earflaps, the crown's corners and sm_halomask's halo stay. The curve starts at its edge."""
+    from scipy import ndimage as nd
+    ys, xs = np.nonzero(hat)
+    y0, y1, x0, x1 = max(0, ys.min() - r), ys.max() + r + 1, max(0, xs.min() - r), xs.max() + r + 1
+    h = hat[y0:y1, x0:x1]
+    er = nd.distance_transform_edt(np.pad(h, 1))[1:-1, 1:-1] > r
+    lab, n = nd.label(er)
+    if not n:
+        return hat
+    core = lab == np.argmax(nd.sum(er, lab, range(1, n + 1))) + 1
+    far = nd.distance_transform_edt(~core)
+    core = (far <= r + 3) & h
+    cy = np.nonzero(core)[0]
+    mid = (cy.min() + cy.max()) / 2
+    out, m = nd.label(h & ~core)
+    keep = core.copy()
+    for i, sl in enumerate(nd.find_objects(out), 1):
+        if sl[0].stop - 1 > mid or far[sl][out[sl] == i].max() < 2.5 * r or sl[1].stop - sl[1].start > 0.4 * h.shape[1]:
+            keep |= out == i
+    body = np.zeros_like(hat)
+    body[y0:y1, x0:x1] = keep
+    return body

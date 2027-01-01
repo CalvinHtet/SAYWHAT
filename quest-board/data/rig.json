@@ -426,6 +426,12 @@
    ]
   },
   {
+   "id": "maskOver",
+   "bones": [
+    "head"
+   ]
+  },
+  {
    "id": "maskBack",
    "bones": [
     "head"
@@ -608,6 +614,10 @@
    "f_h2",
    "f_h4"
   ]
+ },
+ "maskOverJaw": {
+  "_note": "Hair styles whose hair below the jaw hangs behind the neck (his h7's nape fan, QA 34 / LEAD 12-31: its points drew over face masks like a beard). With these (body_style: height, 0..1 of the layer) the mask's front draws again after the hair (slot maskOver), hidden above that height, so the fringe and the cheek locks stay over the mask and the nape hair goes under it.",
+  "m_h7": 0.378
  },
  "backUnderHair": {
   "_note": "Back accessories that from behind lie UNDER long hair (capes), drawn in backAccMid just before the hair; wings and the rest stay in backAccTop, over it (QA e17f9be2). ROOMS / QA 99c62534 12-13: the cape drew over her hair from behind.",

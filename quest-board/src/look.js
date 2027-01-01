@@ -69,6 +69,7 @@
     // (headphones over the arms, wings behind the body, wide sunglasses under the hair).
     const SMAP = (global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.slotMap) || {};
     const MOH = global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.maskOverHair;
+    const MOJ = global.QBDATA && global.QBDATA.rig && global.QBDATA.rig.maskOverJaw, jaw = MOJ && MOJ[b + "_" + c.hairStyle];
     for (let [slot, item] of Object.entries(c.equipped || {})) {
       if (item && SMAP[item.art] && typeof SMAP[item.art] === "string") slot = SMAP[item.art];
       const set = item.frontOnly ? frontOnly(b, item.art) : views(b, item.art);
@@ -92,6 +93,9 @@
       // ROOMS 12-29 (QA, LEAD): a hair style can have its own line on a hat (items.json clip.f_h3, so her ponytail leaves the hat whole); the rest use the body's
       if (slot === "hat" && item.clip && item.clip[b]) { const cl = item.clip[b + "_" + c.hairStyle] || item.clip[b]; layers.hair.clip = cl; if (layers.hairFront) layers.hairFront.clip = cl; if (layers.hairHi) layers.hairHi.clip = cl; }
       if (item.lift && item.lift[b]) layers[slot].lift = item.lift[b];
+      // ROOMS 12-31 (QA 34, LEAD): his h7's nape hair hangs behind the neck, so below the jaw a face mask draws over it (slot maskOver,
+      // data/rig.json maskOverJaw, the mask's front hidden above that height); the fringe and the cheek locks stay over the mask. Other styles: no change.
+      if (slot === "mask" && jaw && layers.mask && layers.mask.front) layers.maskOver = { front: layers.mask.front, lift: layers.mask.lift, clip: { front: new Array(64).fill(jaw) } };
       // A long skirt moves as one piece (rig.js bindLayer). The flag lives in data/items.json; read it there too, so every
       // place that equips an item gets it without copying one more field.
       const meta = (typeof window !== "undefined" && window.QBDATA && window.QBDATA.items && window.QBDATA.items[item.art]) || {};
@@ -108,7 +112,7 @@
     // A helmet that covers the whole face (SAYMØRE's Halo Mask, data/rig.json faceCover) hides glasses and face pieces, which
     // would otherwise draw on top of it; pieces in keepAsleep stay on in the sleeping pose (Cal: the SAYMØRE figure stays masked).
     const R = (global.QBDATA && global.QBDATA.rig) || {}, hatArt = c.equipped && c.equipped.hat && c.equipped.hat.art;
-    if (hatArt && (R.faceCover || []).indexOf(hatArt) >= 0) { delete layers.glasses; delete layers.glassesUnder; delete layers.mask; delete layers.maskBack; }
+    if (hatArt && (R.faceCover || []).indexOf(hatArt) >= 0) { delete layers.glasses; delete layers.glassesUnder; delete layers.mask; delete layers.maskBack; delete layers.maskOver; }
     if (hatArt && layers.hat && (R.keepAsleep || []).indexOf(hatArt) >= 0) layers.hat.keepAsleep = true;
     // A revealing top (items.json "bare", ROOMS dff4465; Cal 11-18: "lingerie, a sexy crop top ... seductive and revealing") is worn
     // over the bare base: her base has a painted grey tank that would show under it; <b>_base_bare_* paints that tank as skin (shorts
